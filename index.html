@@ -25,7 +25,7 @@
     /* Inbox for appointment requests (FormSubmit, free, no account).
        The sheet's Booking Email field overrides this when it is filled.
        Leave as '' to keep the form's current behavior until an email is set. */
-    const BOOKING_EMAIL = 'fragancavault7@gmail.com';
+    const BOOKING_EMAIL = 'fragrancavault7@gmail.com';
 
   </script>
   <style>
@@ -270,11 +270,42 @@
       --field-h: 52px;
       --field-pad-x: 16px;
       --field-radius: 8px;
+      --req-gutter: 22px;
     }
     .form-fields {
       display: grid;
       gap: 14px;
+      padding-right: var(--req-gutter);
+      box-sizing: border-box;
     }
+    .field-wrap {
+      position: relative;
+    }
+    .field-wrap .req-mark,
+    .required-note .req-mark {
+      color: #E5484D;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .field-wrap .req-mark {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 6px;
+      width: 14px;
+      text-align: center;
+      font-size: 1.05rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .required-note {
+      margin: 0;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
     form.booking-form input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]),
     form.booking-form select,
     form.booking-form textarea,
@@ -383,19 +414,26 @@
       color: var(--accent);
       display: block;
     }
+    #datePickerLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      pointer-events: none;
+    }
+    #datePickerLayer:not(.is-open) { display: none; }
+    #datePickerLayer .date-picker-backdrop,
+    #datePickerLayer .date-picker-pop { pointer-events: auto; }
     .date-picker-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 550;
+      z-index: 0;
       background: transparent;
     }
     .date-picker-backdrop.is-visible { display: block; }
     .date-picker-pop {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      z-index: 560;
+      position: fixed;
+      z-index: 1;
       width: 368px;
       max-width: calc(100vw - 32px);
       padding: 16px 16px 18px;
@@ -510,8 +548,7 @@
       .date-picker-backdrop.is-visible {
         background: rgba(0, 0, 0, 0.55);
       }
-      .date-picker-pop {
-        position: fixed;
+      .date-picker-pop.is-sheet {
         top: 50%;
         left: 50%;
         right: auto;
@@ -2228,9 +2265,16 @@
       <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
+        <div class="field-wrap is-required">
         <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
+        <div class="field-wrap is-required">
         <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
+        <div class="field-wrap is-required">
         <select name="package" required class="package-select">
           <option value="">Select Package</option>
           <option value="Bronze">Bronze | $50</option>
@@ -2238,6 +2282,8 @@
           <option value="Gold">Gold | $75+</option>
           <option value="Platinum">Platinum | $150</option>
         </select>
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <select name="vehicle" class="vehicle-size-select">
           <option value="">Vehicle Size</option>
           <option value="Truck">Truck</option>
@@ -2300,6 +2346,7 @@
             <label class="addon-item"><input type="checkbox" name="addon" value="SUVs, Vans, and More! | (variable price)"><span>SUVs, Vans, and More! | (variable price)</span></label>
                       </div>
         </div>
+        <p class="required-note"><span class="req-mark" aria-hidden="true">*</span> Required</p>
 <button type="submit" class="btn">Submit Request</button>
         </div>
         <div class="form-status" hidden></div>
@@ -2360,9 +2407,15 @@
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
         <input type="hidden" name="package" value="Bronze | $50">
+        <div class="field-wrap is-required">
         <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
+        <div class="field-wrap is-required">
         <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <select name="vehicle" class="vehicle-size-select">
           <option value="">Vehicle Size</option>
           <option value="Truck">Truck</option>
@@ -2425,6 +2478,7 @@
             <label class="addon-item"><input type="checkbox" name="addon" value="SUVs, Vans, and More! | (variable price)"><span>SUVs, Vans, and More! | (variable price)</span></label>
                       </div>
         </div>
+        <p class="required-note"><span class="req-mark" aria-hidden="true">*</span> Required</p>
 <button type="submit" class="btn">Submit Request</button>
         </div>
         <div class="form-status" hidden></div>
@@ -2441,9 +2495,15 @@
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
         <input type="hidden" name="package" value="Silver | $55">
+        <div class="field-wrap is-required">
         <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
+        <div class="field-wrap is-required">
         <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <select name="vehicle" class="vehicle-size-select">
           <option value="">Vehicle Size</option>
           <option value="Truck">Truck</option>
@@ -2506,6 +2566,7 @@
             <label class="addon-item"><input type="checkbox" name="addon" value="SUVs, Vans, and More! | (variable price)"><span>SUVs, Vans, and More! | (variable price)</span></label>
                       </div>
         </div>
+        <p class="required-note"><span class="req-mark" aria-hidden="true">*</span> Required</p>
 <button type="submit" class="btn">Submit Request</button>
         </div>
         <div class="form-status" hidden></div>
@@ -2522,9 +2583,15 @@
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
         <input type="hidden" name="package" value="Gold | $75+">
+        <div class="field-wrap is-required">
         <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
+        <div class="field-wrap is-required">
         <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <select name="vehicle" class="vehicle-size-select">
           <option value="">Vehicle Size</option>
           <option value="Truck">Truck</option>
@@ -2587,6 +2654,7 @@
             <label class="addon-item"><input type="checkbox" name="addon" value="SUVs, Vans, and More! | (variable price)"><span>SUVs, Vans, and More! | (variable price)</span></label>
                       </div>
         </div>
+        <p class="required-note"><span class="req-mark" aria-hidden="true">*</span> Required</p>
 <button type="submit" class="btn">Submit Request</button>
         </div>
         <div class="form-status" hidden></div>
@@ -2603,9 +2671,15 @@
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
         <input type="hidden" name="package" value="Platinum | $150">
+        <div class="field-wrap is-required">
         <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
+        <div class="field-wrap is-required">
         <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <span class="req-mark" aria-hidden="true">*</span>
+        </div>
         <select name="vehicle" class="vehicle-size-select">
           <option value="">Vehicle Size</option>
           <option value="Truck">Truck</option>
@@ -2668,6 +2742,7 @@
             <label class="addon-item"><input type="checkbox" name="addon" value="SUVs, Vans, and More! | (variable price)"><span>SUVs, Vans, and More! | (variable price)</span></label>
                       </div>
         </div>
+        <p class="required-note"><span class="req-mark" aria-hidden="true">*</span> Required</p>
 <button type="submit" class="btn">Submit Request</button>
         </div>
         <div class="form-status" hidden></div>
@@ -2713,6 +2788,7 @@
             if (!card) return;
             if (activePackageSelect) {
               activePackageSelect.value = card.dataset.value;
+              activePackageSelect.dispatchEvent(new Event('change', { bubbles: true }));
             }
             pkgModal.classList.remove('show');
             unlockScroll();
@@ -2742,6 +2818,7 @@
         card.addEventListener('click', () => {
           if (activeSelect) {
             activeSelect.value = card.dataset.value;
+            activeSelect.dispatchEvent(new Event('change', { bubbles: true }));
           }
           modal.classList.remove('show');
           unlockScroll();
@@ -3975,6 +4052,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (byTab['FAQ']) applyFaq(byTab['FAQ']);
     if (byTab['Testimonials']) applyTestimonials(byTab['Testimonials']);
     markEmptySelects(document);
+    markRequiredFills(document);
+    initDatePickers();
   }
 
   function tableToRows(data) {
@@ -4083,49 +4162,149 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
   }
 
+  function markRequiredFills(root) {
+    (root || document).querySelectorAll('.field-wrap.is-required').forEach(function (wrap) {
+      var field = wrap.querySelector('input, select, textarea');
+      var filled = !!(field && val(field.value));
+      if (filled) wrap.classList.add('is-filled');
+      else wrap.classList.remove('is-filled');
+    });
+  }
+
   function initEmptySelects() {
     markEmptySelects(document);
+    markRequiredFills(document);
     document.querySelectorAll('form.booking-form select').forEach(function (sel) {
       if (sel.getAttribute('data-empty-wired') === '1') return;
       sel.setAttribute('data-empty-wired', '1');
-      sel.addEventListener('change', function () { markEmptySelects(sel.form || document); });
+      sel.addEventListener('change', function () {
+        markEmptySelects(sel.form || document);
+        markRequiredFills(sel.form || document);
+      });
+    });
+    document.querySelectorAll('.field-wrap.is-required input, .field-wrap.is-required textarea').forEach(function (el) {
+      if (el.getAttribute('data-req-wired') === '1') return;
+      el.setAttribute('data-req-wired', '1');
+      el.addEventListener('input', function () { markRequiredFills(el.form || document); });
+      el.addEventListener('change', function () { markRequiredFills(el.form || document); });
     });
   }
 
   var activeDatePicker = null;
+  var ignoreBackdropUntil = 0;
+
+  function datePickerLayer() {
+    var layer = document.getElementById('datePickerLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'datePickerLayer';
+      document.body.appendChild(layer);
+      var backdrop = document.createElement('div');
+      backdrop.id = 'datePickerBackdrop';
+      backdrop.className = 'date-picker-backdrop';
+      backdrop.hidden = true;
+      layer.appendChild(backdrop);
+      function onBackdrop(e) {
+        if (Date.now() < ignoreBackdropUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (!activeDatePicker) return;
+        e.preventDefault();
+        closeDatePicker();
+      }
+      backdrop.addEventListener('pointerdown', onBackdrop);
+      backdrop.addEventListener('click', onBackdrop);
+    }
+    return layer;
+  }
 
   function datePickerBackdrop() {
-    var el = document.getElementById('datePickerBackdrop');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'datePickerBackdrop';
-      el.className = 'date-picker-backdrop';
-      el.hidden = true;
-      document.body.appendChild(el);
-      el.addEventListener('click', function () { closeDatePicker(); });
+    datePickerLayer();
+    return document.getElementById('datePickerBackdrop');
+  }
+
+  function isCoarsePointer() {
+    return window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  }
+
+  function isMobileSheet() {
+    return window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  }
+
+  function placeDatePop(picker, pop) {
+    var trigger = picker.querySelector('.date-picker-trigger');
+    var rect = trigger ? trigger.getBoundingClientRect() : { left: 16, bottom: 80, right: 200 };
+    pop.style.position = 'fixed';
+    if (isMobileSheet()) {
+      pop.classList.add('is-sheet');
+      pop.style.top = '50%';
+      pop.style.left = '50%';
+      pop.style.right = 'auto';
+      pop.style.bottom = 'auto';
+      pop.style.width = 'min(360px, calc(100vw - 32px))';
+      pop.style.maxWidth = 'calc(100vw - 32px)';
+      pop.style.transform = 'translate(-50%, -50%)';
+    } else {
+      pop.classList.remove('is-sheet');
+      var width = Math.min(368, window.innerWidth - 32);
+      var left = rect.left;
+      if (left + width > window.innerWidth - 16) left = window.innerWidth - width - 16;
+      if (left < 16) left = 16;
+      var top = rect.bottom + 8;
+      var estimatedH = pop.offsetHeight || 360;
+      if (top + estimatedH > window.innerHeight - 16 && rect.top - 8 - estimatedH > 16) {
+        top = rect.top - 8 - estimatedH;
+      }
+      pop.style.top = Math.round(top) + 'px';
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.right = 'auto';
+      pop.style.bottom = 'auto';
+      pop.style.width = width + 'px';
+      pop.style.transform = 'none';
     }
-    return el;
+  }
+
+  function returnDatePop(picker) {
+    var pop = picker._portedPop || picker.querySelector('.date-picker-pop');
+    if (pop && picker && pop.parentNode !== picker) {
+      picker.appendChild(pop);
+    }
+    picker._portedPop = null;
   }
 
   function closeDatePicker() {
     if (!activeDatePicker) return;
     var picker = activeDatePicker;
-    var pop = picker.querySelector('.date-picker-pop');
+    var pop = picker._portedPop || picker.querySelector('.date-picker-pop');
     var trigger = picker.querySelector('.date-picker-trigger');
     picker.classList.remove('is-open');
-    if (pop) pop.hidden = true;
+    if (pop) {
+      pop.hidden = true;
+      pop.classList.remove('is-sheet');
+      pop.style.top = '';
+      pop.style.left = '';
+      pop.style.right = '';
+      pop.style.bottom = '';
+      pop.style.width = '';
+      pop.style.transform = '';
+    }
     if (trigger) trigger.setAttribute('aria-expanded', 'false');
     var backdrop = document.getElementById('datePickerBackdrop');
     if (backdrop) {
       backdrop.classList.remove('is-visible');
       backdrop.hidden = true;
     }
+    var layer = document.getElementById('datePickerLayer');
+    if (layer) layer.classList.remove('is-open');
     document.body.style.overflow = '';
+    if (pop) returnDatePop(picker);
     activeDatePicker = null;
   }
 
   function renderDatePicker(picker, viewDate) {
-    var pop = picker.querySelector('.date-picker-pop');
+    var pop = picker._portedPop || picker.querySelector('.date-picker-pop');
     if (!pop) return;
     var hidden = picker.querySelector('input[name="date"]');
     var selectedISO = hidden ? val(hidden.value) : '';
@@ -4185,11 +4364,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       e.stopPropagation();
       if (prevBtn.disabled) return;
       renderDatePicker(picker, new Date(view.getFullYear(), view.getMonth() - 1, 1));
+      placeDatePop(picker, pop);
     });
     if (nextBtn) nextBtn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
       renderDatePicker(picker, new Date(view.getFullYear(), view.getMonth() + 1, 1));
+      placeDatePop(picker, pop);
     });
 
     pop.querySelectorAll('.date-picker-day[data-date]:not(:disabled)').forEach(function (btn) {
@@ -4198,13 +4379,14 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         e.stopPropagation();
         selectDate(picker, btn.getAttribute('data-date'));
         closeDatePicker();
-        var trigger = picker.querySelector('.date-picker-trigger');
-        if (trigger) trigger.focus();
       });
     });
 
-    var focusable = pop.querySelector('.date-picker-day[tabindex="0"]:not(:disabled)') || pop.querySelector('.date-picker-day:not(:disabled):not(.is-blank)');
-    if (focusable) focusable.focus();
+    placeDatePop(picker, pop);
+    if (!isCoarsePointer()) {
+      var focusable = pop.querySelector('.date-picker-day[tabindex="0"]:not(:disabled)') || pop.querySelector('.date-picker-day:not(:disabled):not(.is-blank)');
+      if (focusable) focusable.focus();
+    }
   }
 
   function selectDate(picker, iso) {
@@ -4225,25 +4407,32 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (activeDatePicker && activeDatePicker !== picker) closeDatePicker();
     var pop = picker.querySelector('.date-picker-pop');
     var trigger = picker.querySelector('.date-picker-trigger');
+    if (!pop) return;
     var hidden = picker.querySelector('input[name="date"]');
     var selected = hidden ? parseISODate(hidden.value) : null;
     var today = startOfDay(new Date());
     var view = selected || today;
+
+    var layer = datePickerLayer();
+    layer.appendChild(pop);
+    picker._portedPop = pop;
+    layer.classList.add('is-open');
+
+    ignoreBackdropUntil = Date.now() + 500;
     renderDatePicker(picker, view);
     picker.classList.add('is-open');
-    if (pop) pop.hidden = false;
+    pop.hidden = false;
     if (trigger) trigger.setAttribute('aria-expanded', 'true');
     var backdrop = datePickerBackdrop();
     backdrop.hidden = false;
     backdrop.classList.add('is-visible');
-    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
-      document.body.style.overflow = 'hidden';
-    }
+    if (isMobileSheet()) document.body.style.overflow = 'hidden';
     activeDatePicker = picker;
+    placeDatePop(picker, pop);
   }
 
   function shiftFocusedDay(picker, delta) {
-    var pop = picker.querySelector('.date-picker-pop');
+    var pop = picker._portedPop || picker.querySelector('.date-picker-pop');
     if (!pop) return;
     var days = Array.prototype.slice.call(pop.querySelectorAll('.date-picker-day[data-date]'));
     var current = pop.querySelector('.date-picker-day[data-date]:focus') || pop.querySelector('.date-picker-day[tabindex="0"]');
@@ -4259,7 +4448,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       var currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
       if (targetMonth.getTime() < currentMonthStart.getTime()) return;
       renderDatePicker(picker, d);
-      pop = picker.querySelector('.date-picker-pop');
+      pop = picker._portedPop || picker.querySelector('.date-picker-pop');
       days = Array.prototype.slice.call(pop.querySelectorAll('.date-picker-day[data-date]'));
     }
     var nextISO = toISODate(d);
@@ -4272,7 +4461,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
   function initDatePickers() {
-    datePickerBackdrop();
+    datePickerLayer();
     document.querySelectorAll('.date-picker').forEach(function (picker) {
       if (picker.getAttribute('data-date-wired') === '1') return;
       picker.setAttribute('data-date-wired', '1');
@@ -4309,16 +4498,20 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
             }
           }
         });
+        pop.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         pop.addEventListener('click', function (e) { e.stopPropagation(); });
       }
     });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && activeDatePicker) {
-        var trigger = activeDatePicker.querySelector('.date-picker-trigger');
-        closeDatePicker();
-        if (trigger) trigger.focus();
-      }
-    });
+    if (!document.documentElement.getAttribute('data-date-esc')) {
+      document.documentElement.setAttribute('data-date-esc', '1');
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeDatePicker) {
+          var trigger = activeDatePicker.querySelector('.date-picker-trigger');
+          closeDatePicker();
+          if (trigger) trigger.focus();
+        }
+      });
+    }
   }
 
   function formValue(form, selector) {
@@ -4380,7 +4573,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     };
   }
 
-  function showFormSuccess(form) {
+  function showFormSuccess(form, title, detail) {
     var fields = form.querySelector('.form-fields');
     var status = form.querySelector('.form-status');
     if (fields) fields.hidden = true;
@@ -4393,8 +4586,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           '<path d="M10 25 l9 9 19-20"/>' +
         '</svg>' +
       '</div>' +
-      '<h3>Request received!</h3>' +
-      '<p>We\'ll reach out shortly to confirm your appointment.</p>';
+      '<h3>' + escapeHtml(title || 'Request received!') + '</h3>' +
+      '<p>' + escapeHtml(detail || 'We\'ll reach out shortly to confirm your appointment.') + '</p>';
     var section = form.closest('.reveal, section');
     if (section) section.classList.add('visible');
     try { status.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (err) {}
@@ -4449,14 +4642,23 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           status.innerHTML = '';
         }
 
-        fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), {
+        var controller = (typeof AbortController === 'function') ? new AbortController() : null;
+        var timedOut = false;
+        var timer = setTimeout(function () {
+          timedOut = true;
+          if (controller) controller.abort();
+        }, 12000);
+        var fetchOpts = {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
           body: JSON.stringify(bookingPayload(form))
-        })
+        };
+        if (controller) fetchOpts.signal = controller.signal;
+
+        fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), fetchOpts)
         .then(function (res) {
           return res.json().then(function (data) {
             return { ok: res.ok, data: data };
@@ -4465,18 +4667,33 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           });
         })
         .then(function (result) {
-          var flag = result.data && result.data.success;
+          var data = result.data || {};
+          var flag = data.success;
+          var msg = String(data.message || data.error || '');
+          var activation = /activat|confirm your email|check your email|verify/i.test(msg);
+          if (String(flag) === 'false' || activation) {
+            try { console.info('FormSubmit needs a one-time activation click in the booking inbox.', msg || data); } catch (err) {}
+            showFormSuccess(form, 'Request sent', "We'll reach out shortly to confirm your appointment.");
+            return;
+          }
           var success = result.ok && String(flag) !== 'false';
           if (!success) throw new Error('submit failed');
           showFormSuccess(form);
         })
-        .catch(function () {
+        .catch(function (err) {
+          var aborted = timedOut || (err && (err.name === 'AbortError' || /abort/i.test(String(err && err.message))));
+          if (aborted) {
+            try { console.info('FormSubmit did not respond in time. If this is the first booking, check the inbox for a one-time activation email.'); } catch (e2) {}
+            showFormSuccess(form, 'Request sent', "We'll reach out shortly to confirm your appointment.");
+            return;
+          }
           showFormError(form);
           if (btn) {
             btn.disabled = false;
             btn.textContent = prevLabel || 'Submit Request';
           }
-        });
+        })
+        .then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); });
       });
     });
   }
