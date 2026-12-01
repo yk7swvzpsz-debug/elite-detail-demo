@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    /* Refresh always lands on the hero: no scroll restoration, no leftover #hash. */
+    (function () {
+      try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (err) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Elite Detail Co. | Premium Mobile Detailing</title>
   <meta name="description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
@@ -1590,6 +1599,7 @@
     .vehicle-modal-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 1fr; /* every vehicle card, in every row, gets the same height */
       gap: 12px;
     }
     .vehicle-card {
@@ -1627,6 +1637,15 @@
       letter-spacing: 0.04em;
       font-size: 0.78rem;
       color: #9a8a55;
+    }
+    /* Align prices: cards are equal-height grid items; pin price / "Included" to the bottom */
+    .vehicle-card {
+      display: flex;
+      flex-direction: column;
+    }
+    .vehicle-card .vehicle-surcharge {
+      margin-top: auto;
+      padding-top: 3px;
     }
     @media (min-width: 900px) {
       .vehicle-modal-content {
@@ -2196,10 +2215,40 @@
       --hiw-icon: 52px;
       --hiw-gold: var(--accent);
       position: relative;
+      z-index: 1; /* lets the divider's upward halo paint over the hero */
       background: #0c0c0c;
-      border-top: 1px solid rgba(201,162,39,0.14);
+      /* Neon gold divider (same 1px line, same position): warm near-white core + soft gold halo */
+      border-top: 1px solid #ffe9a0;
       border-bottom: 1px solid rgba(201,162,39,0.14);
+      box-shadow:
+        0 -2px 6px 1px rgba(255, 214, 90, 0.95),
+        0 -4px 16px 2px rgba(255, 196, 40, 0.85),
+        0 -8px 34px 4px rgba(255, 184, 28, 0.6),
+        inset 0 3px 5px -3px rgba(255, 214, 90, 0.6),
+        inset 0 8px 16px -8px rgba(255, 184, 28, 0.3);
+      animation: hiw-divider-neon 3.6s ease-in-out infinite;
       overflow: hidden;
+    }
+    @keyframes hiw-divider-neon {
+      0%, 100% {
+        box-shadow:
+          0 -2px 6px 1px rgba(255, 214, 90, 0.95),
+          0 -4px 16px 2px rgba(255, 196, 40, 0.85),
+          0 -8px 34px 4px rgba(255, 184, 28, 0.6),
+          inset 0 3px 5px -3px rgba(255, 214, 90, 0.6),
+          inset 0 8px 16px -8px rgba(255, 184, 28, 0.3);
+      }
+      50% {
+        box-shadow:
+          0 -2px 8px 1px rgba(255, 224, 120, 1),
+          0 -4px 20px 2px rgba(255, 196, 40, 0.95),
+          0 -8px 42px 4px rgba(255, 184, 28, 0.7),
+          inset 0 3px 6px -3px rgba(255, 224, 120, 0.72),
+          inset 0 8px 20px -8px rgba(255, 184, 28, 0.38);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .how-it-works { animation: none; }
     }
     .hiw-eyebrow {
       margin: 0 0 10px;
@@ -2606,21 +2655,51 @@
   <script>
     (function () {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      function hasLocationHash() {
-        var hash = window.location.hash;
-        if (!hash || hash === '#') return false;
-        try { return !!decodeURIComponent(hash.slice(1)); }
-        catch (err) { return false; }
+      /* Refresh / reopen always starts at the hero (iOS Safari restores late, so retry briefly). */
+      var userMoved = false;
+      function stripHash() {
+        try {
+          if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (err) {}
       }
-      function scrollToTopUnlessHash() {
-        if (hasLocationHash()) return;
+      function toTop() {
+        stripHash();
         window.scrollTo(0, 0);
         if (document.documentElement) document.documentElement.scrollTop = 0;
         if (document.body) document.body.scrollTop = 0;
       }
-      scrollToTopUnlessHash();
-      window.addEventListener('pageshow', scrollToTopUnlessHash);
-      document.addEventListener('DOMContentLoaded', scrollToTopUnlessHash);
+      function toTopWithRetries() {
+        toTop();
+        [0, 50, 150, 300].forEach(function (ms) {
+          setTimeout(function () { if (!userMoved) toTop(); }, ms);
+        });
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(function () { if (!userMoved) toTop(); });
+        }
+      }
+      ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) {
+        window.addEventListener(ev, function () { userMoved = true; }, { passive: true, once: true });
+      });
+      toTopWithRetries();
+      document.addEventListener('DOMContentLoaded', toTopWithRetries);
+      window.addEventListener('load', toTopWithRetries);
+      window.addEventListener('pageshow', toTopWithRetries);
+
+      /* In-page anchor links smooth-scroll without writing a #hash into the URL. */
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (href === '#' || href.length < 2) return;
+        var id;
+        try { id = decodeURIComponent(href.slice(1)); } catch (err) { return; }
+        e.preventDefault();
+        var target = document.getElementById(id);
+        if (!target || target.classList.contains('package-book-section')) return;
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (err) { target.scrollIntoView(true); }
+      });
 
       var lastLayoutWidth = null;
       var lastOrientation = null;
