@@ -4,6 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Elite Detail Co. | Premium Mobile Detailing</title>
+  <meta name="description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Elite Detail Co. | Premium Mobile Detailing">
+  <meta property="og:description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
+  <meta property="og:image" content="https://yk7swvzpsz-debug.github.io/elite-detail-demo/og-image.png">
+  <meta property="og:url" content="https://yk7swvzpsz-debug.github.io/elite-detail-demo/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Elite Detail Co. | Premium Mobile Detailing">
+  <meta name="twitter:description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
+  <meta name="twitter:image" content="https://yk7swvzpsz-debug.github.io/elite-detail-demo/og-image.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 
   <!-- ============================================================
        SITE CONFIG — the only line a new detailer needs to change
@@ -288,6 +301,129 @@
     .testimonial { background: var(--card); padding: 24px; border-radius: 8px; border-left: 4px solid var(--accent); }
     .testimonial p { font-style: italic; margin-bottom: 12px; }
     .testimonial .name { color: var(--accent); font-weight: 600; }
+
+    .reviews[hidden] { display: none !important; }
+    .reviews {
+      background: #0c0c0c;
+      border-top: 1px solid rgba(201,162,39,0.14);
+      border-bottom: 1px solid rgba(201,162,39,0.14);
+    }
+    .reviews-eyebrow {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .reviews h2 {
+      margin: 0 0 36px;
+      font-size: 2rem;
+    }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .reviews-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    }
+    @media (max-width: 767px) {
+      .reviews-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px;
+        padding: 2px 2px 10px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      .review-card {
+        flex: 0 0 min(86%, 320px);
+        scroll-snap-align: start;
+      }
+    }
+    .review-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      box-sizing: border-box;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 20px 18px;
+      color: inherit;
+      text-decoration: none;
+      min-height: 100%;
+    }
+    a.review-card.is-link {
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    a.review-card.is-link:hover,
+    a.review-card.is-link:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+    .review-stars {
+      display: flex;
+      gap: 3px;
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      letter-spacing: 0;
+      line-height: 1;
+      color: var(--accent);
+    }
+    .review-stars .is-off { color: #3a3a3a; }
+    .review-quote {
+      font-style: italic;
+      color: var(--text);
+      margin: 0 0 14px;
+      line-height: 1.55;
+      font-size: 0.98rem;
+      flex: 1;
+    }
+    .review-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .review-date {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.82rem;
+    }
+    .review-view {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(201, 162, 39, 0.75);
+    }
+    .reviews-footer {
+      text-align: center;
+      margin-top: 28px;
+    }
+    .reviews-google {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid rgba(201, 162, 39, 0.4);
+      padding-bottom: 2px;
+    }
+    .reviews-google[hidden] { display: none !important; }
+    .reviews-google:hover,
+    .reviews-google:focus-visible {
+      border-bottom-color: var(--accent);
+    }
     form { max-width: 600px; margin: 0 auto; display: grid; gap: 14px; }
     form.booking-form {
       position: relative;
@@ -1305,8 +1441,8 @@
     .medal-svg { width: 100%; height: auto; }
 
     .package-modal.show .package-modal-content {
-      max-height: calc(100vh - 24px);
-      overflow: auto;
+      max-height: none;
+      overflow: visible;
     }
     .package-modal-heading {
       display: inline-flex;
@@ -1346,69 +1482,188 @@
       box-shadow: none;
       text-shadow: none;
     }
-    .pkg-quickview[hidden] { display: none !important; }
-    .pkg-quickview {
-      display: block;
-      margin: 0 0 16px;
+    .package-modal-body {
+      position: relative;
+      overflow: visible;
+    }
+    .package-modal-grid {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+    .pkg-quickview,
+    .pkg-quickview[hidden] {
+      display: flex !important;
+      flex-direction: column;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: auto;
+      box-sizing: border-box;
+      min-height: 0;
+      z-index: 6;
+      margin: 0;
       padding: 12px 14px 10px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
       background: #141414;
       border: 1px solid rgba(201, 162, 39, 0.32);
       border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      box-shadow: none;
       color: var(--text);
-      position: relative;
-      z-index: 2;
+      transform: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .pkg-quickview[hidden] {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .pkg-quickview.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .pkg-quickview-bridge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      height: 32px;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .pkg-quickview-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 8px;
+      flex: 0 0 auto;
     }
     .pkg-quickview-kicker {
-      margin: 0 0 10px;
+      margin: 0;
       font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #a88420;
     }
+    .pkg-quickview-hint {
+      margin: 0;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7a7a7a;
+      white-space: nowrap;
+    }
     .pkg-quickview-list {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0;
+      gap: 8px;
+      min-height: 0;
+      flex: 1 1 auto;
     }
     @media (min-width: 600px) {
       .pkg-quickview-list {
         grid-template-columns: 1fr 1fr;
-        column-gap: 22px;
+        column-gap: 10px;
       }
     }
     .pkg-quickview-item {
-      padding: 10px 0;
-      border-top: 1px solid rgba(201, 162, 39, 0.14);
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      background: #141414;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      box-shadow: none;
     }
-    .pkg-quickview-item:first-child { border-top: none; padding-top: 2px; }
-    @media (min-width: 600px) {
-      .pkg-quickview-item:nth-child(2) { border-top: none; padding-top: 2px; }
+    .pkg-quickview-item:hover,
+    .pkg-quickview-item:focus-visible {
+      border-color: rgba(201, 162, 39, 0.7);
+      outline: none;
+      box-shadow: none;
     }
-    .pkg-quickview-row {
+    .pkg-quickview-item:active {
+      border-color: var(--accent);
+    }
+    .pkg-quickview-metal {
+      position: relative;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
+      padding: 8px 11px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #3a3a3e 0%, #8a8a90 100%);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    }
+    .pkg-quickview-item.is-bronze .pkg-quickview-metal {
+      background: linear-gradient(135deg, #6E3F28 0%, #8A5438 14%, #A56C4C 28%, #BC8664 42%, #CFA07C 56%, #DEB496 70%, #EDCCB0 84%, #F6E0C8 100%);
+    }
+    .pkg-quickview-item.is-silver .pkg-quickview-metal {
+      background: linear-gradient(135deg, #9A9BA0 0%, #B0B1B6 16%, #C4C5CA 32%, #D5D6DA 48%, #E4E5E8 64%, #F2F2F4 80%, #F7F7F8 92%, #FBFBFC 100%);
+    }
+    .pkg-quickview-item.is-gold .pkg-quickview-metal {
+      background: linear-gradient(135deg, #8A7020 0%, #9A7E2E 14%, #B09038 28%, #C4A444 42%, #D4B64C 56%, #E0C656 70%, #E8D266 84%, #F0DE78 100%);
+    }
+    .pkg-quickview-item.is-platinum .pkg-quickview-metal {
+      background: linear-gradient(135deg, #5A5B62 0%, #6C6D74 14%, #82838A 28%, #989AA2 42%, #B0B2BA 56%, #C6C8D0 70%, #D8DAE2 84%, #E4E6EE 100%);
+    }
+    .pkg-quickview-metal::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        40deg,
+        rgba(255, 255, 255, 0.22) 0px,
+        rgba(255, 255, 255, 0.22) 0.6px,
+        transparent 0.6px,
+        transparent 2.2px,
+        rgba(0, 0, 0, 0.08) 2.2px,
+        rgba(0, 0, 0, 0.08) 2.8px,
+        transparent 2.8px,
+        transparent 6.5px
+      );
+      opacity: 0.45;
+    }
+    .pkg-quickview-metal .pkg-quickview-name,
+    .pkg-quickview-metal .pkg-quickview-price {
+      position: relative;
+      z-index: 1;
+      color: #252220;
+      text-shadow: none;
+      filter: none;
+      box-shadow: none;
     }
     .pkg-quickview-name {
-      font-weight: 650;
+      font-weight: 700;
       font-size: 0.95rem;
-      color: #f5f5f5;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .pkg-quickview-price {
       flex: 0 0 auto;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       font-style: normal;
-      letter-spacing: 0.04em;
-      color: var(--accent);
+      letter-spacing: 0.03em;
       white-space: nowrap;
     }
+    .pkg-quickview-body {
+      padding: 8px 11px 10px;
+      background: #141414;
+    }
     .pkg-quickview-desc {
-      margin: 3px 0 0;
+      margin: 0;
       font-size: 0.78rem;
       line-height: 1.35;
       color: var(--text-muted);
@@ -2509,6 +2764,17 @@
     </div>
   </section>
 
+  <section id="reviews" class="reviews reveal" hidden>
+    <div class="container">
+      <p class="reviews-eyebrow">Reviews</p>
+      <h2>What customers are saying</h2>
+      <div class="reviews-grid"></div>
+      <div class="reviews-footer">
+        <a class="reviews-google" hidden target="_blank" rel="noopener noreferrer">See all reviews on Google</a>
+      </div>
+    </div>
+  </section>
+
   <section id="book" class="reveal" style="scroll-margin-top: 5px;">
     <div class="container">
       <h2>Request an Appointment</h2>
@@ -3341,6 +3607,7 @@
       </span>
       <button type="button" class="package-modal-close">&times;</button>
     </div>
+    <div class="package-modal-body">
     <div class="pkg-quickview" id="pkgQuickView" hidden role="region" aria-label="Package quick view"></div>
     <div class="package-modal-grid">
       <div class="package-medal-card" data-value="Bronze">
@@ -3599,6 +3866,7 @@
         </div>
         
       </div></div>
+    </div>
   </div>
 </div>
 <div class="drawer-view" id="view-areas">
@@ -3676,7 +3944,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     'Before & After',
     'FAQ',
     'Testimonials',
-    'Blocked Dates & Times'
+    'Blocked Dates & Times',
+    'Reviews'
   ];
 
   var GENERIC_SEAL =
@@ -3691,6 +3960,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   var packageBasePrices = {};
   var lastParsedPackages = null;
   var sizePricing = defaultSizeSurcharges();
+  var lastBusinessInfo = null;
 
   function defaultSizeSurcharges() {
     var order = (typeof VEHICLE_SIZE_ORDER !== 'undefined' && VEHICLE_SIZE_ORDER && VEHICLE_SIZE_ORDER.length)
@@ -4096,6 +4366,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
   function applyBusiness(info) {
+    lastBusinessInfo = info;
     var pageTitle = field(info, ['Page Title']);
     if (pageTitle) document.title = pageTitle;
 
@@ -4326,6 +4597,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       var hidden = section.querySelector('input[name="package"]');
       if (hidden) hidden.value = price ? (name + ' | ' + price) : name;
     });
+    renderPkgQuickView();
   }
 
   function applyAddons(rows) {
@@ -4445,6 +4717,108 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
   }
 
+
+  function isExampleReview(it) {
+    function flagged(s) {
+      s = String(s || '').trim();
+      return /^example\b/i.test(s) || /^\[example\]/i.test(s);
+    }
+    return flagged(it && it.Name) || flagged(it && it.Review) || flagged(it && it.Date) || flagged(it && it.Link);
+  }
+
+  function parseReviewStars(raw) {
+    var n = parseFloat(String(raw == null ? '' : raw).replace(/[^0-9.]/g, ''));
+    if (!isFinite(n)) return 0;
+    n = Math.round(n);
+    if (n < 1) return 0;
+    if (n > 5) return 5;
+    return n;
+  }
+
+  function reviewHref(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) {
+      if (/^(www\.|maps\.google|google\.com|g\.page|share\.google)/i.test(s)) s = 'https://' + s;
+      else return '';
+    }
+    try {
+      var u = new URL(s);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      return u.href;
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function googleReviewsHref() {
+    return reviewHref(field(lastBusinessInfo || [], ['Google Reviews Link', 'Google Reviews URL']));
+  }
+
+  function applyReviews(rows) {
+    var section = document.getElementById('reviews');
+    if (!section) return;
+    var items = objectsFrom(rows || [], ['Name', 'Stars', 'Review', 'Date', 'Link']);
+    items = items.filter(function (it) {
+      return filled(it.Review) && !isExampleReview(it);
+    });
+    var grid = section.querySelector('.reviews-grid');
+    var more = section.querySelector('.reviews-google');
+    var pageLink = googleReviewsHref();
+    if (!items.length) {
+      if (grid) grid.innerHTML = '';
+      if (more) {
+        more.hidden = true;
+        more.removeAttribute('href');
+      }
+      section.hidden = true;
+      section.setAttribute('hidden', '');
+      return;
+    }
+    if (grid) {
+      grid.innerHTML = items.map(function (it) {
+        var quote = val(it.Review).replace(/^["“]+|["”]+$/g, '');
+        var name = val(it.Name).replace(/^[\s—\-]+/, '');
+        var date = val(it.Date);
+        var stars = parseReviewStars(it.Stars);
+        var href = reviewHref(it.Link) || pageLink;
+        var starHtml = '';
+        if (stars) {
+          var marks = '';
+          for (var i = 1; i <= 5; i++) {
+            marks += '<span class="' + (i <= stars ? 'is-on' : 'is-off') + '" aria-hidden="true">★</span>';
+          }
+          starHtml = '<div class="review-stars" aria-label="' + stars + ' out of 5 stars">' + marks + '</div>';
+        }
+        var meta = '';
+        if (name) meta += '<span class="review-name">' + escapeHtml(name) + '</span>';
+        if (date) meta += '<span class="review-date">' + escapeHtml(date) + '</span>';
+        var body =
+          starHtml +
+          '<p class="review-quote">“' + escapeHtml(quote) + '”</p>' +
+          (meta ? '<div class="review-meta">' + meta + '</div>' : '') +
+          (href ? '<span class="review-view">View on Google</span>' : '');
+        if (href) {
+          return '<a class="review-card is-link" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
+        }
+        return '<div class="review-card">' + body + '</div>';
+      }).join('');
+    }
+    if (more) {
+      if (pageLink) {
+        more.href = pageLink;
+        more.hidden = false;
+        more.removeAttribute('hidden');
+      } else {
+        more.hidden = true;
+        more.removeAttribute('href');
+      }
+    }
+    section.hidden = false;
+    section.removeAttribute('hidden');
+    section.classList.add('visible');
+  }
+
   function applyTestimonials(rows) {
     var items = objectsFrom(rows, ['Quote', 'Name']);
     items = items.filter(function (it) { return filled(it.Quote); });
@@ -4472,6 +4846,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (byTab['Before & After']) applyGallery(byTab['Before & After']);
     if (byTab['FAQ']) applyFaq(byTab['FAQ']);
     if (byTab['Testimonials']) applyTestimonials(byTab['Testimonials']);
+    applyReviews(byTab['Reviews'] || null);
     applyBlocked(byTab['Blocked Dates & Times'] || null);
     markEmptySelects(document);
     markRequiredFills(document);
@@ -5425,7 +5800,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           '<path d="M10 25 l9 9 19-20"/>' +
         '</svg>' +
       '</div>' +
-      '<h3>' + escapeHtml(title || 'Request received!') + '</h3>' +
+      '<h3>' + escapeHtml(title || 'Thank you for choosing us!') + '</h3>' +
       '<p>' + escapeHtml(detail || 'We\'ll reach out shortly to confirm your appointment.') + '</p>';
     var section = form.closest('.reveal, section');
     if (section) section.classList.add('visible');
@@ -5512,7 +5887,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           var activation = /activat|confirm your email|check your email|verify/i.test(msg);
           if (String(flag) === 'false' || activation) {
             try { console.info('FormSubmit needs a one-time activation click in the booking inbox.', msg || data); } catch (err) {}
-            showFormSuccess(form, 'Request sent', "We'll reach out shortly to confirm your appointment.");
+            showFormSuccess(form);
             return;
           }
           var success = result.ok && String(flag) !== 'false';
@@ -5523,7 +5898,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           var aborted = timedOut || (err && (err.name === 'AbortError' || /abort/i.test(String(err && err.message))));
           if (aborted) {
             try { console.info('FormSubmit did not respond in time. If this is the first booking, check the inbox for a one-time activation email.'); } catch (e2) {}
-            showFormSuccess(form, 'Request sent', "We'll reach out shortly to confirm your appointment.");
+            showFormSuccess(form);
             return;
           }
           showFormError(form);
@@ -5611,20 +5986,24 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       view.innerHTML = '<p class="pkg-quickview-desc">Package details will appear here.</p>';
       return;
     }
-    var items = pkgs.map(function (pkg) {
+    var items = pkgs.map(function (pkg, i) {
       var lis = (pkg.services || []).slice(0, 6).map(function (s) {
         return '<li>' + escapeHtml(s) + '</li>';
       }).join('');
-      return '<article class="pkg-quickview-item">' +
-        '<div class="pkg-quickview-row">' +
-          '<span class="pkg-quickview-name">' + escapeHtml(pkg.name) + '</span>' +
+      var name = val(pkg.name);
+      var metal = metalKey(name, i);
+      var metalClass = (metal && metal !== 'custom') ? ' is-' + metal : ' is-custom';
+      var body = (pkg.desc ? '<p class="pkg-quickview-desc">' + escapeHtml(pkg.desc) + '</p>' : '') +
+        (lis ? '<ul class="pkg-quickview-includes">' + lis + '</ul>' : '');
+      return '<article class="pkg-quickview-item' + metalClass + '" role="button" tabindex="0" data-value="' + escapeHtml(name) + '" aria-label="Select ' + escapeHtml(name) + ' package">' +
+        '<div class="pkg-quickview-metal">' +
+          '<span class="pkg-quickview-name">' + escapeHtml(name) + '</span>' +
           '<span class="pkg-quickview-price">' + escapeHtml(pkg.price) + '</span>' +
         '</div>' +
-        (pkg.desc ? '<p class="pkg-quickview-desc">' + escapeHtml(pkg.desc) + '</p>' : '') +
-        (lis ? '<ul class="pkg-quickview-includes">' + lis + '</ul>' : '') +
+        (body ? '<div class="pkg-quickview-body">' + body + '</div>' : '') +
       '</article>';
     }).join('');
-    view.innerHTML = '<p class="pkg-quickview-kicker">Quick view</p><div class="pkg-quickview-list">' + items + '</div>';
+    view.innerHTML = '<div class="pkg-quickview-bridge" aria-hidden="true"></div><div class="pkg-quickview-head"><p class="pkg-quickview-kicker">Quick view</p><p class="pkg-quickview-hint">Tap to select</p></div><div class="pkg-quickview-list">' + items + '</div>';
   }
 
   function wirePkgQuickView() {
@@ -5635,30 +6014,111 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     btn.setAttribute('data-wired', '1');
 
     var hideTimer = null;
+    var fadeTimer = null;
+    var heading = modal.querySelector('.package-modal-heading');
     function fineHover() {
       return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     }
-    function isOpen() { return !view.hidden; }
+    function isOpen() { return view.classList.contains('is-visible'); }
+    function nodeInHoverZone(node) {
+      if (!node) return false;
+      if (node.nodeType === 3) node = node.parentElement;
+      if (!node || !node.closest) return false;
+      if (btn === node || btn.contains(node)) return true;
+      if (heading && (heading === node || heading.contains(node))) return true;
+      if (view === node || view.contains(node)) return true;
+      return false;
+    }
+    var lastPointerX = null;
+    var lastPointerY = null;
+    document.addEventListener('mousemove', function (e) {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    }, true);
+    function pointerInHoverZone() {
+      if (lastPointerX != null && lastPointerY != null) {
+        try {
+          var under = document.elementFromPoint(lastPointerX, lastPointerY);
+          if (under && nodeInHoverZone(under)) return true;
+          if (under && !nodeInHoverZone(under)) return false;
+        } catch (err) {}
+      }
+      try {
+        if (btn.matches(':hover')) return true;
+        if (heading && heading.matches(':hover')) return true;
+        if (view.matches(':hover')) return true;
+      } catch (err2) {}
+      return false;
+    }
+    function syncOverlayMaxHeight() {
+      var top = view.getBoundingClientRect().top;
+      var max = Math.max(160, window.innerHeight - top - 16);
+      view.style.maxHeight = max + 'px';
+    }
     function openView() {
       clearTimeout(hideTimer);
-      renderPkgQuickView();
+      clearTimeout(fadeTimer);
+      if (!view.querySelector('.pkg-quickview-list')) renderPkgQuickView();
       view.hidden = false;
+      syncOverlayMaxHeight();
+      view.setAttribute('aria-hidden', 'false');
       btn.setAttribute('aria-expanded', 'true');
+      if (view.classList.contains('is-visible')) return;
+      requestAnimationFrame(function () {
+        view.classList.add('is-visible');
+      });
     }
     function closeView() {
       clearTimeout(hideTimer);
-      view.hidden = true;
+      clearTimeout(fadeTimer);
+      if (!view.classList.contains('is-visible')) return;
+      view.classList.remove('is-visible');
       btn.setAttribute('aria-expanded', 'false');
+      view.setAttribute('aria-hidden', 'true');
     }
     function scheduleHide() {
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(closeView, 180);
+      hideTimer = setTimeout(function () {
+        if (pointerInHoverZone()) return;
+        closeView();
+      }, 200);
+    }
+    function selectPackageFromQuickView(name) {
+      name = val(name);
+      if (!name) return;
+      var card = null;
+      var key = normKey(name);
+      modal.querySelectorAll('.package-medal-card').forEach(function (el) {
+        if (!card && normKey(el.getAttribute('data-value')) === key) card = el;
+      });
+      closeView();
+      if (card) {
+        card.click();
+        return;
+      }
+      var sel = document.querySelector('.package-select');
+      if (sel) {
+        sel.value = name;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      modal.classList.remove('show');
+      document.body.style.overflow = '';
     }
 
-    btn.addEventListener('mouseenter', function () { if (fineHover()) openView(); });
-    btn.addEventListener('mouseleave', function () { if (fineHover()) scheduleHide(); });
-    view.addEventListener('mouseenter', function () { if (fineHover()) { clearTimeout(hideTimer); openView(); } });
-    view.addEventListener('mouseleave', function () { if (fineHover()) scheduleHide(); });
+    function hoverOpen() { if (fineHover()) openView(); }
+    function hoverHide(e) {
+      if (!fineHover()) return;
+      if (nodeInHoverZone(e && e.relatedTarget)) return;
+      scheduleHide();
+    }
+    btn.addEventListener('mouseenter', hoverOpen);
+    btn.addEventListener('mouseleave', hoverHide);
+    if (heading) {
+      heading.addEventListener('mouseenter', hoverOpen);
+      heading.addEventListener('mouseleave', hoverHide);
+    }
+    view.addEventListener('mouseenter', hoverOpen);
+    view.addEventListener('mouseleave', hoverHide);
     btn.addEventListener('focus', function () { openView(); });
     btn.addEventListener('blur', function () {
       setTimeout(function () {
@@ -5674,6 +6134,20 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       if (fineHover()) { openView(); return; }
       if (isOpen()) closeView();
       else openView();
+    });
+    view.addEventListener('click', function (e) {
+      var item = e.target.closest('.pkg-quickview-item');
+      if (!item || !view.contains(item)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      selectPackageFromQuickView(item.getAttribute('data-value'));
+    });
+    view.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var item = e.target.closest('.pkg-quickview-item');
+      if (!item || !view.contains(item)) return;
+      e.preventDefault();
+      selectPackageFromQuickView(item.getAttribute('data-value'));
     });
     document.addEventListener('click', function (e) {
       if (ignoreDocClick) return;
@@ -5693,6 +6167,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     document.querySelectorAll('.package-select').forEach(function (sel) {
       sel.addEventListener('mousedown', function () { closeView(); });
     });
+    renderPkgQuickView();
+    view.hidden = false;
+    view.setAttribute('aria-hidden', 'true');
   }
 
   initEmptySelects();
@@ -5709,7 +6186,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
   // Exposed for tests / manual re-apply
-  window.__DETAIL_SHEET__ = { parseCsv: parseCsv, apply: apply, load: load, TABS: TABS, objectsFrom: objectsFrom, kvMap: kvMap, parsePackages: parsePackages, csvUrl: csvUrl, getBookingInbox: function () { return bookingInbox; }, wireBookingForms: wireBookingForms, computeEstimate: computeEstimate, wireEstimates: wireEstimates, getSizePricing: function () { return sizePricing; }, applyBlocked: applyBlocked, parseBlockedRows: parseBlockedRows, isDateFullyBlocked: isDateFullyBlocked, isTimeSlotBlocked: isTimeSlotBlocked, setShowDateTime: setShowDateTime, isShowDateTime: function () { return showDateTime; }, applyShowDateTime: applyShowDateTime };
+  window.__DETAIL_SHEET__ = { parseCsv: parseCsv, apply: apply, load: load, TABS: TABS, objectsFrom: objectsFrom, kvMap: kvMap, parsePackages: parsePackages, csvUrl: csvUrl, getBookingInbox: function () { return bookingInbox; }, wireBookingForms: wireBookingForms, computeEstimate: computeEstimate, wireEstimates: wireEstimates, getSizePricing: function () { return sizePricing; }, applyBlocked: applyBlocked, parseBlockedRows: parseBlockedRows, isDateFullyBlocked: isDateFullyBlocked, isTimeSlotBlocked: isTimeSlotBlocked, setShowDateTime: setShowDateTime, isShowDateTime: function () { return showDateTime; }, applyShowDateTime: applyShowDateTime, showFormSuccess: showFormSuccess, applyReviews: applyReviews, isExampleReview: isExampleReview, reviewHref: reviewHref, googleReviewsHref: googleReviewsHref };
 })();
 
   </script>
