@@ -1463,7 +1463,7 @@
         z-index: 90;
         padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px));
         background: rgba(10, 10, 10, 0.94);
-        border-top: 1px solid rgba(201, 162, 39, 0.4);
+        border-top: none;
         box-sizing: border-box;
       }
       .mobile-book-dock[hidden] { display: none !important; }
@@ -2215,40 +2215,55 @@
       --hiw-icon: 52px;
       --hiw-gold: var(--accent);
       position: relative;
-      z-index: 1; /* lets the divider's upward halo paint over the hero */
       background: #0c0c0c;
-      /* Neon gold divider (same 1px line, same position): warm near-white core + soft gold halo */
-      border-top: 1px solid #ffe9a0;
+      border-top: 1px solid rgba(201,162,39,0.14);
       border-bottom: 1px solid rgba(201,162,39,0.14);
+      overflow: hidden;
+    }
+    /* Neon gold divider between the hero and How It Works.
+       Standalone zero-height element (NOT inside the revealed section) so the line is fully lit
+       the moment it scrolls into view. The glow is static; only an overlay layer's opacity pulses (GPU-friendly). */
+    .neon-divider {
+      position: relative;
+      z-index: 2;
+      height: 0;
+      pointer-events: none;
+    }
+    .neon-divider::before,
+    .neon-divider::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: #ffe9a0;
+    }
+    .neon-divider::before {
       box-shadow:
         0 -2px 6px 1px rgba(255, 214, 90, 0.95),
         0 -4px 16px 2px rgba(255, 196, 40, 0.85),
         0 -8px 34px 4px rgba(255, 184, 28, 0.6),
-        inset 0 3px 5px -3px rgba(255, 214, 90, 0.6),
-        inset 0 8px 16px -8px rgba(255, 184, 28, 0.3);
-      animation: hiw-divider-neon 3.6s ease-in-out infinite;
-      overflow: hidden;
+        0 3px 5px -3px rgba(255, 214, 90, 0.6),
+        0 8px 16px -8px rgba(255, 184, 28, 0.3);
     }
-    @keyframes hiw-divider-neon {
-      0%, 100% {
-        box-shadow:
-          0 -2px 6px 1px rgba(255, 214, 90, 0.95),
-          0 -4px 16px 2px rgba(255, 196, 40, 0.85),
-          0 -8px 34px 4px rgba(255, 184, 28, 0.6),
-          inset 0 3px 5px -3px rgba(255, 214, 90, 0.6),
-          inset 0 8px 16px -8px rgba(255, 184, 28, 0.3);
-      }
-      50% {
-        box-shadow:
-          0 -2px 8px 1px rgba(255, 224, 120, 1),
-          0 -4px 20px 2px rgba(255, 196, 40, 0.95),
-          0 -8px 42px 4px rgba(255, 184, 28, 0.7),
-          inset 0 3px 6px -3px rgba(255, 224, 120, 0.72),
-          inset 0 8px 20px -8px rgba(255, 184, 28, 0.38);
-      }
+    .neon-divider::after {
+      box-shadow:
+        0 -2px 8px 1px rgba(255, 224, 120, 1),
+        0 -4px 20px 2px rgba(255, 196, 40, 0.95),
+        0 -8px 42px 4px rgba(255, 184, 28, 0.7),
+        0 3px 6px -3px rgba(255, 224, 120, 0.72),
+        0 8px 20px -8px rgba(255, 184, 28, 0.38);
+      opacity: 0;
+      will-change: opacity;
+      animation: neon-divider-pulse 3.6s ease-in-out infinite;
+    }
+    @keyframes neon-divider-pulse {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .how-it-works { animation: none; }
+      .neon-divider::after { animation: none; }
     }
     .hiw-eyebrow {
       margin: 0 0 10px;
@@ -2697,6 +2712,46 @@
         e.preventDefault();
         var target = document.getElementById(id);
         if (!target || target.classList.contains('package-book-section')) return;
+        /* The request form section has a lot of top padding: land on its heading with a small gap instead. */
+        if (id === 'book') {
+          var heading = target.querySelector('h2');
+          if (heading) {
+            var desiredY = function () {
+              var gap = 20;
+              var hdr = document.querySelector('header');
+              if (hdr && /^(sticky|fixed)$/.test(window.getComputedStyle(hdr).position)) gap += Math.max(0, hdr.getBoundingClientRect().bottom);
+              /* The section may still carry its pending reveal slide (translateY); aim for its final, revealed position. */
+              var slide = 0;
+              try { slide = new DOMMatrix(window.getComputedStyle(target).transform).m42 || 0; } catch (err) {}
+              return Math.max(0, Math.round(heading.getBoundingClientRect().top + window.pageYOffset - slide - gap));
+            };
+            var go = function (y) {
+              try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+              catch (err) { window.scrollTo(0, y); }
+            };
+            go(desiredY());
+            /* Some browsers (WebKit) finish a long smooth scroll a few px short while sections reveal:
+               once the scroll settles, nudge to the exact spot. Any user scroll cancels this. */
+            var cancelled = false, ticks = 0, still = 0, last = -1;
+            var cancel = function () { cancelled = true; };
+            window.addEventListener('wheel', cancel, { passive: true, once: true });
+            window.addEventListener('touchstart', cancel, { passive: true, once: true });
+            var settle = function () {
+              if (cancelled || ++ticks > 240) return;
+              var cur = window.pageYOffset;
+              still = Math.abs(cur - last) < 1 ? still + 1 : 0;
+              last = cur;
+              if (still >= 10) {
+                var fy = desiredY();
+                if (Math.abs(fy - cur) > 2) go(fy);
+                return;
+              }
+              window.requestAnimationFrame(settle);
+            };
+            window.requestAnimationFrame(settle);
+            return;
+          }
+        }
         try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         catch (err) { target.scrollIntoView(true); }
       });
@@ -2991,6 +3046,8 @@
       <p class="service-area-line">Serving Torrance & surrounding areas</p>
     </div>
   </section>
+
+  <div class="neon-divider" aria-hidden="true"></div>
 
   <section id="how-it-works" class="how-it-works reveal" aria-labelledby="hiw-title" style="scroll-margin-top: 5px;">
     <div class="container">
