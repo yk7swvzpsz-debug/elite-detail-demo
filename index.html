@@ -402,103 +402,19 @@
     .testimonial p { font-style: italic; margin-bottom: 12px; }
     .testimonial .name { color: var(--accent); font-weight: 600; }
 
-    .reviews[hidden] { display: none !important; }
-    .reviews {
-      background: #0c0c0c;
-      border-top: 1px solid rgba(201,162,39,0.14);
-      border-bottom: 1px solid rgba(201,162,39,0.14);
-    }
-    .reviews-eyebrow {
-      margin: 0 0 8px;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    .reviews h2 {
-      margin: 0 0 36px;
-      font-size: 2rem;
-    }
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    @media (min-width: 768px) {
-      .reviews-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    }
-    @media (max-width: 767px) {
-      .reviews-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 14px;
-        padding: 2px 2px 10px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-      }
-      .review-card {
-        flex: 0 0 min(86%, 320px);
-        scroll-snap-align: start;
-      }
-    }
-    .review-card {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      box-sizing: border-box;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 22px 20px 18px;
+    a.testimonial.is-link {
+      display: block;
       color: inherit;
       text-decoration: none;
-      min-height: 100%;
-    }
-    a.review-card.is-link {
       cursor: pointer;
-      transition: border-color 0.2s ease;
+      transition: box-shadow 0.2s ease;
     }
-    a.review-card.is-link:hover,
-    a.review-card.is-link:focus-visible {
-      border-color: var(--accent);
+    a.testimonial.is-link:hover,
+    a.testimonial.is-link:focus-visible {
+      box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.55);
       outline: none;
     }
-    .review-stars {
-      display: flex;
-      gap: 3px;
-      margin: 0 0 12px;
-      font-size: 0.95rem;
-      letter-spacing: 0;
-      line-height: 1;
-      color: var(--accent);
-    }
-    .review-stars .is-off { color: #3a3a3a; }
-    .review-quote {
-      font-style: italic;
-      color: var(--text);
-      margin: 0 0 14px;
-      line-height: 1.55;
-      font-size: 0.98rem;
-      flex: 1;
-    }
-    .review-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 8px;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-    .review-date {
-      color: var(--text-muted);
-      font-weight: 400;
-      font-size: 0.82rem;
-    }
-    .review-view {
+    .testimonial-view {
       margin-top: 12px;
       font-size: 0.72rem;
       font-weight: 500;
@@ -506,6 +422,7 @@
       text-transform: uppercase;
       color: rgba(201, 162, 39, 0.75);
     }
+    .reviews-footer[hidden] { display: none !important; }
     .reviews-footer {
       text-align: center;
       margin-top: 28px;
@@ -596,6 +513,169 @@
     .estimate-total.is-empty .estimate-value {
       color: var(--text-muted);
       font-weight: 600;
+    }
+
+    /* Small gold "?" after selected included services (text comes from the sheet) */
+    .svc-info {
+      position: relative;
+      display: inline-block;
+      box-sizing: border-box;
+      width: 14px;
+      height: 14px;
+      margin: 0 0 0 3px;
+      padding: 0;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      background: none;
+      box-shadow: none;
+      vertical-align: text-top;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.58rem;
+      font-weight: 600;
+      line-height: 12px;
+      text-align: center;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .svc-info::after { content: "?"; display: block; width: 12px; height: 12px; line-height: 12px; }
+    .svc-info::before { content: ""; position: absolute; top: -9px; right: -9px; bottom: -9px; left: -9px; }
+    .svc-info:hover, .svc-info[aria-expanded="true"] { color: var(--accent-light); border-color: var(--accent-light); }
+    .svc-info:focus { outline: none; }
+    .svc-info:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+    .svc-pop {
+      position: fixed;
+      z-index: 700;
+      left: 0;
+      top: 0;
+      box-sizing: border-box;
+      max-width: 260px;
+      padding: 10px 13px 11px;
+      background: #141414;
+      border: 1px solid rgba(201, 162, 39, 0.85);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      color: #ececec;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      text-align: left;
+      pointer-events: auto;
+      animation: svcPopIn 0.14s ease-out;
+    }
+    .svc-pop[hidden] { display: none; }
+    .svc-pop-title {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .svc-pop-text { display: block; margin: 0; font-weight: 400; }
+    .svc-pop::before {
+      content: "";
+      position: absolute;
+      left: var(--ax, 50%);
+      top: -5px;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      background: #141414;
+      border-left: 1px solid rgba(201, 162, 39, 0.85);
+      border-top: 1px solid rgba(201, 162, 39, 0.85);
+      transform: rotate(45deg);
+    }
+    .svc-pop.is-above::before {
+      top: auto;
+      bottom: -5px;
+      border-left: 0;
+      border-top: 0;
+      border-right: 1px solid rgba(201, 162, 39, 0.85);
+      border-bottom: 1px solid rgba(201, 162, 39, 0.85);
+    }
+    @keyframes svcPopIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Floating running total (right edge). The real Estimated Total box stays at the end of the form. */
+    .est-tally {
+      position: fixed;
+      right: 8px;
+      top: 92px;
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      padding: 6px 10px 7px;
+      background: var(--card);
+      /* Same neon gold tube + halo as the sticky Book pill. Glow is on the
+         outline only (box-shadow / ::after), never on the text. The pulse
+         is opacity on a second layer, like the hero divider, so it stays lag-free. */
+      border: 2px solid #ffe9a0;
+      border-radius: 12px;
+      box-shadow:
+        inset 0 0 6px rgba(255, 232, 150, 0.7),
+        0 0 6px rgba(255, 220, 120, 0.95),
+        0 0 14px rgba(240, 200, 74, 0.7),
+        0 0 28px rgba(201, 162, 39, 0.45);
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(10px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+    }
+    .est-tally::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        inset 0 0 8px rgba(255, 240, 180, 0.85),
+        0 0 8px rgba(255, 232, 160, 1),
+        0 0 18px rgba(240, 200, 74, 0.85),
+        0 0 34px rgba(201, 162, 39, 0.55);
+      opacity: 0;
+      will-change: opacity;
+      animation: neon-divider-pulse 3.6s ease-in-out infinite;
+    }
+    .est-tally.is-on {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+    .est-tally-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+    .est-tally-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .est-tally-value.is-tick { animation: tallyTick 0.22s ease-out; }
+    @keyframes tallyTick { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @media (min-width: 900px) {
+      .est-tally { right: 24px; top: 140px; padding: 8px 14px 9px; }
+      .est-tally-value { font-size: 1.15rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .est-tally, .est-tally-value.is-tick, .svc-pop { animation: none; transition: none; }
+      .est-tally::after { animation: none; }
     }
 
     form.booking-form input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]),
@@ -3440,16 +3520,6 @@
     </div>
   </section>
 
-  <section id="reviews" class="reviews reveal" hidden>
-    <div class="container">
-      <p class="reviews-eyebrow">Reviews</p>
-      <h2>What customers are saying</h2>
-      <div class="reviews-grid"></div>
-      <div class="reviews-footer">
-        <a class="reviews-google" hidden target="_blank" rel="noopener noreferrer">See all reviews on Google</a>
-      </div>
-    </div>
-  </section>
 
   <section id="book" class="reveal" style="scroll-margin-top: 5px;">
     <div class="container">
@@ -3589,6 +3659,9 @@
           <p>"Professional and CLEAN service! Easy to work with. Comes to you, takes care of everything, amazing price. Highly recommend!"</p>
           <div class="name">— Nazy A.</div>
         </div>
+      </div>
+      <div class="reviews-footer" hidden>
+        <a class="reviews-google" hidden target="_blank" rel="noopener noreferrer">See all reviews on Google</a>
       </div>
     </div>
   </section>
@@ -4791,20 +4864,43 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
 (function () {
   'use strict';
 
-  var TABS = [
-    'Business Info',
-    'Menu',
+  // Tabs read straight from the sheet. Everything in the hamburger menu (plus the other
+  // homepage text sections) now lives together on ONE tab, 'Menu', split into
+  // colored sections by title bars (see splitSections below).
+  var CORE_TABS = ['Business Info', 'Packages', 'Blocked Dates & Times'];
+  var COMBINED_TAB = 'Menu';
+  // 'How to Use' is an owner-guide tab only. The site never fetches or applies it.
+  // Old separate tabs. Only read when the 'Menu' tab has no section title bars (older client sheets).
+  // (Add-Ons now lives as an ADD-ONS section at the bottom of the Packages tab; the old
+  // 'Add-Ons' tab is only read when the Packages tab has no ADD-ONS section.)
+  var ADDONS_TAB = 'Add-Ons';
+  // (The old 'Menu' tab was only the menu-item list; older sheets still have it under the
+  // same name, so it is the same tab fetch as COMBINED_TAB and is reused below.)
+  var LEGACY_TABS = [
     'How it Works',
-    'Packages',
-    'Add-Ons',
     'Areas Serviced',
     'About Owner',
     'Before & After',
     'FAQ',
     'Testimonials',
-    'Blocked Dates & Times',
     'Reviews'
   ];
+  var TABS = CORE_TABS.concat([COMBINED_TAB, ADDONS_TAB], LEGACY_TABS);
+  // Section title bar text (on the 'Menu' tab) -> the section's content key.
+  var SECTION_ALIASES = {
+    'menu': 'Menu',
+    'menu items': 'Menu',
+    'hamburger menu': 'Menu',
+    'areas serviced': 'Areas Serviced',
+    'before and after': 'Before & After',
+    'faq': 'FAQ',
+    'about the owner': 'About Owner',
+    'about owner': 'About Owner',
+    'how it works': 'How it Works',
+    'testimonials': 'Reviews',
+    'what our clients say': 'Reviews',
+    'reviews': 'Reviews'
+  };
 
   var GENERIC_SEAL =
     '<svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">' +
@@ -4932,7 +5028,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
   function normKey(s) {
-    return val(s).toLowerCase().replace(/\s+/g, ' ');
+    return val(s).toLowerCase().replace(/[-_\/]+/g, ' ').replace(/\s+/g, ' ');
   }
 
   function isHeaderRow(row, names) {
@@ -4945,35 +5041,79 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     return hits >= Math.min(2, names.length);
   }
 
-  function findHeaderIndex(rows, names) {
-    for (var i = 0; i < rows.length; i++) {
+  function findHeaderIndex(rows, names, startAt) {
+    var i = startAt != null ? startAt : 0;
+    for (; i < rows.length; i++) {
       if (isHeaderRow(rows[i], names)) return i;
     }
     return -1;
   }
 
+  function isBlankRow(row) {
+    if (!row || !row.length) return true;
+    for (var c = 0; c < row.length; c++) {
+      if (filled(row[c])) return false;
+    }
+    return true;
+  }
+
+  // A row that is only a section title in column A (other cells empty).
+  function isSectionTitleRow(row) {
+    if (!row || !row.length) return false;
+    var first = val(row[0]);
+    if (!first || row.slice(1).some(filled)) return false;
+    var key = sectionKey(first);
+    if (typeof SECTION_ALIASES !== 'undefined' && SECTION_ALIASES[key]) return true;
+    if (typeof PACKAGE_TAB_BARS !== 'undefined' && PACKAGE_TAB_BARS[key]) return true;
+    if (key === 'included services' || key === 'included service') return true;
+    return first === first.toUpperCase() && first.length > 3 && /\s/.test(first);
+  }
+
+  function looksLikeColumnHeader(row) {
+    if (!row || !row.length) return false;
+    var known = {
+      field: 1, value: 1, notes: 1, step: 1, title: 1, caption: 1,
+      key: 1, label: 1, show: 1, package: 1, price: 1, 'short description': 1,
+      description: 1, 'included service': 1, service: 1, 'add on': 1, addon: 1,
+      question: 1, answer: 1, quote: 1, name: 1, pair: 1,
+      'before image url': 1, 'after image url': 1, area: 1,
+      'vehicle size': 1, size: 1, 'extra charge': 1, surcharge: 1,
+      'most popular': 1, 'google review link': 1, review: 1, stars: 1,
+      date: 1, link: 1
+    };
+    var cells = [];
+    for (var i = 0; i < row.length; i++) {
+      if (filled(row[i])) cells.push(normKey(row[i]));
+    }
+    if (cells.length < 2) return false;
+    var hits = 0;
+    cells.forEach(function (c) { if (known[c]) hits++; });
+    return hits >= 2;
+  }
+
   function objectsFrom(rows, names, startAt) {
-    var idx = startAt != null ? startAt : findHeaderIndex(rows, names);
+    var idx = findHeaderIndex(rows, names, startAt != null ? startAt : 0);
     if (idx < 0) return [];
     var header = rows[idx].map(function (h, i) { return val(h) || ('__col' + i); });
     var out = [];
     for (var r = idx + 1; r < rows.length; r++) {
       var row = rows[r] || [];
-      var allBlank = true;
-      for (var c = 0; c < row.length; c++) {
-        if (filled(row[c])) { allBlank = false; break; }
-      }
-      if (allBlank) {
-        if (out.length) break;
+      if (isBlankRow(row)) {
+        if (!out.length) continue;
+        // A blank row inside a table (Insert row below) must not drop the rows
+        // beneath it. Only stop when the next non-blank row is a new section or
+        // a different column-header row.
+        var stop = true;
+        for (var k = r + 1; k < rows.length; k++) {
+          if (isBlankRow(rows[k])) continue;
+          if (isSectionTitleRow(rows[k]) || isHeaderRow(rows[k], names) || looksLikeColumnHeader(rows[k])) break;
+          stop = false;
+          break;
+        }
+        if (stop) break;
         continue;
       }
-      // stop if this looks like a new section title (single cell, all caps-ish, no other cols)
-      var first = val(row[0]);
-      var restFilled = row.slice(1).some(filled);
-      if (!restFilled && first && first === first.toUpperCase() && first.length > 3 && first.indexOf(' ') !== -1) {
-        break;
-      }
-      // stop if this row itself looks like another header
+      if (isSectionTitleRow(row)) break;
       if (isHeaderRow(row, names) && r !== idx) break;
       var obj = {};
       header.forEach(function (h, i) {
@@ -5121,8 +5261,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
     var svcHeader = -1;
     for (var i = 0; i < rows.length; i++) {
-      var a = normKey(rows[i][0]);
-      if (a === 'included services' || a === 'included service') {
+      var a = sectionKey(rows[i][0]);
+      if (a === 'included services' || a === 'included service' || a === 'included service list') {
         svcHeader = i + 1;
         break;
       }
@@ -5133,15 +5273,25 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       if (!services.length) services = objectsFrom(rows, ['Package'], svcHeader);
     }
     var byPkg = {};
+    var byInfo = {};
     services.forEach(function (s) {
       var name = val(s.Package);
       var item = val(s['Included Service'] || s.Service || s.__col1 || s[Object.keys(s).filter(function (k) { return k && k !== 'Package' && k !== 'Notes' && k.indexOf('__col') !== 0; })[0]] || '');
       if (!name || !item) return;
       if (!byPkg[normKey(name)]) byPkg[normKey(name)] = [];
+      if (!byInfo[normKey(name)]) byInfo[normKey(name)] = [];
       byPkg[normKey(name)].push(item);
+      // Optional column 'What it is (optional: shows a ? popup)'. Older sheets without it just get no ?.
+      var infoText = '';
+      Object.keys(s).forEach(function (k) {
+        var nk = normKey(k);
+        if (!infoText && (nk.indexOf('what it is') === 0 || nk === 'explanation' || nk === 'tooltip' || nk === 'popup')) infoText = val(s[k]);
+      });
+      byInfo[normKey(name)].push(infoText);
     });
     pkgs.forEach(function (p) {
       p.services = byPkg[normKey(p.Package)] || [];
+      p.serviceInfo = byInfo[normKey(p.Package)] || [];
       p.sizePrices = {};
       Object.keys(p).forEach(function (k) {
         if (k === 'sizePrices' || k === 'services') return;
@@ -5377,8 +5527,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         var delay = i === 0 ? '' : ' reveal-delay-' + Math.min(i, 3);
         var sections = document.querySelectorAll('.package-book-section');
         var href = sections[i] ? '#' + sections[i].id : '#book';
-        var lis = (pkg.services || []).map(function (s) {
-          return '<li>' + escapeHtml(s) + '</li>';
+        var lis = (pkg.services || []).map(function (s, si) {
+          var info = ((pkg.serviceInfo || [])[si]) || '';
+          var mark = info ? '<button type="button" class="svc-info" aria-expanded="false" aria-label="What is ' + escapeHtml(s) + '?" data-name="' + escapeHtml(s) + '" data-info="' + escapeHtml(info) + '"></button>' : '';
+          return '<li>' + escapeHtml(s) + mark + '</li>';
         }).join('');
         return '<div class="package reveal' + delay + ' visible" data-tier="' + escapeHtml(metalKey(name, i)) + '">' +
           '<h3 class="package-title"><span class="visually-hidden">' + escapeHtml(name) + '</span>' +
@@ -5576,23 +5728,6 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
 
-  function isExampleReview(it) {
-    function flagged(s) {
-      s = String(s || '').trim();
-      return /^example\b/i.test(s) || /^\[example\]/i.test(s);
-    }
-    return flagged(it && it.Name) || flagged(it && it.Review) || flagged(it && it.Date) || flagged(it && it.Link);
-  }
-
-  function parseReviewStars(raw) {
-    var n = parseFloat(String(raw == null ? '' : raw).replace(/[^0-9.]/g, ''));
-    if (!isFinite(n)) return 0;
-    n = Math.round(n);
-    if (n < 1) return 0;
-    if (n > 5) return 5;
-    return n;
-  }
-
   function reviewHref(raw) {
     var s = String(raw || '').trim();
     if (!s) return '';
@@ -5613,70 +5748,6 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     return reviewHref(field(lastBusinessInfo || [], ['Google Reviews Link', 'Google Reviews URL']));
   }
 
-  function applyReviews(rows) {
-    var section = document.getElementById('reviews');
-    if (!section) return;
-    var items = objectsFrom(rows || [], ['Name', 'Stars', 'Review', 'Date', 'Link']);
-    items = items.filter(function (it) {
-      return filled(it.Review) && !isExampleReview(it);
-    });
-    var grid = section.querySelector('.reviews-grid');
-    var more = section.querySelector('.reviews-google');
-    var pageLink = googleReviewsHref();
-    if (!items.length) {
-      if (grid) grid.innerHTML = '';
-      if (more) {
-        more.hidden = true;
-        more.removeAttribute('href');
-      }
-      section.hidden = true;
-      section.setAttribute('hidden', '');
-      return;
-    }
-    if (grid) {
-      grid.innerHTML = items.map(function (it) {
-        var quote = val(it.Review).replace(/^["“]+|["”]+$/g, '');
-        var name = val(it.Name).replace(/^[\s—\-]+/, '');
-        var date = val(it.Date);
-        var stars = parseReviewStars(it.Stars);
-        var href = reviewHref(it.Link) || pageLink;
-        var starHtml = '';
-        if (stars) {
-          var marks = '';
-          for (var i = 1; i <= 5; i++) {
-            marks += '<span class="' + (i <= stars ? 'is-on' : 'is-off') + '" aria-hidden="true">★</span>';
-          }
-          starHtml = '<div class="review-stars" aria-label="' + stars + ' out of 5 stars">' + marks + '</div>';
-        }
-        var meta = '';
-        if (name) meta += '<span class="review-name">' + escapeHtml(name) + '</span>';
-        if (date) meta += '<span class="review-date">' + escapeHtml(date) + '</span>';
-        var body =
-          starHtml +
-          '<p class="review-quote">“' + escapeHtml(quote) + '”</p>' +
-          (meta ? '<div class="review-meta">' + meta + '</div>' : '') +
-          (href ? '<span class="review-view">View on Google</span>' : '');
-        if (href) {
-          return '<a class="review-card is-link" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
-        }
-        return '<div class="review-card">' + body + '</div>';
-      }).join('');
-    }
-    if (more) {
-      if (pageLink) {
-        more.href = pageLink;
-        more.hidden = false;
-        more.removeAttribute('hidden');
-      } else {
-        more.hidden = true;
-        more.removeAttribute('href');
-      }
-    }
-    section.hidden = false;
-    section.removeAttribute('hidden');
-    section.classList.add('visible');
-  }
-
   function applyTestimonials(rows) {
     var items = objectsFrom(rows, ['Quote', 'Name']);
     items = items.filter(function (it) { return filled(it.Quote); });
@@ -5686,15 +5757,44 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     grid.innerHTML = items.map(function (it) {
       var quote = val(it.Quote).replace(/^["“]+|["”]+$/g, '');
       var name = val(it.Name).replace(/^[\s—\-]+/, '');
-      return '<div class="testimonial"><p>"' + escapeHtml(quote) + '"</p>' +
+      var href = reviewHref(field(it, ['Google Review Link', 'Review Link', 'Link']));
+      var body = '<p>"' + escapeHtml(quote) + '"</p>' +
         (name ? '<div class="name">— ' + escapeHtml(name) + '</div>' : '') +
-        '</div>';
+        (href ? '<div class="testimonial-view">View on Google</div>' : '');
+      if (href) {
+        return '<a class="testimonial is-link" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
+      }
+      return '<div class="testimonial">' + body + '</div>';
     }).join('');
+  }
+
+  // "See all reviews on Google" under the review cards: only when Business Info has a
+  // Google Reviews Link (or Google Reviews URL). Otherwise it stays hidden.
+  function applyReviewsFooter() {
+    var footer = document.querySelector('.testimonials .reviews-footer');
+    if (!footer) return;
+    var a = footer.querySelector('.reviews-google');
+    var link = googleReviewsHref();
+    if (link) {
+      if (a) { a.href = link; a.hidden = false; a.removeAttribute('hidden'); }
+      footer.hidden = false;
+      footer.removeAttribute('hidden');
+    } else {
+      if (a) { a.hidden = true; a.removeAttribute('href'); }
+      footer.hidden = true;
+    }
   }
 
   function apply(byTab) {
     var seals = cacheSeals();
-    if (byTab['Business Info']) applyBusiness(kvMap(byTab['Business Info']));
+    var bizInfo = byTab['Business Info'] ? kvMap(byTab['Business Info']) : null;
+    if (byTab['Vehicle Sizes']) {
+      var sizeInfo = sizeInfoFromRows(byTab['Vehicle Sizes']);
+      if (bizInfo) Object.keys(sizeInfo).forEach(function (k) { bizInfo[k] = sizeInfo[k]; });
+      else applySizeSurchargesFromSheet(sizeInfo);
+    }
+    if (bizInfo) applyBusiness(bizInfo);
+    applyReviewsFooter();
     if (byTab['Menu']) applyMenu(byTab['Menu']);
     if (byTab['How it Works']) applyHowItWorks(byTab['How it Works']);
     if (byTab['Packages']) applyPackages(byTab['Packages'], seals);
@@ -5703,8 +5803,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (byTab['About Owner']) applyAbout(byTab['About Owner']);
     if (byTab['Before & After']) applyGallery(byTab['Before & After']);
     if (byTab['FAQ']) applyFaq(byTab['FAQ']);
-    if (byTab['Testimonials']) applyTestimonials(byTab['Testimonials']);
-    applyReviews(byTab['Reviews'] || null);
+    if (byTab['Reviews']) applyTestimonials(byTab['Reviews']);
     applyBlocked(byTab['Blocked Dates & Times'] || null);
     markEmptySelects(document);
     markRequiredFills(document);
@@ -5766,21 +5865,172 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       .catch(function () { return loadTabJsonp(tab); });
   }
 
+  function sectionKey(s) {
+    return normKey(String(s == null ? '' : s).replace(/&/g, ' and ').replace(/[^a-z0-9 ]/gi, ' '));
+  }
+
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    var prev = [];
+    var i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      var cur = [i];
+      for (j = 1; j <= n; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  // Map a section-bar label to a known key, allowing one typo on longer names.
+  function lookupAlias(map, raw) {
+    var key = sectionKey(raw);
+    if (map[key]) return map[key];
+    var best = '', bestD = 99;
+    Object.keys(map).forEach(function (k) {
+      if (k.length < 5 || key.length < 5) return;
+      if (Math.abs(k.length - key.length) > 2) return;
+      var d = editDistance(k, key);
+      if (d < bestD) { bestD = d; best = k; }
+    });
+    return (bestD <= 1 && best) ? map[best] : '';
+  }
+
+  // Split the 'Menu' tab into one rows-array per section. A section starts at a
+  // title bar: a row whose first cell is a known section name and whose other cells are
+  // empty. It runs until the next title bar, so the owner can add or delete rows inside a
+  // section freely. Each section is handed to the same apply* code as the old separate tab.
+  // Returns null when the tab has no recognizable section bars.
+  function splitSections(rows) {
+    var out = {};
+    var current = null;
+    var found = false;
+    (rows || []).forEach(function (row) {
+      row = row || [];
+      var first = val(row[0]);
+      if (first && !row.slice(1).some(filled)) {
+        var key = lookupAlias(SECTION_ALIASES, first);
+        if (key) {
+          found = true;
+          if (!out[key]) out[key] = [];
+          current = out[key];
+          return;
+        }
+      }
+      if (current) current.push(row);
+    });
+    return found ? out : null;
+  }
+
+  function loadTabSafe(tab) {
+    return loadTab(tab).then(function (rows) {
+      return { tab: tab, rows: rows };
+    }).catch(function () {
+      return { tab: tab, rows: null };
+    });
+  }
+
+  // The Packages tab holds three sections, each starting at a title bar row (only the
+  // section name in column A): the packages + included services first (no bar), then
+  // ADD-ONS, then VEHICLE SIZES. Returns null when the tab has no such bars (older sheets).
+  var PACKAGE_TAB_BARS = {
+    'add ons': 'addons', 'addons': 'addons', 'add on': 'addons', 'addon': 'addons',
+    'vehicle sizes': 'sizes', 'vehicle size': 'sizes', 'size upcharges': 'sizes', 'sizes': 'sizes'
+  };
+  function splitPackageSections(rows) {
+    var out = { packages: [] };
+    var current = out.packages;
+    var found = false;
+    (rows || []).forEach(function (row) {
+      row = row || [];
+      var first = val(row[0]);
+      if (first && !row.slice(1).some(filled)) {
+        var key = lookupAlias(PACKAGE_TAB_BARS, first);
+        if (key) {
+          found = true;
+          if (!out[key]) out[key] = [];
+          current = out[key];
+          return;
+        }
+      }
+      current.push(row);
+    });
+    return found ? out : null;
+  }
+
+  // VEHICLE SIZES section -> the same "<Size> Surcharge" fields that applyBusiness already
+  // reads from Business Info, so the pricing code is unchanged.
+  function sizeInfoFromRows(rows) {
+    var info = {};
+    var items = objectsFrom(rows || [], ['Vehicle Size', 'Size', 'Extra Charge', 'Surcharge', 'Extra', 'Upcharge']);
+    items.forEach(function (it) {
+      var name = field(it, ['Vehicle Size', 'Size']);
+      var charge = field(it, ['Extra Charge', 'Surcharge', 'Extra', 'Upcharge', 'Price']);
+      if (name && charge) info[name + ' Surcharge'] = charge;
+    });
+    return info;
+  }
+
+  // Older sheets kept customer quotes on a 'Testimonials' tab and Google reviews on a
+  // 'Reviews' tab. There is now ONE reviews section (Quote, Name, optional Google review
+  // link), so fold both legacy tabs into that shape.
+  function mergeLegacyReviews(testRows, reviewRows) {
+    var out = [['Quote', 'Name', 'Google Review Link']];
+    objectsFrom(testRows || [], ['Quote', 'Name']).forEach(function (it) {
+      if (filled(it.Quote)) out.push([it.Quote, it.Name || '', '']);
+    });
+    objectsFrom(reviewRows || [], ['Name', 'Stars', 'Review', 'Date', 'Link']).forEach(function (it) {
+      var sample = [it.Name, it.Review, it.Date, it.Link].some(function (v) { return /^\[?example\b/i.test(val(v)); });
+      if (filled(it.Review) && !sample) out.push([it.Review, it.Name || '', it.Link || '']);
+    });
+    return out.length > 1 ? out : null;
+  }
+
   async function load() {
     var id = sheetId();
     if (!id) return;
-    var results = await Promise.all(TABS.map(function (tab) {
-      return loadTab(tab).then(function (rows) {
-        return { tab: tab, rows: rows };
-      }).catch(function () {
-        return { tab: tab, rows: null };
-      });
-    }));
+    var results = await Promise.all(CORE_TABS.concat([COMBINED_TAB]).map(loadTabSafe));
     var byTab = {};
     var any = false;
+    var sections = null;
+    var menuRows = null;
     results.forEach(function (r) {
-      if (r.rows) { byTab[r.tab] = r.rows; any = true; }
+      if (!r.rows) return;
+      any = true;
+      if (r.tab === COMBINED_TAB) { menuRows = r.rows; sections = splitSections(r.rows); }
+      else byTab[r.tab] = r.rows;
     });
+    if (sections) {
+      Object.keys(sections).forEach(function (k) { byTab[k] = sections[k]; });
+    }
+    var split = byTab['Packages'] ? splitPackageSections(byTab['Packages']) : null;
+    if (split) {
+      byTab['Packages'] = split.packages;
+      if (split.addons) byTab['Add-Ons'] = split.addons;
+      if (split.sizes) byTab['Vehicle Sizes'] = split.sizes;
+    }
+    // Older client sheets: separate Add-Ons tab and/or separate menu-content tabs.
+    var extra = [];
+    if (!split || !split.addons) extra.push(ADDONS_TAB);
+    if (!sections) extra = extra.concat(LEGACY_TABS);
+    if (extra.length) {
+      var legacy = await Promise.all(extra.map(loadTabSafe));
+      legacy.forEach(function (r) {
+        if (r.rows) { byTab[r.tab] = r.rows; any = true; }
+      });
+      if (!sections) {
+        if (menuRows) byTab['Menu'] = menuRows;
+        var merged = mergeLegacyReviews(byTab['Testimonials'], byTab['Reviews']);
+        delete byTab['Testimonials'];
+        if (merged) byTab['Reviews'] = merged; else delete byTab['Reviews'];
+      }
+    }
     if (!any) return;
     apply(byTab);
   }
@@ -6553,6 +6803,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (valueEl) valueEl.textContent = result.display;
     if (result.display === '—') box.classList.add('is-empty');
     else box.classList.remove('is-empty');
+    if (tallyState.active === form) tallyRefresh();
   }
 
   function updateAllEstimates() {
@@ -6595,13 +6846,128 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
   }
 
+
+  // ---- Floating running total -------------------------------------------------
+  // Uses computeEstimate(), the same calculation as the Estimated Total box at the end of the
+  // form. Hidden until the customer picks a package, vehicle size or add-on in a booking form,
+  // only shown while that form is on screen, and hidden while the real total box is visible.
+  var tallyState = { el: null, valEl: null, active: null, inView: [], boxIn: [], lastText: '', watched: [], modalWatch: false };
+
+  function tallyEnsure() {
+    if (tallyState.el) return tallyState.el;
+    var el = document.createElement('div');
+    el.className = 'est-tally';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<span class="est-tally-label">Est.</span><span class="est-tally-value"></span>';
+    tallyState.labelEl = el.querySelector('.est-tally-label');
+    document.body.appendChild(el);
+    tallyState.el = el;
+    tallyState.valEl = el.querySelector('.est-tally-value');
+    return el;
+  }
+
+  function tallyIdx(form) {
+    var i = tallyState.watched.indexOf(form);
+    return i;
+  }
+
+  function tallyRefresh() {
+    var el = tallyEnsure();
+    var f = tallyState.active;
+    var show = false;
+    if (f) {
+      var i = tallyIdx(f);
+      var open = document.querySelector('.package-book-section.show');
+      var covered = open ? !open.contains(f) : !!f.closest('.package-book-section');
+      var modalOpen = !!document.querySelector('.vehicle-modal.show, .package-modal.show');
+      if (i >= 0 && tallyState.inView[i] && !tallyState.boxIn[i] && !covered && !modalOpen) {
+        var r = computeEstimate(f);
+        if (r.display && r.display !== '\u2014') {
+          show = true;
+          if (r.display !== tallyState.lastText) {
+            var fromMatch = /^from\s+(.*)$/i.exec(r.display);
+            tallyState.labelEl.textContent = fromMatch ? 'Est. from' : 'Est.';
+            tallyState.valEl.textContent = fromMatch ? fromMatch[1] : r.display;
+            if (el.classList.contains('is-on') && tallyState.lastText) {
+              tallyState.valEl.classList.remove('is-tick');
+              void tallyState.valEl.offsetWidth;
+              tallyState.valEl.classList.add('is-tick');
+            }
+            tallyState.lastText = r.display;
+          }
+        }
+      }
+    }
+    el.classList.toggle('is-on', show);
+  }
+
+  function tallyWatch(form) {
+    if (tallyIdx(form) >= 0) return;
+    tallyState.watched.push(form);
+    var i = tallyState.watched.length - 1;
+    tallyState.inView[i] = false;
+    tallyState.boxIn[i] = false;
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { tallyState.inView[i] = en.isIntersecting; });
+      tallyRefresh();
+    }, { threshold: 0 });
+    io.observe(form);
+    var box = form.querySelector('.estimate-total');
+    if (box) {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { tallyState.boxIn[i] = en.isIntersecting; });
+        tallyRefresh();
+      }, { threshold: 0 });
+      io2.observe(box);
+    }
+    if (!tallyState.modalWatch && 'MutationObserver' in window) {
+      tallyState.modalWatch = true;
+      var mo = new MutationObserver(tallyRefresh);
+      document.querySelectorAll('.vehicle-modal, .package-modal').forEach(function (m) {
+        mo.observe(m, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
+  }
+
+  // A real pick: package, vehicle size or add-on changed inside a booking form.
+  function tallyTouch(form, ev) {
+    var t = ev && ev.target;
+    var name = t && t.getAttribute ? t.getAttribute('name') : '';
+    if (name !== 'package' && name !== 'vehicle' && name !== 'addon') return;
+    tallyWatch(form);
+    tallyState.active = form;
+  }
+
+  // Opening a package's full-screen booking form (Book Now on a card) counts as picking that
+  // package: the tally appears right away. Scrolling alone, or typing name/phone/email/address/
+  // notes or picking date/time, never shows it.
+  function tallyWatchSections() {
+    if (!('MutationObserver' in window)) return;
+    document.querySelectorAll('.package-book-section').forEach(function (section) {
+      if (section.getAttribute('data-tally-watched') === '1') return;
+      section.setAttribute('data-tally-watched', '1');
+      new MutationObserver(function () {
+        if (section.classList.contains('show')) {
+          var form = section.querySelector('form.booking-form');
+          if (form) {
+            tallyWatch(form);
+            tallyState.active = form;
+          }
+        }
+        tallyRefresh();
+      }).observe(section, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
   function wireEstimates() {
+    tallyWatchSections();
     ingestDomPackagePrices();
     syncVehicleSizeLabels();
     document.querySelectorAll('form.booking-form').forEach(function (form) {
       if (form.getAttribute('data-estimate-wired') !== '1') {
         form.setAttribute('data-estimate-wired', '1');
-        form.addEventListener('change', function () { updateEstimate(form); });
+        form.addEventListener('change', function (ev) { tallyTouch(form, ev); updateEstimate(form); });
         form.addEventListener('input', function () { updateEstimate(form); });
       }
       updateEstimate(form);
@@ -7055,9 +7421,126 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
   // Exposed for tests / manual re-apply
-  window.__DETAIL_SHEET__ = { parseCsv: parseCsv, apply: apply, load: load, TABS: TABS, objectsFrom: objectsFrom, kvMap: kvMap, parsePackages: parsePackages, csvUrl: csvUrl, getBookingInbox: function () { return bookingInbox; }, wireBookingForms: wireBookingForms, computeEstimate: computeEstimate, wireEstimates: wireEstimates, getSizePricing: function () { return sizePricing; }, applyBlocked: applyBlocked, parseBlockedRows: parseBlockedRows, isDateFullyBlocked: isDateFullyBlocked, isTimeSlotBlocked: isTimeSlotBlocked, setShowDateTime: setShowDateTime, isShowDateTime: function () { return showDateTime; }, applyShowDateTime: applyShowDateTime, showFormSuccess: showFormSuccess, applyReviews: applyReviews, isExampleReview: isExampleReview, reviewHref: reviewHref, googleReviewsHref: googleReviewsHref };
+  window.__DETAIL_SHEET__ = { parseCsv: parseCsv, apply: apply, load: load, TABS: TABS, splitSections: splitSections, objectsFrom: objectsFrom, kvMap: kvMap, parsePackages: parsePackages, csvUrl: csvUrl, getBookingInbox: function () { return bookingInbox; }, wireBookingForms: wireBookingForms, computeEstimate: computeEstimate, wireEstimates: wireEstimates, getSizePricing: function () { return sizePricing; }, applyBlocked: applyBlocked, parseBlockedRows: parseBlockedRows, isDateFullyBlocked: isDateFullyBlocked, isTimeSlotBlocked: isTimeSlotBlocked, setShowDateTime: setShowDateTime, isShowDateTime: function () { return showDateTime; }, applyShowDateTime: applyShowDateTime, showFormSuccess: showFormSuccess, applyReviewsFooter: applyReviewsFooter, applyTestimonials: applyTestimonials, splitPackageSections: splitPackageSections, mergeLegacyReviews: mergeLegacyReviews, reviewHref: reviewHref, googleReviewsHref: googleReviewsHref };
 })();
 
   </script>
+
+<script>
+/* "?" explanation popup for included services. Text comes from the sheet (data-info). */
+(function () {
+  var pop = null, openBtn = null, pinned = false;
+  var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  function ensure() {
+    if (pop) return pop;
+    pop = document.createElement('div');
+    pop.className = 'svc-pop';
+    pop.id = 'svcPop';
+    pop.setAttribute('role', 'tooltip');
+    pop.hidden = true;
+    pop.innerHTML = '<span class="svc-pop-title"></span><p class="svc-pop-text"></p>';
+    document.body.appendChild(pop);
+    return pop;
+  }
+  function place(btn) {
+    var r = btn.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var vh = window.innerHeight;
+    pop.style.maxWidth = Math.min(260, vw - 24) + 'px';
+    pop.style.left = '0px';
+    pop.style.top = '0px';
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var cx = r.left + r.width / 2;
+    var left = Math.max(12, Math.min(cx - w / 2, vw - w - 12));
+    var top = r.bottom + 10;
+    var above = false;
+    if (top + h > vh - 12 && r.top - 10 - h > 12) { top = r.top - 10 - h; above = true; }
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+    pop.style.setProperty('--ax', Math.max(14, Math.min(cx - left, w - 14)) + 'px');
+    pop.classList.toggle('is-above', above);
+  }
+  function close() {
+    if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); openBtn.removeAttribute('aria-describedby'); }
+    openBtn = null; pinned = false;
+    if (pop) pop.hidden = true;
+  }
+  function open(btn, pin) {
+    ensure();
+    if (openBtn && openBtn !== btn) close();
+    pop.querySelector('.svc-pop-title').textContent = btn.getAttribute('data-name') || '';
+    pop.querySelector('.svc-pop-text').textContent = btn.getAttribute('data-info') || '';
+    pop.hidden = false;
+    openBtn = btn; pinned = !!pin;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-describedby', 'svcPop');
+    place(btn);
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.svc-info') : null;
+    if (!btn) return;
+    e.preventDefault();
+    if (openBtn === btn && pinned) close(); else open(btn, true);
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!openBtn) return;
+    var t = e.target;
+    if (t.closest && (t.closest('.svc-info') || t.closest('.svc-pop'))) return;
+    close();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') close();
+  });
+  if (canHover) {
+    document.addEventListener('mouseover', function (e) {
+      var btn = e.target.closest ? e.target.closest('.svc-info') : null;
+      if (btn && !(openBtn && pinned)) open(btn, false);
+    });
+    document.addEventListener('mouseout', function (e) {
+      var btn = e.target.closest ? e.target.closest('.svc-info') : null;
+      if (btn && !pinned && !(e.relatedTarget && btn.contains(e.relatedTarget))) close();
+    });
+  }
+  var ticking = false;
+  function onScroll() {
+    if (!openBtn || ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      ticking = false;
+      if (!openBtn) return;
+      var r = openBtn.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) close(); else place(openBtn);
+    });
+  }
+  window.addEventListener('scroll', onScroll, true);
+  window.addEventListener('resize', close);
+  window.addEventListener('orientationchange', close);
+})();
+</script>
+
+<script>
+/* Book Now links on the package cards / Quick Compare are re-created when the Google Sheet loads,
+   after the original click handlers were attached (and the page's anchor-link handler cancels the
+   default jump), so they did nothing. This delegated handler opens the booking form for them. */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a.package-book') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#' || href.length < 2) return;
+    var target = null;
+    try { target = document.querySelector(href); } catch (err) { return; }
+    if (!target || !target.classList.contains('package-book-section')) return;
+    if (target.classList.contains('show')) return; /* the original link handler already opened it */
+    e.preventDefault();
+    document.querySelectorAll('.package-book-section.show').forEach(function (s) {
+      s.classList.remove('show');
+      if (typeof window.unlockPageScroll === 'function') window.unlockPageScroll();
+    });
+    target.classList.add('show');
+    if (typeof window.lockPageScroll === 'function') window.lockPageScroll();
+  });
+})();
+</script>
 </body>
 </html>
