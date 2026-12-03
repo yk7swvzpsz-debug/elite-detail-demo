@@ -485,6 +485,7 @@
     }
 
     .estimate-total {
+      position: relative;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -492,9 +493,31 @@
       margin: 0;
       padding: 14px 16px;
       background: var(--card);
-      border: 1px solid rgba(201, 162, 39, 0.45);
+      /* Same neon gold outline as the floating tally. 1px border keeps this
+         box the same size; the glow is on the outline only, never the text. */
+      border: 1px solid #ffe9a0;
       border-radius: var(--field-radius);
-      box-shadow: none;
+      box-shadow:
+        inset 0 0 6px rgba(255, 232, 150, 0.7),
+        0 0 6px rgba(255, 220, 120, 0.95),
+        0 0 14px rgba(240, 200, 74, 0.7),
+        0 0 28px rgba(201, 162, 39, 0.45);
+      overflow: visible;
+    }
+    .estimate-total::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        inset 0 0 8px rgba(255, 240, 180, 0.85),
+        0 0 8px rgba(255, 232, 160, 1),
+        0 0 18px rgba(240, 200, 74, 0.85),
+        0 0 34px rgba(201, 162, 39, 0.55);
+      opacity: 0;
+      will-change: opacity;
+      animation: neon-divider-pulse 3.6s ease-in-out infinite;
     }
     .estimate-label {
       font-size: 0.78rem;
@@ -605,7 +628,7 @@
     .est-tally {
       position: fixed;
       right: 8px;
-      top: 92px;
+      top: 228px;
       z-index: 450;
       display: flex;
       flex-direction: column;
@@ -651,6 +674,11 @@
       transform: none;
       transition-delay: 0s;
     }
+    .est-tally.is-sucking {
+      visibility: visible;
+      transition: none;
+      will-change: transform, opacity;
+    }
     .est-tally-label {
       font-size: 0.62rem;
       font-weight: 600;
@@ -670,12 +698,12 @@
     .est-tally-value.is-tick { animation: tallyTick 0.22s ease-out; }
     @keyframes tallyTick { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @media (min-width: 900px) {
-      .est-tally { right: 24px; top: 140px; padding: 8px 14px 9px; }
+      .est-tally { right: 24px; top: 172px; padding: 8px 14px 9px; }
       .est-tally-value { font-size: 1.15rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .est-tally, .est-tally-value.is-tick, .svc-pop { animation: none; transition: none; }
-      .est-tally::after { animation: none; }
+      .est-tally::after, .estimate-total::after { animation: none; }
     }
 
     form.booking-form input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]),
@@ -6851,7 +6879,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   // Uses computeEstimate(), the same calculation as the Estimated Total box at the end of the
   // form. Hidden until the customer picks a package, vehicle size or add-on in a booking form,
   // only shown while that form is on screen, and hidden while the real total box is visible.
-  var tallyState = { el: null, valEl: null, active: null, inView: [], boxIn: [], lastText: '', watched: [], modalWatch: false };
+  var tallyState = { el: null, valEl: null, active: null, inView: [], boxIn: [], lastText: '', watched: [], modalWatch: false, sucking: false, suckAnim: null, popped: false };
 
   function tallyEnsure() {
     if (tallyState.el) return tallyState.el;
@@ -6898,7 +6926,169 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         }
       }
     }
-    el.classList.toggle('is-on', show);
+    tallyApplyVisibility(el, f, show);
+  }
+
+  function tallyPrefersReduce() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function tallyHideReasonIsBox(form) {
+    if (!form) return false;
+    var i = tallyIdx(form);
+    var open = document.querySelector('.package-book-section.show');
+    var covered = open ? !open.contains(form) : !!form.closest('.package-book-section');
+    var modalOpen = !!document.querySelector('.vehicle-modal.show, .package-modal.show');
+    return i >= 0 && tallyState.inView[i] && tallyState.boxIn[i] && !covered && !modalOpen;
+  }
+
+  function tallyCancelSuck() {
+    if (tallyState.suckAnim) {
+      try { tallyState.suckAnim.cancel(); } catch (err) {}
+      tallyState.suckAnim = null;
+    }
+    tallyState.sucking = false;
+    var el = tallyState.el;
+    if (!el) return;
+    el.classList.remove('is-sucking');
+    el.style.transform = '';
+    el.style.opacity = '';
+    el.style.visibility = '';
+    el.style.transition = '';
+  }
+
+  function tallyMoveDelta(el, box) {
+    var rest = el.getBoundingClientRect();
+    var target = box.getBoundingClientRect();
+    return {
+      dx: (target.left + target.width / 2) - (rest.left + rest.width / 2),
+      dy: (target.top + target.height / 2) - (rest.top + rest.height / 2)
+    };
+  }
+
+  function tallyMoveFrames(dx, dy) {
+    return [
+      { transform: 'translate(0px, 0px) scale(1)', opacity: 1, offset: 0 },
+      { transform: 'translate(' + (dx * 0.55) + 'px, ' + (dy * 0.55) + 'px) scale(0.7)', opacity: 1, offset: 0.55 },
+      { transform: 'translate(' + (dx * 0.88) + 'px, ' + (dy * 0.88) + 'px) scale(0.32)', opacity: 0.65, offset: 0.82 },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(0.12)', opacity: 0, offset: 1 }
+    ];
+  }
+
+  function tallyFinishMove(anim, el, endingOn) {
+    if (tallyState.suckAnim !== anim) return;
+    tallyState.suckAnim = null;
+    try { anim.cancel(); } catch (err) {}
+    el.classList.remove('is-sucking');
+    el.style.transform = '';
+    el.style.opacity = '';
+    el.style.visibility = '';
+    tallyState.sucking = false;
+    if (endingOn) {
+      el.classList.add('is-on');
+      tallyState.popped = false;
+    } else {
+      el.classList.remove('is-on', 'is-pop');
+      tallyState.popped = true;
+    }
+    tallyRefresh();
+  }
+
+  function tallyWatchMove(anim, el, endingOn) {
+    tallyState.suckAnim = anim;
+    function finish() { tallyFinishMove(anim, el, endingOn); }
+    if (anim.finished && typeof anim.finished.then === 'function') anim.finished.then(finish, finish);
+    else anim.onfinish = finish;
+  }
+
+  function tallyReverseMove(dir) {
+    var anim = tallyState.suckAnim;
+    if (!anim) return;
+    tallyState.sucking = dir;
+    try { anim.playbackRate = (dir === 'out') ? -1 : 1; } catch (err) {}
+  }
+
+  function tallySuckInto(el, box) {
+    if (!el || !box) {
+      el.classList.remove('is-on');
+      return;
+    }
+    if (tallyPrefersReduce() || typeof el.animate !== 'function') {
+      el.classList.remove('is-on');
+      return;
+    }
+    var d = tallyMoveDelta(el, box);
+    tallyState.sucking = 'in';
+    el.classList.add('is-on', 'is-sucking');
+    el.classList.remove('is-pop');
+    var anim = el.animate(tallyMoveFrames(d.dx, d.dy), {
+      duration: 520, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards'
+    });
+    tallyWatchMove(anim, el, false);
+  }
+
+  function tallyGlideOut(el, box) {
+    if (!el) return;
+    if (tallyPrefersReduce() || typeof el.animate !== 'function' || !box) {
+      el.classList.add('is-on');
+      tallyState.popped = false;
+      return;
+    }
+    el.style.opacity = '0';
+    el.classList.add('is-on', 'is-sucking');
+    el.classList.remove('is-pop');
+    var d = tallyMoveDelta(el, box);
+    tallyState.sucking = 'out';
+    var frames = tallyMoveFrames(d.dx, d.dy).slice().reverse();
+    // Reversed offsets: 0, 0.18, 0.45, 1 so it grows out of the box, then settles.
+    frames[0].offset = 0;
+    frames[1].offset = 0.18;
+    frames[2].offset = 0.45;
+    frames[3].offset = 1;
+    var anim = el.animate(frames, {
+      duration: 520, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards'
+    });
+    el.style.opacity = '';
+    tallyWatchMove(anim, el, true);
+  }
+
+  function tallyApplyVisibility(el, form, show) {
+    if (show) {
+      if (tallyState.sucking === 'out') return;
+      if (tallyState.sucking === 'in' && tallyState.suckAnim) {
+        tallyReverseMove('out');
+        return;
+      }
+      if (!el.classList.contains('is-on') && tallyState.popped && form) {
+        var boxOut = form.querySelector('.estimate-total');
+        if (boxOut) {
+          tallyGlideOut(el, boxOut);
+          return;
+        }
+      }
+      if (tallyState.sucking) tallyCancelSuck();
+      el.classList.add('is-on');
+      tallyState.popped = false;
+      return;
+    }
+    if (tallyState.sucking === 'in') return;
+    if (tallyState.sucking === 'out' && tallyState.suckAnim) {
+      if (tallyHideReasonIsBox(form)) {
+        tallyReverseMove('in');
+        return;
+      }
+      tallyCancelSuck();
+      el.classList.remove('is-on', 'is-pop');
+      return;
+    }
+    if (el.classList.contains('is-on') && tallyHideReasonIsBox(form)) {
+      var boxIn = form.querySelector('.estimate-total');
+      if (boxIn) {
+        tallySuckInto(el, boxIn);
+        return;
+      }
+    }
+    el.classList.remove('is-on', 'is-pop');
   }
 
   function tallyWatch(form) {
