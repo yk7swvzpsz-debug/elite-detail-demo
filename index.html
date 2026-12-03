@@ -1109,6 +1109,80 @@
       box-sizing: border-box;
     }
 
+    /* After submit: the package heading and gold price line are redundant
+       because the request summary below the thank-you card lists both. */
+    .package-book-section.is-submitted > .container > h2,
+    .package-book-section.is-submitted .package-book-price {
+      display: none;
+    }
+
+    /* Keep the Back pill off the thank-you card after the package
+       heading and price line are hidden. Before submit, the heading's
+       own top margin already leaves this same gap. */
+    .package-book-section.is-submitted > .container > .package-book-back {
+      margin-bottom: 30px;
+    }
+
+    .form-request-summary {
+      max-width: 600px;
+      margin: 28px auto 0;
+      padding: 0;
+      text-align: left;
+      box-sizing: border-box;
+      background: #141414;
+      border: 1px solid rgba(201, 162, 39, 0.45);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .form-request-summary[hidden] { display: none !important; }
+    .form-request-summary h4 {
+      color: var(--accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin: 0;
+      padding: 16px 18px 14px;
+      text-align: center;
+      border-bottom: 1px solid rgba(201, 162, 39, 0.35);
+    }
+    .form-request-summary table {
+      width: 100%;
+      border-collapse: collapse;
+      background: transparent;
+      margin: 0;
+    }
+    .form-request-summary th,
+    .form-request-summary td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: top;
+      border: 0;
+      border-bottom: 1px solid rgba(201, 162, 39, 0.22);
+      background: transparent;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .form-request-summary tr:last-child th,
+    .form-request-summary tr:last-child td {
+      border-bottom: 0;
+    }
+    .form-request-summary th {
+      width: 42%;
+      color: #b7b1a4;
+      font-size: 0.84rem;
+      border-right: 1px solid rgba(201, 162, 39, 0.22);
+    }
+    .form-request-summary td {
+      color: var(--text);
+      font-size: 0.98rem;
+      word-break: break-word;
+    }
+    .form-request-summary tr.is-total th,
+    .form-request-summary tr.is-total td {
+      color: var(--accent);
+    }
+
     .reveal {
       opacity: 0;
       transform: translateY(20px);
@@ -3456,7 +3530,7 @@
     <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="46" font-weight="700" fill="#252220" letter-spacing="2.6" style="text-rendering:geometricPrecision">GOLD</text>
 </svg>
           </h3>
-          <div class="price">$75+</div>
+          <div class="price">$75</div>
           <ul>
             <li>Paste Wax</li>
             <li>Exterior Hand Wash</li>
@@ -3549,7 +3623,7 @@
       <div class="compare-grid">
         <a href="#book-bronze" class="compare-item package-book" data-tier="bronze"><strong>Bronze</strong><span>Wash + interior wipe</span><em>$50</em></a>
         <a href="#book-silver" class="compare-item package-book" data-tier="silver"><strong>Silver</strong><span>Full interior + exterior</span><em>$55</em></a>
-        <a href="#book-gold" class="compare-item package-book" data-tier="gold"><strong>Gold</strong><span>Clay + polish + seal</span><em>$75+</em></a>
+        <a href="#book-gold" class="compare-item package-book" data-tier="gold"><strong>Gold</strong><span>Clay + polish + seal</span><em>$75</em></a>
         <a href="#book-platinum" class="compare-item package-book" data-tier="platinum"><strong>Platinum</strong><span>Full correction + ceramic</span><em>$150</em></a>
       </div>
     </div>
@@ -3576,7 +3650,7 @@
           <option value="">Select Package</option>
           <option value="Bronze">Bronze | $50</option>
           <option value="Silver">Silver | $55</option>
-          <option value="Gold">Gold | $75+</option>
+          <option value="Gold">Gold | $75</option>
           <option value="Platinum">Platinum | $150</option>
         </select>
         <span class="req-mark" aria-hidden="true">*</span>
@@ -3706,7 +3780,7 @@
     <div class="container">
       <button class="package-book-back">‹ Back</button>
       <h2>Book Bronze Package</h2>
-      <p style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Bronze • $50</p>
+      <p class="package-book-price" style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Bronze • $50</p>
       <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
@@ -3798,7 +3872,7 @@
     <div class="container">
       <button class="package-book-back">‹ Back</button>
       <h2>Book Silver Package</h2>
-      <p style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Silver • $55</p>
+      <p class="package-book-price" style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Silver • $55</p>
       <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
@@ -3890,7 +3964,7 @@
     <div class="container">
       <button class="package-book-back">‹ Back</button>
       <h2>Book Gold Package</h2>
-      <p style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Gold • $75+</p>
+      <p class="package-book-price" style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Gold • $75</p>
       <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
@@ -3982,7 +4056,7 @@
     <div class="container">
       <button class="package-book-back">‹ Back</button>
       <h2>Book Platinum Package</h2>
-      <p style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Platinum • $150</p>
+      <p class="package-book-price" style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Platinum • $150</p>
       <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-fields">
@@ -5253,7 +5327,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var p = val(price);
     if (!p) return '';
     if (/^variable/i.test(p)) return '(variable price)';
-    return p;
+    return stripDisplayedStartingPrice(p);
   }
 
   function cacheSeals() {
@@ -5571,7 +5645,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           '<h3 class="package-title"><span class="visually-hidden">' + escapeHtml(name) + '</span>' +
           sealHtml(seals, name, i) +
           '</h3>' +
-          '<div class="price">' + escapeHtml(price) + '</div>' +
+          '<div class="price">' + escapeHtml(stripDisplayedStartingPrice(price)) + '</div>' +
           '<ul>' + lis + '</ul>' +
           '<a href="' + escapeHtml(href) + '" class="package-book">Book Now</a>' +
           '</div>';
@@ -5592,7 +5666,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         return '<a href="' + escapeHtml(href) + '" class="compare-item package-book' + extra + '" data-tier="' + escapeHtml(tier) + '">' +
           '<strong>' + escapeHtml(name) + '</strong>' +
           '<span>' + escapeHtml(desc) + '</span>' +
-          '<em>' + escapeHtml(price) + '</em></a>';
+          '<em>' + escapeHtml(stripDisplayedStartingPrice(price)) + '</em></a>';
       }).join('');
     }
 
@@ -5601,7 +5675,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       sel.innerHTML = '<option value="">Select Package</option>' + pkgs.map(function (pkg) {
         var name = val(pkg.Package);
         var price = val(pkg.Price);
-        var label = price ? (name + ' | ' + price) : name;
+        var label = price ? (name + ' | ' + stripDisplayedStartingPrice(price)) : name;
         return '<option value="' + escapeHtml(name) + '">' + escapeHtml(label) + '</option>';
       }).join('');
       if (current) sel.value = current;
@@ -5637,10 +5711,17 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       var price = val(pkg.Price);
       var h2 = section.querySelector('h2');
       if (h2) h2.textContent = 'Book ' + name + ' Package';
-      var sub = section.querySelector('p');
-      if (sub) sub.textContent = price ? (name + ' • ' + price) : name;
       var hidden = section.querySelector('input[name="package"]');
       if (hidden) hidden.value = price ? (name + ' | ' + price) : name;
+      rememberListedPackagePrice(section, name, stripDisplayedStartingPrice(price));
+      var pkgForm = section.querySelector('form.booking-form');
+      if (pkgForm) updatePackagePriceLine(pkgForm);
+      else {
+        var sub = packageBookPriceEl(section);
+        if (sub && section.getAttribute('data-price-line-frozen') !== '1') {
+          sub.textContent = price ? (name + ' • ' + stripDisplayedStartingPrice(price)) : name;
+        }
+      }
     });
     renderPkgQuickView();
   }
@@ -6825,19 +6906,206 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
 
     var display;
     if (!hasNumber) display = (anyAddon || hasPkg) ? 'Variable' : '—';
-    else display = (isFrom ? 'from ' : '') + formatDollars(total);
+    else display = formatDollars(total);
 
     return { display: display, amount: hasNumber ? total : null, isFrom: isFrom };
   }
 
+
+  function packageBookPriceEl(formOrSection) {
+    if (!formOrSection) return null;
+    var section = formOrSection.classList && formOrSection.classList.contains('package-book-section')
+      ? formOrSection
+      : (formOrSection.closest ? formOrSection.closest('.package-book-section') : null);
+    if (!section) return null;
+    var el = section.querySelector('.package-book-price');
+    if (el) return el;
+    var h2 = section.querySelector('h2');
+    if (!h2) return null;
+    var p = h2.nextElementSibling;
+    while (p && p.tagName !== 'P') p = p.nextElementSibling;
+    if (p) p.classList.add('package-book-price');
+    return p || null;
+  }
+
+  function rememberListedPackagePrice(section, name, price) {
+    var el = packageBookPriceEl(section);
+    if (!el) return null;
+    var line = price ? (name + ' • ' + price) : (name || val(el.textContent));
+    if (line) el.setAttribute('data-listed-line', line);
+    if (name) el.setAttribute('data-listed-name', name);
+    return el;
+  }
+
+  function packagePriceLineName(form, el) {
+    if (el) {
+      var stored = val(el.getAttribute('data-listed-name'));
+      if (stored) return stored;
+      var listed = val(el.getAttribute('data-listed-line'));
+      if (listed) {
+        var dot = listed.indexOf('•');
+        if (dot !== -1) return listed.slice(0, dot).trim();
+      }
+    }
+    var resolved = resolvePackageInfo(form);
+    var label = resolved.label || '';
+    var pipe = label.indexOf('|');
+    return val(pipe === -1 ? label : label.slice(0, pipe));
+  }
+
+  function sizeAdjustsListedPrice(form) {
+    var vehicle = formValue(form, 'select[name="vehicle"]');
+    if (!vehicle) return false;
+    var surcharge = getSizeSurcharge(vehicle);
+    if (!surcharge.found) return false;
+    var resolved = resolvePackageInfo(form);
+    var el = packageBookPriceEl(form);
+    var listedInfo = inspectPrice(el ? el.getAttribute('data-listed-line') : '');
+    if (listedInfo.amount == null) listedInfo = resolved.info;
+    var abs = lookupCatalogSizePrice(resolved.label, vehicle);
+    if (abs && abs.amount != null) {
+      return listedInfo.amount == null || abs.amount !== listedInfo.amount;
+    }
+    return !!surcharge.amount;
+  }
+
+  function packagePriceLineIsCustomized(form) {
+    if (!form) return false;
+    if (form.querySelector('input[name="addon"]:checked')) return true;
+    return sizeAdjustsListedPrice(form);
+  }
+
+  function updatePackagePriceLine(form) {
+    var el = packageBookPriceEl(form);
+    if (!el) return;
+    if (!el.getAttribute('data-listed-line')) {
+      el.setAttribute('data-listed-line', stripDisplayedStartingPrice(el.textContent));
+      var n = packagePriceLineName(form, el);
+      if (n) el.setAttribute('data-listed-name', n);
+    }
+    var section = form.closest('.package-book-section');
+    if ((form.getAttribute('data-price-line-frozen') === '1') ||
+        (section && section.classList.contains('is-submitted'))) return;
+    if (packagePriceLineIsCustomized(form)) {
+      var result = computeEstimate(form);
+      var name = packagePriceLineName(form, el);
+      el.textContent = name ? (name + ' • ' + result.display) : result.display;
+    } else {
+      var listed = el.getAttribute('data-listed-line');
+      if (listed) el.textContent = stripDisplayedStartingPrice(listed);
+    }
+  }
+
+  function prettyBookingLabel(text) {
+    return val(text).replace(/\s*\|\s*/g, ' • ');
+  }
+
+  function requestSummaryRows(form) {
+    var rows = [];
+    var pkgEl = form.querySelector('select[name="package"], input[name="package"]');
+    var pkg = '';
+    if (pkgEl) {
+      if (pkgEl.tagName === 'SELECT' && pkgEl.selectedOptions && pkgEl.selectedOptions[0]) {
+        pkg = val(pkgEl.selectedOptions[0].textContent) || val(pkgEl.value);
+      } else {
+        pkg = val(pkgEl.value);
+      }
+    }
+    pkg = stripSummaryPlus(prettyBookingLabel(pkg));
+    if (pkg) rows.push({ label: 'Package', value: pkg });
+
+    var vehicle = formValue(form, 'select[name="vehicle"]');
+    if (vehicle) rows.push({ label: 'Vehicle size', value: vehicle });
+
+    var addons = [];
+    form.querySelectorAll('input[name="addon"]:checked').forEach(function (cb) {
+      var v = prettyBookingLabel(cb.value);
+      if (v) addons.push(v);
+    });
+    if (addons.length) rows.push({ label: 'Add-ons', value: addons.join('\n') });
+
+    var address = formValue(form, 'input[name="address"]');
+    if (address) rows.push({ label: 'Service address', value: address });
+
+    if (typeof showDateTime === 'undefined' ? true : showDateTime) {
+      var dateDisplay = formValue(form, 'input[name="date_display"]');
+      var timeEl = form.querySelector('select[name="time"], input[name="time"]');
+      var time = timeEl ? val(timeEl.value) : '';
+      if (dateDisplay) rows.push({ label: 'Preferred date', value: dateDisplay });
+      if (time) rows.push({ label: 'Preferred time', value: time });
+    }
+
+    var notes = formValue(form, 'textarea[name="notes"]');
+    if (notes) rows.push({ label: 'Notes', value: notes });
+
+    var estimate = computeEstimate(form);
+    if (estimate.display && estimate.display !== '—' && estimate.display !== '\u2014') {
+      rows.push({ label: 'Estimated total', value: stripSummaryFromPrefix(estimate.display) });
+    }
+    return rows;
+  }
+
+  function stripSummaryFromPrefix(text) {
+    return val(text).replace(/^from\s+/i, '');
+  }
+
+  function stripSummaryPlus(text) {
+    return val(text).replace(/(\$\s*\d+(?:\.\d+)?)\+/g, '$1');
+  }
+
+  function stripDisplayedStartingPrice(text) {
+    var s = val(text);
+    s = s.replace(/^from\s+/i, '');
+    s = s.replace(/(\$\s*\d+(?:\.\d+)?)\+/g, '$1');
+    return s;
+  }
+
+  function renderRequestSummaryHtml(form) {
+    var rows = requestSummaryRows(form);
+    if (!rows.length) return '';
+    var body = rows.map(function (row) {
+      var totalClass = row.label === 'Estimated total' ? ' class="is-total"' : '';
+      return '<tr' + totalClass + '><th scope="row">' + escapeHtml(row.label) + '</th>' +
+        '<td>' + escapeHtml(row.value).replace(/\n/g, '<br>') + '</td></tr>';
+    }).join('');
+    return '<h4>Order details</h4><table><tbody>' + body + '</tbody></table>';
+  }
+
+  function ensureRequestSummaryEl(form) {
+    var el = form.querySelector('.form-request-summary');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'form-request-summary';
+    el.hidden = true;
+    var status = form.querySelector('.form-status');
+    if (status && status.parentNode) status.parentNode.insertBefore(el, status.nextSibling);
+    else form.appendChild(el);
+    return el;
+  }
+
+  function showRequestSummary(form) {
+    var html = renderRequestSummaryHtml(form);
+    var el = ensureRequestSummaryEl(form);
+    if (!html) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return el;
+    }
+    el.innerHTML = html;
+    el.hidden = false;
+    return el;
+  }
+
   function updateEstimate(form) {
     var box = form.querySelector('.estimate-total');
-    if (!box) return;
-    var valueEl = box.querySelector('.estimate-value');
-    var result = computeEstimate(form);
-    if (valueEl) valueEl.textContent = result.display;
-    if (result.display === '—') box.classList.add('is-empty');
-    else box.classList.remove('is-empty');
+    if (box) {
+      var valueEl = box.querySelector('.estimate-value');
+      var result = computeEstimate(form);
+      if (valueEl) valueEl.textContent = result.display;
+      if (result.display === '—') box.classList.add('is-empty');
+      else box.classList.remove('is-empty');
+    }
+    updatePackagePriceLine(form);
     if (tallyState.active === form) tallyRefresh();
   }
 
@@ -7146,8 +7414,16 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     el.style.transition = 'none';
   }
 
-  function tallyHideReasonIsBox(form) {
+  function tallyFormIsSubmitted(form) {
     if (!form) return false;
+    var status = form.querySelector('.form-status');
+    if (status && !status.hidden && status.classList.contains('is-success')) return true;
+    var fields = form.querySelector('.form-fields');
+    return !!(fields && fields.hidden);
+  }
+
+  function tallyHideReasonIsBox(form) {
+    if (!form || tallyFormIsSubmitted(form)) return false;
     var i = tallyIdx(form);
     var open = document.querySelector('.package-book-section.show');
     var covered = open ? !open.contains(form) : !!form.closest('.package-book-section');
@@ -7202,7 +7478,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var el = tallyEnsure();
     var f = tallyState.active;
     var show = false;
-    if (f) {
+    if (f && !tallyFormIsSubmitted(f)) {
       var i = tallyIdx(f);
       var open = document.querySelector('.package-book-section.show');
       var covered = open ? !open.contains(f) : !!f.closest('.package-book-section');
@@ -7400,23 +7676,48 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 
   function showFormSuccess(form, title, detail) {
+    updatePackagePriceLine(form);
+    form.setAttribute('data-price-line-frozen', '1');
+    var pkgSection = form.closest('.package-book-section');
+    if (pkgSection) pkgSection.classList.add('is-submitted');
     var fields = form.querySelector('.form-fields');
     var status = form.querySelector('.form-status');
     if (fields) fields.hidden = true;
-    if (!status) return;
-    status.hidden = false;
-    status.className = 'form-status is-success';
-    status.innerHTML =
-      '<div class="form-status-icon" aria-hidden="true">' +
-        '<svg viewBox="0 0 48 48" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M10 25 l9 9 19-20"/>' +
-        '</svg>' +
-      '</div>' +
-      '<h3>' + escapeHtml(title || 'Thank you for choosing us!') + '</h3>' +
-      '<p>' + escapeHtml(detail || 'We\'ll reach out shortly to confirm your appointment.') + '</p>';
+    if (status) {
+      status.hidden = false;
+      status.className = 'form-status is-success';
+      status.innerHTML =
+        '<div class="form-status-icon" aria-hidden="true">' +
+          '<svg viewBox="0 0 48 48" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M10 25 l9 9 19-20"/>' +
+          '</svg>' +
+        '</div>' +
+        '<h3>' + escapeHtml(title || 'Thank you for choosing us!') + '</h3>' +
+        '<p>' + escapeHtml(detail || 'We\'ll reach out shortly to confirm your appointment.') + '</p>';
+    }
+    showRequestSummary(form);
     var section = form.closest('.reveal, section');
     if (section) section.classList.add('visible');
-    try { status.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (err) {}
+    // Hide the floating estimate once the thank-you screen is up. The
+    // bottom Estimated Total is hidden with the form fields, so do not
+    // suck the pill into it. Instant hide, and leave transform alone so
+    // it does not flash at the right-side resting spot. tallyRefresh
+    // also refuses to show it again while this thank-you screen is up
+    // (scroll, resize, or reopening a submitted package form).
+    if (tallyState.active === form || !tallyState.active) {
+      tallyCancelSuck();
+      if (tallyState.el) tallyHideInstant(tallyState.el);
+      tallyState.popped = false;
+    }
+    tallyRefresh();
+    // Keep the thank-you card and the request summary below it in view.
+    // On a package form, start at the top so the empty space under the
+    // card (now the summary) is visible without jumping the card to center.
+    if (pkgSection) {
+      pkgSection.scrollTop = 0;
+    } else if (status) {
+      try { status.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (err) {}
+    }
   }
 
   function showFormError(form) {
@@ -7542,10 +7843,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (info && info.variable && info.amount == null) return 'Variable';
     if (info && info.amount != null) {
       var dollars = formatDollars(info.amount);
-      return sizeBased ? ('from ' + dollars) : dollars;
+      return dollars;
     }
     var raw = val(priceText);
-    return raw || '';
+    return stripDisplayedStartingPrice(raw) || '';
   }
 
   function collectPackageQuickView() {
