@@ -628,7 +628,10 @@
     .est-tally {
       position: fixed;
       right: 8px;
-      top: 228px;
+      /* Resting spot on the main Request an Appointment form and on every
+         package booking screen: lower-right of the notes box, clear of the
+         required-field stars. */
+      top: 630px;
       z-index: 450;
       display: flex;
       flex-direction: column;
@@ -1120,6 +1123,30 @@
        heading and price line are hidden. Before submit, the heading's
        own top margin already leaves this same gap. */
     .package-book-section.is-submitted > .container > .package-book-back {
+      margin-bottom: 30px;
+    }
+
+    /* Main-page booking confirmation uses the same full-screen page as a
+       submitted package booking: Back pill, thank-you card, Order details.
+       The Request an Appointment heading stays hidden on this screen. */
+    #book.is-confirmed {
+      position: fixed;
+      inset: 0;
+      z-index: 420;
+      background: #0a0a0a;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 20px 0 60px;
+      max-height: 100vh;
+      max-height: 100dvh;
+    }
+    #book.is-confirmed > .container > h2 {
+      display: none;
+    }
+    #mainConfirmBack { display: none; }
+    #book.is-confirmed > .container > #mainConfirmBack {
+      display: inline-flex;
       margin-bottom: 30px;
     }
 
@@ -3632,6 +3659,7 @@
 
   <section id="book" class="reveal" style="scroll-margin-top: 5px;">
     <div class="container">
+      <button type="button" class="package-book-back" id="mainConfirmBack" hidden>‹ Back</button>
       <h2>Request an Appointment</h2>
       <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
         <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -4420,6 +4448,10 @@
       });
       document.querySelectorAll('.package-book-back').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.id === 'mainConfirmBack') {
+            if (typeof window.closeMainConfirmation === 'function') window.closeMainConfirmation();
+            return;
+          }
           document.querySelectorAll('.package-book-section.show').forEach(s => {
             s.classList.remove('show');
             unlockPageScroll();
@@ -7191,57 +7223,12 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     return visH >= min && visW >= min;
   }
 
-  // Sit just under the heading of the open package form so the pill never
-  // covers the title, on any package (including ones added from the sheet).
+  // Same resting spot on the main form and on package booking screens:
+  // the CSS top (lower-right of the notes box). Clear any inline top so a
+  // package overlay cannot pull the pill back up under its heading.
   function tallyApplyRestTop(el, form) {
     if (!el) return;
-    var open = document.querySelector('.package-book-section.show');
-    var section = (open && form && open.contains(form)) ? open : (open || null);
-    if (!section || (form && !section.contains(form) && form !== section.querySelector('form.booking-form'))) {
-      el.style.top = '';
-      return;
-    }
-    var h2 = section.querySelector('h2');
-    if (!h2) {
-      el.style.top = '';
-      return;
-    }
-    var secRect = section.getBoundingClientRect();
-    var scrollAdj = section.scrollTop || 0;
-    // Use the letters themselves, not the heading's line box. The line box
-    // extends below the letters, and adding a gap from there drops the pill
-    // onto the "Silver • $55" line.
-    var headingText = tallyTextRect(h2);
-    var headingBottom = secRect.top + (headingText.bottom - secRect.top) + scrollAdj;
-    var price = h2.nextElementSibling;
-    while (price && price.tagName !== 'P') price = price.nextElementSibling;
-    var h = el.offsetHeight || 50;
-    var top;
-    if (price) {
-      var priceText = tallyTextRect(price);
-      var priceTop = secRect.top + (priceText.top - secRect.top) + scrollAdj;
-      var gap = priceTop - headingBottom;
-      // Center the pill in the empty gap on the right, under the heading
-      // and above the package price line.
-      top = Math.round(headingBottom + (gap - h) / 2);
-      if (top < headingBottom + 2) top = Math.round(headingBottom + 2);
-      if (gap >= h + 4 && top + h > priceTop - 2) top = Math.round(priceTop - 2 - h);
-    } else {
-      top = Math.round(headingBottom + 4);
-    }
-    var vh = window.innerHeight || 0;
-    if (vh) top = Math.max(8, Math.min(top, vh - h - 8));
-    el.style.top = top + 'px';
-  }
-
-  function tallyTextRect(el) {
-    try {
-      var range = document.createRange();
-      range.selectNodeContents(el);
-      var r = range.getBoundingClientRect();
-      if (r && (r.height > 0 || r.width > 0)) return r;
-    } catch (err) {}
-    return el.getBoundingClientRect();
+    el.style.top = '';
   }
 
   function tallyRestRect(el) {
@@ -7715,10 +7702,51 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     // card (now the summary) is visible without jumping the card to center.
     if (pkgSection) {
       pkgSection.scrollTop = 0;
-    } else if (status) {
-      try { status.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (err) {}
+    } else {
+      openMainConfirmation(form);
     }
   }
+
+  function openMainConfirmation(form) {
+    var book = document.getElementById('book');
+    if (!book || !form || !book.contains(form)) return;
+    if (book.classList.contains('is-confirmed')) {
+      book.scrollTop = 0;
+      return;
+    }
+    book.classList.add('is-confirmed');
+    var back = document.getElementById('mainConfirmBack');
+    if (back) back.hidden = false;
+    if (typeof window.lockPageScroll === 'function') window.lockPageScroll();
+    book.scrollTop = 0;
+  }
+
+  function closeMainConfirmation() {
+    var book = document.getElementById('book');
+    if (!book || !book.classList.contains('is-confirmed')) return;
+    book.classList.remove('is-confirmed');
+    var back = document.getElementById('mainConfirmBack');
+    if (back) back.hidden = true;
+    var form = book.querySelector('form.booking-form');
+    if (form) {
+      var fields = form.querySelector('.form-fields');
+      var status = form.querySelector('.form-status');
+      var summary = form.querySelector('.form-request-summary');
+      if (fields) fields.hidden = false;
+      if (status) {
+        status.hidden = true;
+        status.className = 'form-status';
+        status.innerHTML = '';
+      }
+      if (summary) {
+        summary.hidden = true;
+        summary.innerHTML = '';
+      }
+      form.removeAttribute('data-price-line-frozen');
+    }
+    if (typeof window.unlockPageScroll === 'function') window.unlockPageScroll();
+  }
+  window.closeMainConfirmation = closeMainConfirmation;
 
   function showFormError(form) {
     var status = form.querySelector('.form-status');
