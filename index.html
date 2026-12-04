@@ -2704,13 +2704,13 @@
       margin: 0;
       padding: 0;
       color: var(--accent);
-      font-size: 0.82rem;
+      font-size: 1.7rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.08em;
       text-align: center;
       text-transform: uppercase;
-      line-height: 1.3;
-      font-family: inherit;
+      line-height: 1.15;
+      font-family: Oswald, 'Arial Narrow', sans-serif;
       background: none;
       border: none;
       box-shadow: none;
@@ -2723,9 +2723,9 @@
       #sideDrawer .drawer-brand,
       #sideDrawer .drawer-header h3,
       #sideDrawer .drawer-header .drawer-brand {
-        font-size: 1rem;
-        letter-spacing: 0.14em;
-        line-height: 1.2;
+        font-size: 1.7rem;
+        letter-spacing: 0.08em;
+        line-height: 1.15;
         white-space: nowrap;
         overflow: hidden;
       }
@@ -5240,10 +5240,41 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     return hits >= 2;
   }
 
+  // Google's CSV export can glue an instruction row onto the column-header row,
+  // so column A arrives as "... title bars. Package" instead of "Package".
+  // Use the known column name at the end of that cell.
+  var KNOWN_COLUMN_HEADERS = [
+    'Short Description', 'Included Service', 'Google Review Link',
+    'Before Image URL', 'After Image URL', 'Vehicle Size', 'Extra Charge',
+    'Most Popular', 'Owner Photo URL', 'Owner Photo Alt', 'Map Image URL',
+    'Package', 'Price', 'Description', 'Notes', 'Service', 'Add-On', 'Add On',
+    'Size', 'Surcharge', 'Field', 'Value', 'Key', 'Label', 'Show',
+    'Question', 'Answer', 'Quote', 'Name', 'Pair', 'Area', 'Step', 'Title',
+    'Caption', 'Stars', 'Review', 'Date', 'Link'
+  ];
+  function canonicalHeader(h) {
+    var raw = val(h);
+    var key = normKey(raw);
+    if (!key) return raw;
+    var best = '';
+    var bestLen = 0;
+    for (var i = 0; i < KNOWN_COLUMN_HEADERS.length; i++) {
+      var name = KNOWN_COLUMN_HEADERS[i];
+      var nk = normKey(name);
+      if (key === nk || key.slice(-(nk.length + 1)) === ' ' + nk) {
+        if (nk.length > bestLen) {
+          best = name;
+          bestLen = nk.length;
+        }
+      }
+    }
+    return best || raw;
+  }
+
   function objectsFrom(rows, names, startAt) {
     var idx = findHeaderIndex(rows, names, startAt != null ? startAt : 0);
     if (idx < 0) return [];
-    var header = rows[idx].map(function (h, i) { return val(h) || ('__col' + i); });
+    var header = rows[idx].map(function (h, i) { return canonicalHeader(h) || ('__col' + i); });
     var out = [];
     for (var r = idx + 1; r < rows.length; r++) {
       var row = rows[r] || [];
@@ -5685,7 +5716,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           '<h3 class="package-title"><span class="visually-hidden">' + escapeHtml(name) + '</span>' +
           sealHtml(seals, name, i) +
           '</h3>' +
-          '<div class="price">' + escapeHtml(stripDisplayedStartingPrice(price)) + '</div>' +
+          '<div class="price">' + escapeHtml(displaySheetPrice(price)) + '</div>' +
           '<ul>' + lis + '</ul>' +
           '<a href="' + escapeHtml(href) + '" class="package-book">Book Now</a>' +
           '</div>';
@@ -5706,7 +5737,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         return '<a href="' + escapeHtml(href) + '" class="compare-item package-book' + extra + '" data-tier="' + escapeHtml(tier) + '">' +
           '<strong>' + escapeHtml(name) + '</strong>' +
           '<span>' + escapeHtml(desc) + '</span>' +
-          '<em>' + escapeHtml(stripDisplayedStartingPrice(price)) + '</em></a>';
+          '<em>' + escapeHtml(displaySheetPrice(price)) + '</em></a>';
       }).join('');
     }
 
@@ -5715,7 +5746,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       sel.innerHTML = '<option value="">Select Package</option>' + pkgs.map(function (pkg) {
         var name = val(pkg.Package);
         var price = val(pkg.Price);
-        var label = price ? (name + ' | ' + stripDisplayedStartingPrice(price)) : name;
+        var label = price ? (name + ' | ' + displaySheetPrice(price)) : name;
         return '<option value="' + escapeHtml(name) + '">' + escapeHtml(label) + '</option>';
       }).join('');
       if (current) sel.value = current;
@@ -5753,13 +5784,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       if (h2) h2.textContent = 'Book ' + name + ' Package';
       var hidden = section.querySelector('input[name="package"]');
       if (hidden) hidden.value = price ? (name + ' | ' + price) : name;
-      rememberListedPackagePrice(section, name, stripDisplayedStartingPrice(price));
+      rememberListedPackagePrice(section, name, displaySheetPrice(price));
       var pkgForm = section.querySelector('form.booking-form');
       if (pkgForm) updatePackagePriceLine(pkgForm);
       else {
         var sub = packageBookPriceEl(section);
         if (sub && section.getAttribute('data-price-line-frozen') !== '1') {
-          sub.textContent = price ? (name + ' • ' + stripDisplayedStartingPrice(price)) : name;
+          sub.textContent = price ? (name + ' • ' + displaySheetPrice(price)) : name;
         }
       }
     });
@@ -7097,6 +7128,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var s = val(text);
     s = s.replace(/^from\s+/i, '');
     s = s.replace(/(\$\s*\d+(?:\.\d+)?)\+/g, '$1');
+    return s;
+  }
+
+  // Sheet prices are sometimes typed as 75 and sometimes as $150. Show a dollar sign either way.
+  function displaySheetPrice(text) {
+    var s = stripDisplayedStartingPrice(text);
+    if (/^\d+(?:\.\d+)?$/.test(s)) return '$' + s;
     return s;
   }
 
