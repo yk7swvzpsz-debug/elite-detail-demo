@@ -7270,7 +7270,40 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   // Phone only: park the floating estimate in the gap between Service
   // Address and Additional messages, using those fields, so a shorter
   // phone and Safari's bar don't leave it stuck at a fixed 630px.
+  // Use that gap only as the starting spot. Add back the scroll offset so
+  // scrolling does not drag the pill up with those fields. The pill stays
+  // fixed on the screen and follows the customer, then zooms into the
+  // Estimated Total when that box comes into view.
   // Desktop keeps its CSS top.
+  function tallyBookingAnchor(form) {
+    if (!form || !form.closest) return form || null;
+    var pkg = form.closest('.package-book-section');
+    if (pkg && pkg.classList.contains('show')) return pkg;
+    return form.closest('#book') || form;
+  }
+
+  // Scroll distance from the start of this booking screen, in viewport
+  // pixels. Package overlays scroll inside the fixed overlay. The main
+  // Request an Appointment form scrolls with the page, and the amount it
+  // has moved is the negative of the section's viewport top. Do not add
+  // window.scrollY: that is a document coordinate and throws a fixed pill
+  // off the screen. A locked body does not move the fixed overlay or pill.
+  function tallyFormScrollOffset(form) {
+    var offset = 0;
+    var node = form;
+    while (node && node !== document.body && node !== document.documentElement) {
+      var style = window.getComputedStyle(node);
+      var oy = style.overflowY;
+      if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && node.scrollTop) {
+        offset += node.scrollTop;
+      }
+      node = node.parentElement;
+    }
+    var anchor = tallyBookingAnchor(form);
+    if (anchor) offset -= anchor.getBoundingClientRect().top;
+    return offset;
+  }
+
   function tallyApplyMobileGap(el, form) {
     if (!el) return;
     form = form || tallyState.active || tallyDesktopForm();
@@ -7288,7 +7321,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var nr = notes.getBoundingClientRect();
     var gapMid = (ar.bottom + nr.top) / 2;
     var pillH = el.offsetHeight || 49;
-    var top = gapMid - pillH / 2;
+    var top = gapMid + tallyFormScrollOffset(form) - pillH / 2;
     el.style.top = Math.round(top) + 'px';
   }
 
