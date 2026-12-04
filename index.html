@@ -7226,9 +7226,78 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   // Same resting spot on the main form and on package booking screens:
   // the CSS top (lower-right of the notes box). Clear any inline top so a
   // package overlay cannot pull the pill back up under its heading.
+  function tallyDesktopForm() {
+    var open = document.querySelector('.package-book-section.show');
+    if (open) return open.querySelector('form.booking-form');
+    return document.querySelector('#book form.booking-form');
+  }
+
+  // Desktop only: pull the estimate pill in so it almost hugs the right
+  // side of the booking form, just outside the required-field stars.
+  // Mobile keeps the CSS right edge.
+  function tallyApplyDesktopHug(el, form) {
+    if (!el) return;
+    var desktop = window.matchMedia && window.matchMedia('(min-width: 900px)').matches;
+    if (!desktop) {
+      el.style.right = '';
+      return;
+    }
+    form = form || tallyState.active || tallyDesktopForm();
+    if (!form) {
+      el.style.right = '';
+      return;
+    }
+    var anchor = form.querySelector('input[name="name"], input[name="phone"], select, textarea');
+    if (!anchor) {
+      el.style.right = '';
+      return;
+    }
+    var fieldRight = anchor.getBoundingClientRect().right;
+    var starRight = fieldRight;
+    form.querySelectorAll('.field-wrap .req-mark').forEach(function (star) {
+      var sr = star.getBoundingClientRect();
+      if (sr.width > 0 && sr.right > starRight) starRight = sr.right;
+    });
+    var gap = 10;
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var pillW = el.offsetWidth || 76;
+    var left = starRight + gap;
+    var right = vw - left - pillW;
+    if (right < 8) right = 8;
+    el.style.right = Math.round(right) + 'px';
+  }
+
+  // Phone only: park the floating estimate in the gap between Service
+  // Address and Additional messages, using those fields, so a shorter
+  // phone and Safari's bar don't leave it stuck at a fixed 630px.
+  // Desktop keeps its CSS top.
+  function tallyApplyMobileGap(el, form) {
+    if (!el) return;
+    form = form || tallyState.active || tallyDesktopForm();
+    if (!form) {
+      el.style.top = '';
+      return;
+    }
+    var addr = form.querySelector('input[name="address"]');
+    var notes = form.querySelector('textarea[name="notes"]');
+    if (!addr || !notes) {
+      el.style.top = '';
+      return;
+    }
+    var ar = addr.getBoundingClientRect();
+    var nr = notes.getBoundingClientRect();
+    var gapMid = (ar.bottom + nr.top) / 2;
+    var pillH = el.offsetHeight || 49;
+    var top = gapMid - pillH / 2;
+    el.style.top = Math.round(top) + 'px';
+  }
+
   function tallyApplyRestTop(el, form) {
     if (!el) return;
-    el.style.top = '';
+    var desktop = window.matchMedia && window.matchMedia('(min-width: 900px)').matches;
+    if (desktop) el.style.top = '';
+    else tallyApplyMobileGap(el, form);
+    tallyApplyDesktopHug(el, form);
   }
 
   function tallyRestRect(el) {
@@ -7515,6 +7584,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (tallyState.scrollTick) return;
     tallyState.scrollTick = requestAnimationFrame(function () {
       tallyState.scrollTick = 0;
+      if (tallyState.el && !tallyState.sucking) tallyApplyRestTop(tallyState.el, tallyState.active);
       tallySyncVisibility();
     });
   }
@@ -7535,6 +7605,22 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       if (tallyState.el && !tallyState.sucking) tallyApplyRestTop(tallyState.el, tallyState.active);
       tallyOnScroll();
     }, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        if (tallyState.el && !tallyState.sucking) tallyApplyRestTop(tallyState.el, tallyState.active);
+      }, { passive: true });
+      window.visualViewport.addEventListener('scroll', function () {
+        if (tallyState.el && !tallyState.sucking) tallyApplyRestTop(tallyState.el, tallyState.active);
+      }, { passive: true });
+    }
+    // The booking section slides up 20px as it fades in. Reposition after
+    // that, otherwise the phone pill is measured against the lower spot.
+    document.querySelectorAll('.reveal').forEach(function (sec) {
+      sec.addEventListener('transitionend', function (ev) {
+        if (ev.propertyName && ev.propertyName !== 'transform') return;
+        if (tallyState.el && !tallyState.sucking) tallyApplyRestTop(tallyState.el, tallyState.active);
+      });
+    });
     document.addEventListener('touchmove', tallyOnScroll, { passive: true, capture: true });
     document.querySelectorAll('.package-book-section').forEach(function (sec) {
       sec.setAttribute('data-tally-scroll', '1');
@@ -7721,6 +7807,53 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     book.scrollTop = 0;
   }
 
+  // After a successful booking, Back should land on a blank form so the
+  // next car can be booked without the previous details still filled in.
+  // A package overlay keeps its hidden package value, because that screen
+  // is for that package. An in-progress form that was never submitted is
+  // left alone.
+  function clearSubmittedBookingForm(form) {
+    if (!form) return;
+    var hiddenPkg = form.querySelector('input[type="hidden"][name="package"]');
+    var keptPkg = hiddenPkg ? hiddenPkg.value : null;
+    if (typeof form.reset === 'function') form.reset();
+    if (hiddenPkg && keptPkg != null) hiddenPkg.value = keptPkg;
+    form.classList.remove('was-validated');
+    form.removeAttribute('data-price-line-frozen');
+
+    var picker = form.querySelector('.date-picker');
+    if (picker && typeof selectDate === 'function') selectDate(picker, '');
+
+    var btn = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (btn) {
+      btn.disabled = false;
+      var label = btn.getAttribute('data-default-label') || 'Submit Request';
+      if (btn.tagName === 'INPUT') btn.value = label;
+      else btn.textContent = label;
+    }
+
+    var fields = form.querySelector('.form-fields');
+    var status = form.querySelector('.form-status');
+    var summary = form.querySelector('.form-request-summary');
+    if (fields) fields.hidden = false;
+    if (status) {
+      status.hidden = true;
+      status.className = 'form-status';
+      status.innerHTML = '';
+    }
+    if (summary) {
+      summary.hidden = true;
+      summary.innerHTML = '';
+    }
+
+    var pkgSection = form.closest('.package-book-section');
+    if (pkgSection) pkgSection.classList.remove('is-submitted');
+
+    if (typeof markEmptySelects === 'function') markEmptySelects(form);
+    if (typeof markRequiredFills === 'function') markRequiredFills(form);
+    if (typeof updateEstimate === 'function') updateEstimate(form);
+  }
+
   function closeMainConfirmation() {
     var book = document.getElementById('book');
     if (!book || !book.classList.contains('is-confirmed')) return;
@@ -7728,25 +7861,28 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var back = document.getElementById('mainConfirmBack');
     if (back) back.hidden = true;
     var form = book.querySelector('form.booking-form');
-    if (form) {
-      var fields = form.querySelector('.form-fields');
-      var status = form.querySelector('.form-status');
-      var summary = form.querySelector('.form-request-summary');
-      if (fields) fields.hidden = false;
-      if (status) {
-        status.hidden = true;
-        status.className = 'form-status';
-        status.innerHTML = '';
-      }
-      if (summary) {
-        summary.hidden = true;
-        summary.innerHTML = '';
-      }
-      form.removeAttribute('data-price-line-frozen');
-    }
+    if (form) clearSubmittedBookingForm(form);
     if (typeof window.unlockPageScroll === 'function') window.unlockPageScroll();
   }
   window.closeMainConfirmation = closeMainConfirmation;
+
+  function watchSubmittedPackageCloses() {
+    if (!('MutationObserver' in window)) return;
+    document.querySelectorAll('.package-book-section').forEach(function (section) {
+      if (section.getAttribute('data-clear-on-close') === '1') return;
+      section.setAttribute('data-clear-on-close', '1');
+      var wasOpen = section.classList.contains('show');
+      new MutationObserver(function () {
+        var isOpen = section.classList.contains('show');
+        if (wasOpen && !isOpen && section.classList.contains('is-submitted')) {
+          var form = section.querySelector('form.booking-form');
+          if (form) clearSubmittedBookingForm(form);
+        }
+        wasOpen = isOpen;
+      }).observe(section, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+  watchSubmittedPackageCloses();
 
   function showFormError(form) {
     var status = form.querySelector('.form-status');
@@ -7755,11 +7891,22 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     status.className = 'form-status is-error';
     status.innerHTML =
       '<h3>We couldn\'t send your request</h3>' +
-      '<p>Please call or text us and we\'ll get you booked.</p>' +
+      '<p>Send it again, or call or text us and we\'ll get you booked.</p>' +
       '<div class="form-status-actions">' +
-        '<a class="btn" href="' + escapeHtml(telHref()) + '">Call</a>' +
+        '<button type="button" class="btn form-retry">Send again</button>' +
+        '<a class="btn btn-outline" href="' + escapeHtml(telHref()) + '">Call</a>' +
         '<a class="btn btn-outline" href="' + escapeHtml(smsHref()) + '">Text</a>' +
       '</div>';
+    if (status.getAttribute('data-retry-wired') !== '1') {
+      status.setAttribute('data-retry-wired', '1');
+      status.addEventListener('click', function (ev) {
+        var retry = ev.target.closest && ev.target.closest('.form-retry');
+        if (!retry || !form.contains(retry)) return;
+        ev.preventDefault();
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      });
+    }
     var section = form.closest('.reveal, section');
     if (section) section.classList.add('visible');
     try { status.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (err) {}
@@ -7786,10 +7933,14 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         }
 
         var btn = form.querySelector('button[type="submit"], input[type="submit"]');
-        var prevLabel = btn ? btn.textContent : '';
+        var prevLabel = btn ? (btn.tagName === 'INPUT' ? btn.value : btn.textContent) : '';
+        if (btn && !btn.getAttribute('data-default-label') && prevLabel && prevLabel.indexOf('Sending') !== 0) {
+          btn.setAttribute('data-default-label', prevLabel);
+        }
         if (btn) {
           btn.disabled = true;
-          btn.textContent = 'Sending\u2026';
+          if (btn.tagName === 'INPUT') btn.value = 'Sending\u2026';
+          else btn.textContent = 'Sending\u2026';
         }
         var status = form.querySelector('.form-status');
         if (status && status.classList.contains('is-error')) {
@@ -7797,12 +7948,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           status.innerHTML = '';
         }
 
-        var controller = (typeof AbortController === 'function') ? new AbortController() : null;
-        var timedOut = false;
-        var timer = setTimeout(function () {
-          timedOut = true;
-          if (controller) controller.abort();
-        }, 12000);
+        // Wait for FormSubmit to accept the booking before showing thank-you.
+        // Do not abort the request: cancelling it can drop the email.
+        // success is the string "true". HTTP 200 with success "false",
+        // including "needs activation", is not a delivered booking.
         var fetchOpts = {
           method: 'POST',
           headers: {
@@ -7811,7 +7960,6 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           },
           body: JSON.stringify(bookingPayload(form))
         };
-        if (controller) fetchOpts.signal = controller.signal;
 
         fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), fetchOpts)
         .then(function (res) {
@@ -7823,32 +7971,32 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         })
         .then(function (result) {
           var data = result.data || {};
-          var flag = data.success;
+          var flag = String(data.success);
           var msg = String(data.message || data.error || '');
           var activation = /activat|confirm your email|check your email|verify/i.test(msg);
-          if (String(flag) === 'false' || activation) {
-            try { console.info('FormSubmit needs a one-time activation click in the booking inbox.', msg || data); } catch (err) {}
+          if (result.ok && flag === 'true' && !activation) {
             showFormSuccess(form);
             return;
           }
-          var success = result.ok && String(flag) !== 'false';
-          if (!success) throw new Error('submit failed');
-          showFormSuccess(form);
-        })
-        .catch(function (err) {
-          var aborted = timedOut || (err && (err.name === 'AbortError' || /abort/i.test(String(err && err.message))));
-          if (aborted) {
-            try { console.info('FormSubmit did not respond in time. If this is the first booking, check the inbox for a one-time activation email.'); } catch (e2) {}
-            showFormSuccess(form);
-            return;
-          }
+          try { console.info('Booking email was not accepted.', msg || data); } catch (err) {}
           showFormError(form);
           if (btn) {
             btn.disabled = false;
-            btn.textContent = prevLabel || 'Submit Request';
+            var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
+            if (btn.tagName === 'INPUT') btn.value = label;
+            else btn.textContent = label;
           }
         })
-        .then(function () { clearTimeout(timer); }, function () { clearTimeout(timer); });
+        .catch(function (err) {
+          try { console.info('Booking email did not finish sending.', err); } catch (e2) {}
+          showFormError(form);
+          if (btn) {
+            btn.disabled = false;
+            var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
+            if (btn.tagName === 'INPUT') btn.value = label;
+            else btn.textContent = label;
+          }
+        });
       });
     });
   }
