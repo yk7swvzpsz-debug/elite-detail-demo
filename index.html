@@ -13,16 +13,19 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AGT Detail. | Premium Mobile Detailing</title>
-  <meta name="description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
+  <meta name="description" content="Mobile car detailing in Torrance and greater LA. Professional packages, we come to you.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Elite Detail Co. | Premium Mobile Detailing">
-  <meta property="og:description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
-  <meta property="og:image" content="https://yk7swvzpsz-debug.github.io/elite-detail-demo/og-image.png">
-  <meta property="og:url" content="https://yk7swvzpsz-debug.github.io/elite-detail-demo/">
+  <meta property="og:title" content="AGT Detail. | Premium Mobile Detailing">
+  <meta property="og:description" content="Mobile car detailing in Torrance and greater LA. Professional packages, we come to you.">
+  <meta property="og:image" content="https://agtdetail.com/og-image.png">
+  <meta property="og:url" content="https://agtdetail.com/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Elite Detail Co. | Premium Mobile Detailing">
-  <meta name="twitter:description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
-  <meta name="twitter:image" content="https://yk7swvzpsz-debug.github.io/elite-detail-demo/og-image.png">
+  <meta name="twitter:title" content="AGT Detail. | Premium Mobile Detailing">
+  <meta name="twitter:description" content="Mobile car detailing in Torrance and greater LA. Professional packages, we come to you.">
+  <meta name="twitter:image" content="https://agtdetail.com/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -2789,6 +2792,11 @@
       text-transform: uppercase;
       line-height: 1.15;
       font-family: Oswald, 'Arial Narrow', sans-serif;
+    }
+    #sideDrawer .drawer-brand,
+    #sideDrawer .drawer-header .drawer-brand {
+      font-family: 'Pirata One', Oswald, 'Arial Narrow', sans-serif;
+      font-weight: 400;
       background: none;
       border: none;
       box-shadow: none;
@@ -2971,15 +2979,16 @@
        Phone size is larger than before, but scales down on narrow screens
        so a short name like AGT DETAIL stays on one line. */
     .logo {
-      font-family: Oswald, 'Arial Narrow', sans-serif;
-      font-weight: 700;
+      /* Gothic wordmark (Pirata One has one weight, so no faux bold). Oswald is the fallback. */
+      font-family: 'Pirata One', Oswald, 'Arial Narrow', sans-serif;
+      font-weight: 400;
       letter-spacing: 0.08em;
       font-size: 1.7rem;
     }
     @media (max-width: 600px) {
       .logo {
-        font-family: Oswald, 'Arial Narrow', sans-serif;
-        font-weight: 700;
+        font-family: 'Pirata One', Oswald, 'Arial Narrow', sans-serif;
+        font-weight: 400;
         letter-spacing: 0.06em;
         font-size: clamp(1.15rem, 6vw, 1.45rem);
       }
@@ -7544,6 +7553,16 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     }
     var addr = form.querySelector('input[name="address"]');
     var notes = form.querySelector('textarea[name="notes"]');
+    // Calendar on: the pill rests in the gap between Preferred Date and
+    // Preferred Time. Calendar off: between Service Address and notes (unchanged).
+    if (!document.documentElement.classList.contains('hide-date-time')) {
+      var dpick = form.querySelector('.date-time-fields .date-picker');
+      var tsel = form.querySelector('.date-time-fields .time-select');
+      if (dpick && tsel && dpick.offsetHeight && tsel.offsetHeight) {
+        addr = dpick;
+        notes = tsel;
+      }
+    }
     if (!addr || !notes) {
       el.style.top = '';
       return;
