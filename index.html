@@ -8096,14 +8096,18 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
   watchSubmittedPackageCloses();
 
-  function showFormError(form) {
+  function showFormError(form, unclear) {
     var status = form.querySelector('.form-status');
     if (!status) return;
     status.hidden = false;
     status.className = 'form-status is-error';
+    var title = unclear ? 'We couldn\'t confirm your request' : 'We couldn\'t send your request';
+    var detail = unclear
+      ? 'The email service didn\'t give a clear answer, so we can\'t say it was emailed. Call or text us if you want to make sure we got it.'
+      : 'Send it again, or call or text us and we\'ll get you booked.';
     status.innerHTML =
-      '<h3>We couldn\'t send your request</h3>' +
-      '<p>Send it again, or call or text us and we\'ll get you booked.</p>' +
+      '<h3>' + title + '</h3>' +
+      '<p>' + detail + '</p>' +
       '<div class="form-status-actions">' +
         '<button type="button" class="btn form-retry">Send again</button>' +
         '<a class="btn btn-outline" href="' + escapeHtml(telHref()) + '">Call</a>' +
@@ -8173,35 +8177,50 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           body: JSON.stringify(bookingPayload(form))
         };
 
+        // Thank-you only when FormSubmit says success "true".
+        // An explicit success "false" or an activation message is a real failure.
+        // A server error or an unreadable reply is not proof the email failed,
+        // and it is not proof the owner got it, so do not say confirmed or couldn't send.
         fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), fetchOpts)
         .then(function (res) {
-          return res.json().then(function (data) {
-            return { ok: res.ok, data: data };
+          return res.text().then(function (body) {
+            var data = null;
+            try { data = JSON.parse(body); } catch (err) {
+              var start = body.indexOf('{');
+              var end = body.lastIndexOf('}');
+              if (start >= 0 && end > start) {
+                try { data = JSON.parse(body.slice(start, end + 1)); } catch (err2) {}
+              }
+            }
+            return { ok: res.ok, status: res.status, data: data, text: body };
           }, function () {
-            return { ok: res.ok, data: null };
+            return { ok: res.ok, status: res.status, data: null, text: '' };
           });
         })
         .then(function (result) {
-          var data = result.data || {};
-          var flag = String(data.success);
+          var data = result.data && typeof result.data === 'object' ? result.data : {};
+          var flag = String(data.success == null ? '' : data.success).toLowerCase();
           var msg = String(data.message || data.error || '');
           var activation = /activat|confirm your email|check your email|verify/i.test(msg);
-          if (result.ok && flag === 'true' && !activation) {
-            showFormSuccess(form);
-            return;
-          }
-          try { console.info('Booking email was not accepted.', msg || data); } catch (err) {}
-          showFormError(form);
-          if (btn) {
+          function restoreButton() {
+            if (!btn) return;
             btn.disabled = false;
             var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
             if (btn.tagName === 'INPUT') btn.value = label;
             else btn.textContent = label;
           }
+          if (result.ok && flag === 'true' && !activation) {
+            showFormSuccess(form);
+            return;
+          }
+          var rejected = flag === 'false' || activation;
+          try { console.info(rejected ? 'Booking email was not accepted.' : 'Booking email reply was not clear.', msg || data); } catch (err) {}
+          showFormError(form, !rejected);
+          restoreButton();
         })
         .catch(function (err) {
           try { console.info('Booking email did not finish sending.', err); } catch (e2) {}
-          showFormError(form);
+          showFormError(form, true);
           if (btn) {
             btn.disabled = false;
             var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
