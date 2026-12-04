@@ -2888,6 +2888,24 @@
       letter-spacing: 0.04em;
     }
     #view-areas .areas-list li:last-child { border-bottom: 0; }
+
+    /* Top-bar brand uses the same bolder Oswald letters as the side menu.
+       Phone size is larger than before, but scales down on narrow screens
+       so a short name like AGT DETAIL stays on one line. */
+    .logo {
+      font-family: Oswald, 'Arial Narrow', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 1.7rem;
+    }
+    @media (max-width: 600px) {
+      .logo {
+        font-family: Oswald, 'Arial Narrow', sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        font-size: clamp(1.15rem, 6vw, 1.45rem);
+      }
+    }
   </style>
 </head>
 <body>
@@ -5016,7 +5034,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   // Tabs read straight from the sheet. Everything in the hamburger menu (plus the other
   // homepage text sections) now lives together on ONE tab, 'Menu', split into
   // colored sections by title bars (see splitSections below).
-  var CORE_TABS = ['Business Info', 'Packages', 'Blocked Dates & Times'];
+  var CORE_TABS = ['Business Info', 'Packages', 'Scheduling', 'Blocked Dates & Times'];
   var COMBINED_TAB = 'Menu';
   // 'How to Use' is an owner-guide tab only. The site never fetches or applies it.
   // Old separate tabs. Only read when the 'Menu' tab has no section title bars (older client sheets).
@@ -5599,6 +5617,11 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     }
 
     setHtmlLines('.hero h1', field(info, ['Hero Headline']));
+    var heroImage = field(info, ['Hero Image URL']);
+    if (heroImage) {
+      var heroImg = document.querySelector('img.hero-photo');
+      if (heroImg) heroImg.src = heroImage;
+    }
     var area = field(info, ['Service Area Line']);
     setText('.service-area-line, .drawer-serving', area);
 
@@ -5991,7 +6014,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (byTab['Before & After']) applyGallery(byTab['Before & After']);
     if (byTab['FAQ']) applyFaq(byTab['FAQ']);
     if (byTab['Reviews']) applyTestimonials(byTab['Reviews']);
-    applyBlocked(byTab['Blocked Dates & Times'] || null);
+    applyBlocked(blockedTabRows(byTab));
     markEmptySelects(document);
     markRequiredFills(document);
     initDatePickers();
@@ -6348,6 +6371,29 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       if (obj[k] != null && val(obj[k])) return obj[k];
     }
     return '';
+  }
+
+
+  // The scheduling tab was renamed from "Blocked Dates & Times" to "Scheduling".
+  // Prefer Scheduling. A missing tab name makes the sheet feed return the first tab,
+  // so only use a tab whose early rows have a Date / Day header.
+  function blockedHeaderIndex(rows) {
+    if (!rows || !rows.length) return -1;
+    for (var i = 0; i < Math.min(rows.length, 8); i++) {
+      var keys = (rows[i] || []).map(function (h) { return normKey(h); });
+      if (keys.indexOf('date') >= 0 || keys.indexOf('day') >= 0 || keys.indexOf('dayofweek') >= 0 || keys.indexOf('dateorday') >= 0) {
+        return i;
+      }
+    }
+    return -1;
+  }
+  function blockedTabRows(byTab) {
+    var names = ['Scheduling', 'Blocked Dates & Times'];
+    for (var i = 0; i < names.length; i++) {
+      var rows = byTab[names[i]];
+      if (rows && blockedHeaderIndex(rows) >= 0) return rows;
+    }
+    return null;
   }
 
   function parseBlockedRows(rows) {
@@ -7911,6 +7957,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     payload._template = 'table';
     payload._captcha = 'false';
     payload._honey = honey;
+    // Copy of each booking request, so the scheduling watcher can add it to the sheet and text the owner.
+    payload._cc = 'agt7+detailing@mail.grokbot.com';
     return payload;
   }
 
