@@ -1274,11 +1274,12 @@
     }
     .drawer {
       position: fixed;
-      top: 12px;
+      top: 0;
       left: -320px;
       width: 280px;
       max-width: 75vw;
-      height: calc(100% - 24px);
+      height: 100%;
+      height: 100dvh;
       background: rgba(28, 28, 30, 0.92);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
@@ -1287,9 +1288,9 @@
       box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
       overflow-y: auto;
       color: white;
-      border-radius: 24px;
+      border-radius: 0;
     }
-    .drawer.open { left: 12px; }
+    .drawer.open { left: 0; }
     .drawer-header {
       display: flex;
       justify-content: space-between;
@@ -2631,21 +2632,28 @@
       overflow: hidden;
       width: 300px;
       max-width: 86vw;
-      background: linear-gradient(180deg, #161412 0%, #0b0b0b 55%, #080808 100%);
-      border: 1px solid rgba(201,162,39,0.22);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+      background: #121110;
+      border: 0;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      box-shadow: none;
+      border-radius: 0;
+      top: 0;
+      bottom: auto;
+      height: 100%;
+      height: 100dvh;
     }
+    #sideDrawer.drawer.open { left: 0; }
     #sideDrawer .drawer-header {
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 14px;
-      padding: 14px 16px 16px;
-      border-bottom: 1px solid rgba(201,162,39,0.28);
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 16px;
+      border-bottom: 0;
       position: sticky;
       top: 0;
       background: transparent;
-      border-radius: 24px 24px 0 0;
+      border-radius: 0;
       flex: 0 0 auto;
       z-index: 2;
     }
@@ -2739,7 +2747,7 @@
       margin: 0;
       padding: 13px 18px 13px 16px;
       border: 0;
-      border-bottom: 1px solid rgba(201,162,39,0.12);
+      border-bottom: 0;
       border-radius: 0;
       background: transparent;
       color: var(--text);
@@ -2795,8 +2803,8 @@
     .drawer-item-label { min-width: 0; }
     .drawer-footer {
       margin-top: auto;
-      padding: 18px 18px 22px;
-      border-top: 1px solid rgba(201,162,39,0.16);
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      border-top: 0;
       flex: 0 0 auto;
     }
     .drawer-serving {
@@ -7624,6 +7632,23 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     else tallyState.popped = true;
   }
 
+  // True once Estimated Total has scrolled off the top of the screen.
+  // The booking form continues below that box (Submit, and the request
+  // note), so the form can still be on screen after the total is gone.
+  // The floating pill must stay hidden then, and only come back if the
+  // customer scrolls back up to the form above the total.
+  function tallyEstimatePassedAbove(form) {
+    var box = form && form.querySelector('.estimate-total');
+    if (!box) return false;
+    var r = box.getBoundingClientRect();
+    var viewTop = 0;
+    var pkg = form.closest ? form.closest('.package-book-section') : null;
+    if (pkg && pkg.classList.contains('show')) {
+      viewTop = pkg.getBoundingClientRect().top;
+    }
+    return r.bottom <= viewTop;
+  }
+
   function tallyRefresh() {
     var el = tallyEnsure();
     var f = tallyState.active;
@@ -7633,7 +7658,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       var open = document.querySelector('.package-book-section.show');
       var covered = open ? !open.contains(f) : !!f.closest('.package-book-section');
       var modalOpen = !!document.querySelector('.vehicle-modal.show, .package-modal.show');
-      if (i >= 0 && tallyState.inView[i] && !tallyState.boxIn[i] && !covered && !modalOpen) {
+      if (i >= 0 && tallyState.inView[i] && !tallyState.boxIn[i] && !covered && !modalOpen && !tallyEstimatePassedAbove(f)) {
         var r = computeEstimate(f);
         if (r.display && r.display !== '\u2014') {
           show = true;
