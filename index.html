@@ -12,7 +12,7 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Elite Detail Co. | Premium Mobile Detailing</title>
+  <title>AGT Detail. | Premium Mobile Detailing</title>
   <meta name="description" content="Mobile car detailing in Torrance and surrounding areas. Professional packages, we come to you.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Elite Detail Co. | Premium Mobile Detailing">
@@ -72,6 +72,84 @@
        blank to use this constant). The calendar, time picker, and
        Blocked Dates & Times tab stay in the page either way. */
     const SHOW_DATE_TIME = false;
+
+    /* Remember the sheet text that was on screen, so a refresh can paint it
+       before Google Sheets answers. Keyed by sheet id. */
+    window.__sheetTextCacheKey = function () {
+      var id = (typeof SHEET_ID === 'string' && SHEET_ID.trim()) ? SHEET_ID.trim() : 'default';
+      return 'detail-sheet-text:' + id;
+    };
+    window.__applyCachedSheetText = function () {
+      var cached;
+      try {
+        cached = JSON.parse(localStorage.getItem(window.__sheetTextCacheKey()) || 'null');
+      } catch (err) {
+        return;
+      }
+      if (!cached || typeof cached !== 'object') return;
+      function setPlain(selector, text) {
+        if (!text) return;
+        document.querySelectorAll(selector).forEach(function (el) {
+          el.textContent = text;
+        });
+      }
+      if (cached.header) {
+        var logo = document.querySelector('.logo');
+        if (logo) {
+          var parts = String(cached.header).split(/\s+/);
+          var last = parts[parts.length - 1];
+          var wrapLast = parts.length > 1 && /^(CO\.?|LLC\.?|INC\.?|LTD\.?)$/i.test(last);
+          logo.textContent = '';
+          if (wrapLast) {
+            logo.appendChild(document.createTextNode(parts.slice(0, -1).join(' ') + ' '));
+            var span = document.createElement('span');
+            span.className = 'logo-co';
+            span.textContent = last;
+            logo.appendChild(span);
+          } else {
+            logo.textContent = cached.header;
+          }
+          logo.setAttribute('aria-label', cached.header + ', back to top');
+        }
+        setPlain('.drawer-brand', cached.header);
+        var drawer = document.querySelector('.drawer-brand');
+        if (drawer) drawer.setAttribute('aria-label', cached.header + ', back to top');
+      }
+      if (cached.heroParts && cached.heroParts.length) {
+        document.querySelectorAll('.hero h1').forEach(function (el) {
+          el.textContent = '';
+          cached.heroParts.forEach(function (part, i) {
+            if (i) el.appendChild(document.createElement('br'));
+            el.appendChild(document.createTextNode(part));
+          });
+        });
+      }
+      if (cached.area) setPlain('.service-area-line, .drawer-serving', cached.area);
+      if (cached.pageTitle) document.title = cached.pageTitle;
+    };
+    window.__saveSheetTextCache = function () {
+      var logo = document.querySelector('.logo');
+      var hero = document.querySelector('.hero h1');
+      var area = document.querySelector('.service-area-line');
+      var heroParts = [];
+      if (hero) {
+        var html = hero.innerHTML;
+        heroParts = html.split(/<br\s*\/?>/i).map(function (part) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = part;
+          return (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+        }).filter(Boolean);
+      }
+      var payload = {
+        header: logo ? (logo.textContent || '').replace(/\s+/g, ' ').trim() : '',
+        heroParts: heroParts,
+        area: area ? (area.textContent || '').replace(/\s+/g, ' ').trim() : '',
+        pageTitle: document.title || ''
+      };
+      try {
+        localStorage.setItem(window.__sheetTextCacheKey(), JSON.stringify(payload));
+      } catch (err) {}
+    };
 
   </script>
   <style>
@@ -3175,7 +3253,10 @@
         <a class="nav-pill">Book</a>
         <button class="nav-pill" tabindex="-1" type="button">Call / Text</button>
       </div>
-      <a href="#" class="logo" aria-label="Elite Detail Co., back to top" onclick="if (window.goToTopAndCloseOverlays) { goToTopAndCloseOverlays(event); } else { window.scrollTo({ top: 0, behavior: 'smooth' }); } return false;">ELITE DETAIL <span class="logo-co">CO.</span></a>
+      <a href="#" class="logo" aria-label="AGT DETAIL, back to top" onclick="if (window.goToTopAndCloseOverlays) { goToTopAndCloseOverlays(event); } else { window.scrollTo({ top: 0, behavior: 'smooth' }); } return false;">AGT DETAIL</a>
+      <script>
+        if (window.__applyCachedSheetText) window.__applyCachedSheetText();
+      </script>
       <div class="nav-pills">
         <a href="#book" class="nav-pill">Book</a>
         <button class="nav-pill" id="callTextBtn">Call / Text</button>
@@ -3200,7 +3281,7 @@
           <path d="M3.6 12l6.6-3.55v7.1z" fill="currentColor"/>
         </svg>
       </button>
-      <button type="button" class="drawer-brand" aria-label="Elite Detail Co., back to top">ELITE DETAIL CO.</button>
+      <button type="button" class="drawer-brand" aria-label="AGT DETAIL, back to top">AGT DETAIL</button>
     </div>
     <div class="drawer-content">
       <div class="drawer-menu" id="drawerMenu">
@@ -3222,7 +3303,7 @@
         </button>
       </div>
       <div class="drawer-footer">
-        <p class="drawer-serving">Serving Torrance &amp; surrounding areas</p>
+        <p class="drawer-serving">Serving Torrance &amp; greater LA</p>
         <div class="drawer-actions">
           <a href="#book" class="nav-pill drawer-book" id="drawerBookBtn">Book Now</a>
           <button type="button" class="nav-pill drawer-call" id="drawerCallTextBtn">Call / Text</button>
@@ -3280,12 +3361,15 @@
           </svg>
         </a>
       </nav>
-      <h1>MOBILE<br>CAR WASH</h1>
+      <h1>MOBILE<br>DETAIL</h1>
       <div class="hero-buttons">
         <a href="#book" class="btn-book">BOOK NOW</a>
         <button class="btn-call" id="heroCallTextBtn"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg> CALL / TEXT</button>
       </div>
-      <p class="service-area-line">Serving Torrance & surrounding areas</p>
+      <p class="service-area-line">Serving Torrance & greater LA</p>
+      <script>
+        if (window.__applyCachedSheetText) window.__applyCachedSheetText();
+      </script>
     </div>
   </section>
 
@@ -4204,7 +4288,7 @@
 
 <footer>
     <div class="container">
-      <p>Elite Detail Co. • Mobile Detailing • Insured & Certified</p>
+      <p>AGT Co. • Mobile Detailing • Insured & Certified</p>
       <p style="margin-top:8px;">[Phone] • [Email] • [Service Area]</p>
     </div>
   </footer>
@@ -5668,6 +5752,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     setText('#book h2', field(info, ['Book Section Title']));
     setText('.addons-section h4', field(info, ['Add-Ons Heading']));
     setText('.testimonials h2', field(info, ['Testimonials Title']));
+    if (window.__saveSheetTextCache) window.__saveSheetTextCache();
   }
 
   function applyMenu(rows) {
