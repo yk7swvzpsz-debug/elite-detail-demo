@@ -2368,10 +2368,10 @@
     }
     @media (max-width: 600px) {
       .hero {
-        min-height: calc(100vh - var(--site-header-h, 65px) + 2px);
-        min-height: calc(100lvh - var(--site-header-h, 65px) + 2px);
-        min-height: calc(max(100vh, 100lvh) - var(--site-header-h, 65px) + 2px);
-        min-height: calc(var(--site-hero-vh, 100lvh) - var(--site-header-h, 65px) + 2px);
+        min-height: calc(100vh - var(--site-header-h, 61.31px) + 2px);
+        min-height: calc(100lvh - var(--site-header-h, 61.31px) + 2px);
+        min-height: calc(max(100vh, 100lvh) - var(--site-header-h, 61.31px) + 2px);
+        min-height: calc(var(--site-hero-vh, 100lvh) - var(--site-header-h, 61.31px) + 2px);
         overflow: hidden;
       }
       /* Full car (wing tip to wing tip) at ~86% of the viewport,
@@ -2381,7 +2381,14 @@
         inset: auto;
         left: 50%;
         right: auto;
-        top: auto;
+        /* First paint must already match syncMobileHeroPhoto, which centers
+           the car in the gap from the service line (+24px) to the large
+           viewport bottom. The 381.42px line offset is the measured default
+           mobile content height (stable from 320–430px). 100lvh, not dvh
+           or innerHeight, so a showing iOS toolbar does not lift the car.
+           JS still tightens this once the line is in the DOM. */
+        top: calc(202.71px + 50vh - (var(--site-header-h, 61.31px) * 0.5) - 90.9103vw);
+        top: calc(202.71px + 50lvh - (var(--site-header-h, 61.31px) * 0.5) - 90.9103vw);
         bottom: auto;
         width: 251.4vw;
         height: auto;
@@ -2404,6 +2411,12 @@
         object-fit: contain;
         object-position: center top;
         display: block;
+      }
+      .hero {
+        /* Same formula as syncMobileHeroPhoto's fadeH, so the bottom
+           gradient is already at its final height on first paint. */
+        --hero-bottom-fade: clamp(48px, (100vh - var(--site-header-h, 61.31px) - 405.42px - 43.7716vw) / 2 + 28px, 140px);
+        --hero-bottom-fade: clamp(48px, (100lvh - var(--site-header-h, 61.31px) - 405.42px - 43.7716vw) / 2 + 28px, 140px);
       }
       .hero::after {
         height: var(--hero-bottom-fade, 120px);
@@ -2990,9 +3003,83 @@
         font-family: 'Pirata One', Oswald, 'Arial Narrow', sans-serif;
         font-weight: 400;
         letter-spacing: 0.06em;
-        font-size: clamp(1.15rem, 6vw, 1.45rem);
+        font-size: clamp(1.36rem, 7.1vw, 1.71rem);
       }
     }
+
+    /* Back-to-top: appears after Submit Request and stays through the footer.
+       No glow. Sits above the mobile Book dock when that bar is showing. */
+    #backToTop {
+      position: fixed;
+      z-index: 120;
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      margin: 0;
+      border-radius: 50%;
+      border: 1px solid #2e2e2e;
+      background: #121212;
+      color: #fff;
+      box-shadow: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.86);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s, bottom 0.22s ease;
+    }
+    #backToTop.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+      transition-delay: 0s;
+    }
+    html.has-mobile-book-dock #backToTop {
+      /* Dock height already includes its safe-area padding. */
+      bottom: calc(16px + var(--mobile-dock-height, 72px));
+    }
+    #backToTop:hover {
+      background: #1a1a1a;
+      border-color: #3a3a3a;
+    }
+    #backToTop:active {
+      transform: scale(0.94);
+      background: #161616;
+    }
+    #backToTop:focus { outline: none; }
+    #backToTop:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    #backToTop svg {
+      display: block;
+      width: 24px;
+      height: 24px;
+    }
+    @media (min-width: 900px) {
+      #backToTop {
+        right: calc(24px + env(safe-area-inset-right, 0px));
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #backToTop,
+      #backToTop.is-visible,
+      #backToTop:active {
+        transition: none;
+        transform: none;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3216,6 +3303,7 @@
         var fadeH = Math.max(48, Math.min(140, areaBottom - carBottom + 28));
         document.documentElement.style.setProperty('--hero-bottom-fade', Math.round(fadeH) + 'px');
       }
+      window.syncHeroViewport = syncHeroViewport;
       syncHeroViewport();
       window.addEventListener('resize', syncHeroViewport);
       window.addEventListener('orientationchange', function () {
@@ -3272,6 +3360,13 @@
       </div>
     </div>
   </header>
+  <script>
+    (function () {
+      var header = document.querySelector('header');
+      if (!header) return;
+      document.documentElement.style.setProperty('--site-header-h', header.getBoundingClientRect().height + 'px');
+    })();
+  </script>
 
   <button class="drawer-toggle" id="openDrawer" aria-label="Open menu">
     <span class="icon"><span></span><span></span><span></span></span>
@@ -3378,6 +3473,7 @@
       <p class="service-area-line">Serving Torrance & greater LA</p>
       <script>
         if (window.__applyCachedSheetText) window.__applyCachedSheetText();
+        if (typeof window.syncHeroViewport === 'function') window.syncHeroViewport();
       </script>
     </div>
   </section>
@@ -4301,6 +4397,11 @@
       <p style="margin-top:8px;">[Phone] • [Email] • [Service Area]</p>
     </div>
   </footer>
+  <button type="button" id="backToTop" aria-label="Back to top" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path d="M6 15 L12 9 L18 15" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
   <script>
     (function (w) {
       var count = 0;
@@ -6471,11 +6572,25 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   // The scheduling tab was renamed from "Blocked Dates & Times" to "Scheduling".
   // Prefer Scheduling. A missing tab name makes the sheet feed return the first tab,
   // so only use a tab whose early rows have a Date / Day header.
+  // The sheet feed can merge the instruction text, the SCHEDULING title and the real
+  // header into one label like "... SCHEDULING Date". Treat a label ending in the
+  // word Date as the Date column when a Start Time / End Time column sits beside it.
+  function mergedDateKeyIndex(keys) {
+    var hasTime = keys.indexOf('start time') >= 0 || keys.indexOf('end time') >= 0 || keys.indexOf('start') >= 0;
+    if (!hasTime) return -1;
+    for (var k = 0; k < keys.length; k++) {
+      if (/(^|\s)date$/.test(keys[k] || '')) return k;
+    }
+    return -1;
+  }
+  function blockedHeaderKeys(keys) {
+    return keys.indexOf('date') >= 0 || keys.indexOf('day') >= 0 || keys.indexOf('dayofweek') >= 0 || keys.indexOf('dateorday') >= 0 || mergedDateKeyIndex(keys) >= 0;
+  }
   function blockedHeaderIndex(rows) {
     if (!rows || !rows.length) return -1;
     for (var i = 0; i < Math.min(rows.length, 8); i++) {
       var keys = (rows[i] || []).map(function (h) { return normKey(h); });
-      if (keys.indexOf('date') >= 0 || keys.indexOf('day') >= 0 || keys.indexOf('dayofweek') >= 0 || keys.indexOf('dateorday') >= 0) {
+      if (blockedHeaderKeys(keys)) {
         return i;
       }
     }
@@ -6497,13 +6612,15 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var i, keys;
     for (i = 0; i < Math.min(rows.length, 8); i++) {
       keys = (rows[i] || []).map(function (h) { return normKey(h); });
-      if (keys.indexOf('date') >= 0 || keys.indexOf('day') >= 0 || keys.indexOf('dayofweek') >= 0 || keys.indexOf('dateorday') >= 0) {
+      if (blockedHeaderKeys(keys)) {
         headerIdx = i;
         break;
       }
     }
     if (headerIdx < 0) return rules;
     var header = rows[headerIdx].map(function (h, c) { return val(h) || ('__col' + c); });
+    var mergedIdx = mergedDateKeyIndex(header.map(function (h) { return normKey(h); }));
+    if (mergedIdx >= 0 && normKey(header[mergedIdx]) !== 'date') header[mergedIdx] = 'Date';
     var r, row, obj, dateRaw, token, startRaw, endRaw, startMin, endMin, allDay;
     for (r = headerIdx + 1; r < rows.length; r++) {
       row = rows[r] || [];
@@ -6569,10 +6686,14 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     return DEFAULT_TIME_SLOTS.every(function (label) { return isTimeSlotBlocked(iso, label); });
   }
 
+  // A job takes about 90 minutes. Hide a start time when a job starting then would
+  // overlap any booked or blocked window that day (before or after). Closing time
+  // is not checked, so late slots stay open unless a window overlaps them.
+  var JOB_DURATION_MIN = 90;
   function isTimeSlotBlocked(iso, timeLabel) {
     var start = parseTimeToMinutes(timeLabel);
     if (start == null) return false;
-    var end = start + 30;
+    var end = start + JOB_DURATION_MIN;
     return rulesForDate(iso).some(function (r) {
       return start < r.endMin && end > r.startMin;
     });
@@ -8741,6 +8862,81 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (typeof window.lockPageScroll === 'function') window.lockPageScroll();
   });
 })();
+</script>
+
+<script>
+  (function () {
+    var btn = document.getElementById('backToTop');
+    if (!btn) return;
+    var raf = 0;
+
+    function prefersReduce() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function overlayOpen() {
+      if (document.body.classList.contains('is-scroll-locked')) return true;
+      return !!(
+        document.querySelector('.package-modal.show') ||
+        document.querySelector('.vehicle-modal.show') ||
+        document.querySelector('.package-book-section.show') ||
+        document.querySelector('.call-text-popup.show') ||
+        document.querySelector('#sideDrawer.open') ||
+        document.querySelector('#drawerOverlay.show') ||
+        document.querySelector('#datePickerLayer.is-open')
+      );
+    }
+
+    function submitPast() {
+      var submit = document.querySelector('#book form.booking-form button[type="submit"]');
+      if (!submit) return false;
+      return submit.getBoundingClientRect().bottom < 0;
+    }
+
+    function syncClearance() {
+      var dock = document.getElementById('mobileBookDock');
+      var root = document.documentElement;
+      var mobile = window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
+      if (mobile && dock && !dock.hidden && dock.offsetHeight) {
+        root.style.setProperty('--mobile-dock-height', dock.offsetHeight + 'px');
+      } else {
+        root.style.removeProperty('--mobile-dock-height');
+      }
+    }
+
+    function sync() {
+      raf = 0;
+      syncClearance();
+      var show = submitPast() && !overlayOpen();
+      btn.classList.toggle('is-visible', show);
+      btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+      if (show) btn.removeAttribute('tabindex');
+      else btn.setAttribute('tabindex', '-1');
+    }
+
+    function requestSync() {
+      if (raf) return;
+      raf = requestAnimationFrame(sync);
+    }
+
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: prefersReduce() ? 'auto' : 'smooth' });
+    });
+
+    window.addEventListener('scroll', requestSync, { passive: true });
+    window.addEventListener('resize', requestSync);
+    document.addEventListener('DOMContentLoaded', sync);
+
+    if (typeof MutationObserver !== 'undefined') {
+      var dock = document.getElementById('mobileBookDock');
+      if (dock) {
+        new MutationObserver(requestSync).observe(dock, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      }
+      new MutationObserver(requestSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(requestSync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+    sync();
+  })();
 </script>
 </body>
 </html>
