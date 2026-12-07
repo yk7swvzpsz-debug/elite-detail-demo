@@ -2514,7 +2514,7 @@
     }
 
     .logo { text-decoration: none; }
-    .call-text-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .call-text-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 500; }
     .call-text-popup.show { display: flex; }
     .call-text-box { background: #1a1a1a; border: 1px solid rgba(201,162,39,0.3); border-radius: 16px; padding: 28px 36px; text-align: center; }
     .call-text-box a { display: block; background: rgba(201,162,39,0.15); color: var(--accent); text-decoration: none; padding: 14px 40px; border-radius: 40px; margin: 10px 0; font-weight: 600; border: 1px solid rgba(201,162,39,0.4); }
@@ -3116,20 +3116,39 @@
       window.addEventListener('load', toTopWithRetries);
       window.addEventListener('pageshow', toTopWithRetries);
 
-      /* In-page anchor links smooth-scroll without writing a #hash into the URL. */
-      document.addEventListener('click', function (e) {
-        if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-        if (!a) return;
-        var href = a.getAttribute('href') || '';
-        if (href === '#' || href.length < 2) return;
-        var id;
-        try { id = decodeURIComponent(href.slice(1)); } catch (err) { return; }
-        e.preventDefault();
-        var target = document.getElementById(id);
+      /* In-page anchor links smooth-scroll without writing a #hash into the URL.
+         If the side drawer is open (or still closing), wait for it to finish and
+         unlock scroll before moving, so the close animation and the page scroll
+         don't fight. */
+      function prefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+      function revealThroughSection(target) {
+        if (!target) return;
+        var yOffset = window.pageYOffset || window.scrollY || 0;
+        var targetTop = target.getBoundingClientRect().top + yOffset;
+        document.querySelectorAll('.reveal').forEach(function (el) {
+          var elTop = el.getBoundingClientRect().top + yOffset;
+          if (!(elTop <= targetTop + 1 || el === target || el.contains(target))) return;
+          el.style.transition = 'none';
+          el.classList.add('visible');
+          el.querySelectorAll('.hiw-step').forEach(function (step) {
+            step.style.transition = 'none';
+          });
+          void el.offsetWidth;
+          el.style.transition = '';
+          el.querySelectorAll('.hiw-step').forEach(function (step) {
+            step.style.transition = '';
+          });
+        });
+      }
+      function scrollToPageSection(id) {
+        var target = typeof id === 'string' ? document.getElementById(id) : id;
         if (!target || target.classList.contains('package-book-section')) return;
-        /* The request form section has a lot of top padding: land on its heading with a small gap instead. */
-        if (id === 'book') {
+        revealThroughSection(target);
+        var reduce = prefersReducedMotion();
+        var behavior = reduce ? 'auto' : 'smooth';
+        if (target.id === 'book') {
           var heading = target.querySelector('h2');
           if (heading) {
             var desiredY = function () {
@@ -3141,13 +3160,14 @@
               try { slide = new DOMMatrix(window.getComputedStyle(target).transform).m42 || 0; } catch (err) {}
               return Math.max(0, Math.round(heading.getBoundingClientRect().top + window.pageYOffset - slide - gap));
             };
-            var go = function (y) {
-              try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+            var go = function (y, how) {
+              try { window.scrollTo({ top: y, behavior: how || behavior }); }
               catch (err) { window.scrollTo(0, y); }
             };
             go(desiredY());
             /* Some browsers (WebKit) finish a long smooth scroll a few px short while sections reveal:
                once the scroll settles, nudge to the exact spot. Any user scroll cancels this. */
+            if (reduce) return;
             var cancelled = false, ticks = 0, still = 0, last = -1;
             var cancel = function () { cancelled = true; };
             window.addEventListener('wheel', cancel, { passive: true, once: true });
@@ -3159,7 +3179,7 @@
               last = cur;
               if (still >= 10) {
                 var fy = desiredY();
-                if (Math.abs(fy - cur) > 2) go(fy);
+                if (Math.abs(fy - cur) > 2) go(fy, 'auto');
                 return;
               }
               window.requestAnimationFrame(settle);
@@ -3168,8 +3188,25 @@
             return;
           }
         }
-        try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        try { target.scrollIntoView({ behavior: behavior, block: 'start' }); }
         catch (err) { target.scrollIntoView(true); }
+      }
+      window.scrollToPageSection = scrollToPageSection;
+      window.revealThroughSection = revealThroughSection;
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (href === '#' || href.length < 2) return;
+        var id;
+        try { id = decodeURIComponent(href.slice(1)); } catch (err) { return; }
+        var target = document.getElementById(id);
+        if (!target || target.classList.contains('package-book-section')) return;
+        e.preventDefault();
+        var run = function () { scrollToPageSection(id); };
+        if (typeof window.closeDrawer === 'function') window.closeDrawer(run);
+        else run();
       });
 
       var lastLayoutWidth = null;
@@ -4454,8 +4491,12 @@
       };
       w.goToTopAndCloseOverlays = function (e) {
         if (e && e.preventDefault) e.preventDefault();
+        var toTop = function () {
+          try { w.scrollTo({ top: 0, behavior: 'smooth' }); }
+          catch (err) { w.scrollTo(0, 0); }
+        };
         if (typeof w.closeDrawer === 'function') {
-          w.closeDrawer();
+          w.closeDrawer(toTop);
         } else {
           var drawer = document.getElementById('sideDrawer');
           var overlay = document.getElementById('drawerOverlay');
@@ -4464,8 +4505,8 @@
             if (overlay) overlay.classList.remove('show');
             unlockPageScroll();
           }
+          toTop();
         }
-        w.scrollTo({ top: 0, behavior: 'smooth' });
       };
     })(window);
   </script>
@@ -4714,11 +4755,52 @@
         overlay.classList.add('show');
         lockPageScroll();
       }
-      function closeDrawer() {
-        if (!drawer.classList.contains('open')) return;
+      var drawerClosing = false;
+      var drawerCloseWaiters = [];
+      function closeDrawer(onClosed) {
+        if (typeof onClosed === 'function') drawerCloseWaiters.push(onClosed);
+        if (!drawer.classList.contains('open') && !drawerClosing) {
+          var immediate = drawerCloseWaiters.splice(0);
+          immediate.forEach(function (fn) { try { fn(); } catch (err) {} });
+          return;
+        }
+        if (drawerClosing) return;
+        drawerClosing = true;
         drawer.classList.remove('open');
         overlay.classList.remove('show');
-        unlockPageScroll();
+        var finished = false;
+        var finish = function () {
+          if (finished) return;
+          finished = true;
+          drawerClosing = false;
+          unlockPageScroll();
+          var fns = drawerCloseWaiters.splice(0);
+          var flush = function () {
+            fns.forEach(function (fn) { try { fn(); } catch (err) {} });
+          };
+          if (!fns.length) return;
+          if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () {
+              window.requestAnimationFrame(flush);
+            });
+          } else {
+            setTimeout(flush, 0);
+          }
+        };
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+          finish();
+          return;
+        }
+        var fallback = setTimeout(finish, 500);
+        var onEnd = function (e) {
+          if (e.target !== drawer) return;
+          if (e.propertyName && e.propertyName !== 'left') return;
+          drawer.removeEventListener('transitionend', onEnd);
+          clearTimeout(fallback);
+          finish();
+        };
+        drawer.addEventListener('transitionend', onEnd);
       }
       window.closeDrawer = closeDrawer;
       var brandBtn = document.querySelector('#sideDrawer .drawer-brand');
@@ -4750,13 +4832,16 @@
       document.querySelectorAll('.drawer-item').forEach(item => {
         item.addEventListener('click', () => {
           if (item.dataset.scroll) {
-            closeDrawer();
             const target = document.querySelector(item.dataset.scroll);
-            if (target) {
-              requestAnimationFrame(() => {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              });
-            }
+            closeDrawer(function () {
+              if (!target) return;
+              if (typeof window.scrollToPageSection === 'function') {
+                window.scrollToPageSection(target.id || target);
+              } else {
+                try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                catch (err) { target.scrollIntoView(true); }
+              }
+            });
             return;
           }
           resetAllViews();
@@ -5208,6 +5293,7 @@ document.querySelectorAll('#callTextBtn, #heroCallTextBtn, #drawerCallTextBtn').
   btn.addEventListener('click', () => {
     var pop = document.getElementById('callTextPopup');
     if (pop && !pop.classList.contains('show')) {
+      if (typeof window.closeDrawer === 'function') window.closeDrawer();
       pop.classList.add('show');
       lockPageScroll();
     }
