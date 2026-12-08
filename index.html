@@ -3,6 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <script>
+    /* ===== Analytics config (PostHog). Client copies: swap only these values. ===== */
+    window.SITE_ANALYTICS = {
+      posthogKey: 'phc_xpWxDm9gX7Pq6JJpAENqeyB2v3tLcrqJRk9xGeV3nsS2', /* public project key */
+      apiHost: 'https://us.i.posthog.com',
+      uiHost: 'https://us.posthog.com',
+      site: 'agtdetail.com'
+    };
+  </script>
+  <script>
+    /* Official posthog-js snippet. Wrapped so a blocked or broken load can never stop the page. */
+    try {
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      var A = window.SITE_ANALYTICS || {};
+      if (A.posthogKey) {
+        posthog.init(A.posthogKey, {
+          api_host: A.apiHost,
+          ui_host: A.uiHost,
+          defaults: '2026-08-30',
+          person_profiles: 'identified_only',
+          autocapture: true,
+          capture_pageview: true,
+          capture_pageleave: true,
+          enable_heatmaps: true,
+          capture_performance: { web_vitals: true },
+          mask_personal_data_properties: true,
+          disable_session_recording: false,
+          session_recording: {
+            maskAllInputs: true,
+            /* Booking fields, the thank-you order details and status cards never show in replays. */
+            maskTextSelector: '.booking-form input, .booking-form textarea, .booking-form select, .form-request-summary, .form-status, .date-picker-value'
+          }
+        });
+        posthog.register({ site: A.site });
+      }
+    } catch (err) {}
+    /* Safe tracker: every custom event goes through this. Never throws. */
+    window.agtTrack = function (name, props) {
+      try {
+        var p = props || {};
+        (window.__agtAnalyticsLog = window.__agtAnalyticsLog || []).push({ event: name, props: p, t: Date.now() });
+        if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, p);
+      } catch (err) {}
+    };
+  </script>
+  <script>
     /* Refresh always lands on the hero: no scroll restoration, no leftover #hash. */
     (function () {
       try {
@@ -504,6 +549,13 @@
       color: rgba(201, 162, 39, 0.75);
     }
     .reviews-footer[hidden] { display: none !important; }
+    footer .analytics-note {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
     .reviews-footer {
       text-align: center;
       margin-top: 28px;
@@ -1178,7 +1230,9 @@
       font-size: 1.02rem;
       line-height: 1.55;
     }
-    .form-status.is-error { margin-top: 8px; }
+    .form-status.is-error,
+    .form-status.is-sending { margin-top: 8px; }
+    .form-status.is-sending h3 { color: var(--accent); }
     .form-status-actions {
       display: flex;
       gap: 12px;
@@ -1365,13 +1419,18 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       z-index: 300;
-      transition: left 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+      /* Close uses this rule (after .open is removed): snappy iOS-like ease-out. */
+      transition: left 0.3s cubic-bezier(0.32, 0.72, 0, 1);
       box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
       overflow-y: auto;
       color: white;
       border-radius: 0;
     }
-    .drawer.open { left: 0; }
+    .drawer.open {
+      left: 0;
+      /* Open keeps the existing slightly bouncy slide. */
+      transition: left 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
     .drawer-header {
       display: flex;
       justify-content: space-between;
@@ -1639,9 +1698,19 @@
       inset: 0;
       background: rgba(0,0,0,0.5);
       z-index: 250;
-      display: none;
+      display: block;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      /* Fade out with the drawer close; opening stays instant. */
+      transition: opacity 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.3s;
     }
-    .overlay.show { display: block; }
+    .overlay.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: none;
+    }
     @media (max-width: 700px) {
       .logo {
         white-space: normal;
@@ -1815,6 +1884,8 @@
       body > footer {
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       }
+      /* Extra bottom space on phones so the floating back-to-top button never covers the analytics note. */
+      body > footer { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
     }
     @media (max-width: 420px) {
       header .container.nav {
@@ -4432,6 +4503,7 @@
     <div class="container">
       <p>AGT Co. • Mobile Detailing • Insured & Certified</p>
       <p style="margin-top:8px;">[Phone] • [Email] • [Service Area]</p>
+      <p class="analytics-note">We use anonymous analytics to improve your experience.</p>
     </div>
   </footer>
   <button type="button" id="backToTop" aria-label="Back to top" aria-hidden="true" tabindex="-1">
@@ -4757,6 +4829,12 @@
       }
       var drawerClosing = false;
       var drawerCloseWaiters = [];
+      var DRAWER_CLOSE_MS = 300;
+      /* Strong ease-out means the drawer is already nearly off-screen by ~100ms.
+         Unlock then, so the smooth scroll can start as the last sliver exits —
+         one continuous motion, no pause on the hero. The remaining drawer
+         still covers any unlock flicker. */
+      var DRAWER_RELEASE_MS = 100;
       function closeDrawer(onClosed) {
         if (typeof onClosed === 'function') drawerCloseWaiters.push(onClosed);
         if (!drawer.classList.contains('open') && !drawerClosing) {
@@ -4768,11 +4846,13 @@
         drawerClosing = true;
         drawer.classList.remove('open');
         overlay.classList.remove('show');
+        var released = false;
         var finished = false;
-        var finish = function () {
-          if (finished) return;
-          finished = true;
-          drawerClosing = false;
+        var releaseTimer;
+        var fallback;
+        var releaseAndRun = function () {
+          if (released) return;
+          released = true;
           unlockPageScroll();
           var fns = drawerCloseWaiters.splice(0);
           var flush = function () {
@@ -4787,12 +4867,20 @@
             setTimeout(flush, 0);
           }
         };
+        var finish = function () {
+          if (finished) return;
+          finished = true;
+          drawerClosing = false;
+          if (releaseTimer) clearTimeout(releaseTimer);
+          releaseAndRun();
+        };
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduce) {
           finish();
           return;
         }
-        var fallback = setTimeout(finish, 500);
+        releaseTimer = setTimeout(releaseAndRun, DRAWER_RELEASE_MS);
+        fallback = setTimeout(finish, DRAWER_CLOSE_MS + 80);
         var onEnd = function (e) {
           if (e.target !== drawer) return;
           if (e.propertyName && e.propertyName !== 'left') return;
@@ -8234,6 +8322,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
   }
 
+  /* In-house booking sender (Google Apps Script web app), the primary path.
+     Paste the deployed Web app URL (ends in /exec) between the quotes.
+     Leave '' to skip it and use FormSubmit only. FormSubmit stays as the
+     automatic fallback if the in-house sender errors, times out (~12s) or
+     returns success:false. */
+  var BOOKING_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';
+
   function bookingPayload(form) {
     var name = formValue(form, 'input[name="name"]');
     var phone = formValue(form, 'input[name="phone"]');
@@ -8407,6 +8502,19 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
   watchSubmittedPackageCloses();
 
+  function showFormSending(form) {
+    var status = form.querySelector('.form-status');
+    if (!status) return;
+    status.hidden = false;
+    status.className = 'form-status is-sending';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.innerHTML =
+      '<h3>Sending your request\u2026</h3>' +
+      '<p>Please wait a moment while we email the shop.</p>';
+    try { status.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+  }
+
   function showFormError(form, unclear) {
     var status = form.querySelector('.form-status');
     if (!status) return;
@@ -8445,9 +8553,12 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       form.setAttribute('data-booking-wired', '1');
       form.addEventListener('submit', function (e) {
         var inbox = bookingInbox;
-        if (!inbox) return;
-
         e.preventDefault();
+        if (!inbox) {
+          showFormError(form, false);
+          return;
+        }
+
         form.classList.add('was-validated');
         if (!form.checkValidity()) {
           form.reportValidity();
@@ -8459,86 +8570,223 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           return;
         }
 
+        var trackSec = form.closest('.package-book-section');
+        var trackFormId = trackSec ? 'package:' + (trackSec.id || '').replace(/^book-/, '') : 'main';
+        if (window.agtTrack) window.agtTrack('booking_submit_attempted', { form: trackFormId });
+
         var btn = form.querySelector('button[type="submit"], input[type="submit"]');
         var prevLabel = btn ? (btn.tagName === 'INPUT' ? btn.value : btn.textContent) : '';
         if (btn && !btn.getAttribute('data-default-label') && prevLabel && prevLabel.indexOf('Sending') !== 0) {
           btn.setAttribute('data-default-label', prevLabel);
+        }
+        function restoreButton() {
+          if (!btn) return;
+          btn.disabled = false;
+          var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
+          if (btn.tagName === 'INPUT') btn.value = label;
+          else btn.textContent = label;
         }
         if (btn) {
           btn.disabled = true;
           if (btn.tagName === 'INPUT') btn.value = 'Sending\u2026';
           else btn.textContent = 'Sending\u2026';
         }
-        var status = form.querySelector('.form-status');
-        if (status && status.classList.contains('is-error')) {
-          status.hidden = true;
-          status.innerHTML = '';
+        showFormSending(form);
+
+        /* Sending order:
+           1. In-house Apps Script (BOOKING_SCRIPT_URL), if set. Up to ~12s.
+           2. FormSubmit ajax, if the in-house sender errors, times out,
+              or answers success:false. Up to ~15s.
+           The honest failure card (Send again / Call / Text) only shows
+           if every attempted path failed.
+
+           Double-booking guard:
+           - Each path is started at most once per submit (scriptStarted /
+             fallbackStarted flags).
+           - The in-house request is NOT aborted on timeout. If it answers
+             success:true later, while we are still on the "Sending" card or
+             even after the failure card, we switch to the thank-you (the
+             booking did arrive).
+           - The fallback only starts when the in-house attempt has clearly
+             failed, OR when 12s pass with no answer. A slow in-house call
+             that already sent the email but answers after 12s can therefore
+             still cause a duplicate if FormSubmit also succeeds. Apps Script
+             normally answers in 1-4s, so 12s keeps that window rare. If the
+             in-house call fails at the network level AFTER the request was
+             sent (e.g. a CORS block on the response), the fallback also runs;
+             that is the other small duplicate risk. */
+        var SCRIPT_TIMEOUT_MS = 12000;
+        var FALLBACK_TIMEOUT_MS = 15000;
+        var scriptUrl = (typeof BOOKING_SCRIPT_URL === 'string') ? BOOKING_SCRIPT_URL.trim() : '';
+        var submissionId = (form._bookingSubId = (form._bookingSubId || 0) + 1);
+        var payloadObj = bookingPayload(form);
+
+        var outcome = 'pending';      // pending | success | failed
+        var scriptStarted = false;
+        var fallbackStarted = false;
+        var scriptTimer = null;
+        var fallbackTimer = null;
+
+        function isCurrent() { return form._bookingSubId === submissionId; }
+
+        function succeed(path) {
+          if (!isCurrent() || outcome === 'success') return;
+          var wasFailed = outcome === 'failed';
+          outcome = 'success';
+          clearTimeout(scriptTimer);
+          clearTimeout(fallbackTimer);
+          showFormSuccess(form);
+          if (window.agtTrack) window.agtTrack('booking_submit_succeeded', {
+            form: trackFormId,
+            path: path,
+            estimated_total: payloadObj['Estimated Total'] || '',
+            package: String(payloadObj.Package || '').split('|')[0].trim(),
+            after_failure_card: wasFailed
+          });
         }
 
-        // Wait for FormSubmit to accept the booking before showing thank-you.
-        // Do not abort the request: cancelling it can drop the email.
-        // success is the string "true". HTTP 200 with success "false",
-        // including "needs activation", is not a delivered booking.
-        var fetchOpts = {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(bookingPayload(form))
-        };
+        function failAll() {
+          if (!isCurrent() || outcome !== 'pending') return;
+          outcome = 'failed';
+          showFormError(form, false);
+          restoreButton();
+          if (window.agtTrack) window.agtTrack('booking_submit_failed', {
+            form: trackFormId,
+            script_tried: scriptStarted,
+            fallback_tried: fallbackStarted
+          });
+        }
 
-        // Thank-you only when FormSubmit says success "true".
-        // An explicit success "false" or an activation message is a real failure.
-        // A server error or an unreadable reply is not proof the email failed,
-        // and it is not proof the owner got it, so do not say confirmed or couldn't send.
-        fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), fetchOpts)
-        .then(function (res) {
-          return res.text().then(function (body) {
-            var data = null;
-            try { data = JSON.parse(body); } catch (err) {
-              var start = body.indexOf('{');
-              var end = body.lastIndexOf('}');
-              if (start >= 0 && end > start) {
-                try { data = JSON.parse(body.slice(start, end + 1)); } catch (err2) {}
-              }
+        function parseReplyBody(body) {
+          var data = null;
+          var text = body == null ? '' : String(body);
+          try { data = JSON.parse(text); } catch (err) {
+            var s = text.indexOf('{');
+            var e2 = text.lastIndexOf('}');
+            if (s >= 0 && e2 > s) {
+              try { data = JSON.parse(text.slice(s, e2 + 1)); } catch (err2) {}
             }
-            return { ok: res.ok, status: res.status, data: data, text: body };
+          }
+          return data;
+        }
+
+        function interpretReply(result) {
+          var status = result && result.status;
+          var data = result && result.data && typeof result.data === 'object' ? result.data : {};
+          var text = (result && result.text) || '';
+          var msg = String(data.message || data.error || '');
+          if (status === 408 || status === 429 || status === 521 || status === 522 || status === 523 || status === 524 || status >= 500) {
+            return 'failed';
+          }
+          if (!status || status === 0) return 'failed';
+          var successVal = data.success;
+          var flag = successVal == null ? '' : String(successVal).trim().toLowerCase();
+          var activation = /activat|confirm your email|check your email|verify your email/i.test(msg);
+          if (activation) return 'rejected';
+          if (successVal === true || successVal === 1 || flag === 'true' || flag === '1' || flag === 'yes' || flag === 'ok' || flag === 'success') {
+            return 'success';
+          }
+          if (successVal === false || successVal === 0 || flag === 'false' || flag === '0' || flag === 'no' || flag === 'error') {
+            return 'rejected';
+          }
+          if (result.ok && /sent successfully|message was sent|successfully sent|mail sent/i.test(msg)) {
+            return 'success';
+          }
+          if (result.ok && /your form has been submitted|successfully sent|message was sent/i.test(text) && !/error code|just a moment/i.test(text)) {
+            return 'success';
+          }
+          if (status >= 400 && status < 500) return 'failed';
+          return 'unclear';
+        }
+
+        function readResult(res) {
+          return res.text().then(function (body) {
+            return { ok: res.ok, status: res.status, data: parseReplyBody(body), text: body };
           }, function () {
             return { ok: res.ok, status: res.status, data: null, text: '' };
           });
-        })
-        .then(function (result) {
-          var data = result.data && typeof result.data === 'object' ? result.data : {};
-          var flag = String(data.success == null ? '' : data.success).toLowerCase();
-          var msg = String(data.message || data.error || '');
-          var activation = /activat|confirm your email|check your email|verify/i.test(msg);
-          function restoreButton() {
-            if (!btn) return;
-            btn.disabled = false;
-            var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
-            if (btn.tagName === 'INPUT') btn.value = label;
-            else btn.textContent = label;
-          }
-          if (result.ok && flag === 'true' && !activation) {
-            showFormSuccess(form);
-            return;
-          }
-          var rejected = flag === 'false' || activation;
-          try { console.info(rejected ? 'Booking email was not accepted.' : 'Booking email reply was not clear.', msg || data); } catch (err) {}
-          showFormError(form, !rejected);
-          restoreButton();
-        })
-        .catch(function (err) {
-          try { console.info('Booking email did not finish sending.', err); } catch (e2) {}
-          showFormError(form, true);
-          if (btn) {
-            btn.disabled = false;
-            var label = btn.getAttribute('data-default-label') || prevLabel || 'Submit Request';
-            if (btn.tagName === 'INPUT') btn.value = label;
-            else btn.textContent = label;
-          }
-        });
+        }
+
+        function startFallback(reason) {
+          if (!isCurrent() || fallbackStarted || outcome === 'success') return;
+          fallbackStarted = true;
+          clearTimeout(scriptTimer);
+          try { console.info('Booking: using FormSubmit fallback (' + reason + ').'); } catch (err) {}
+
+          if (!inbox) { failAll(); return; }
+
+          fallbackTimer = setTimeout(function () {
+            if (!isCurrent() || outcome !== 'pending') return;
+            try { console.info('Booking: FormSubmit fallback timed out.'); } catch (err) {}
+            failAll();
+          }, FALLBACK_TIMEOUT_MS);
+
+          // Existing FormSubmit ajax post (unchanged format).
+          var fetchOpts = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            credentials: 'omit',
+            body: JSON.stringify(payloadObj)
+          };
+          fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), fetchOpts)
+            .then(readResult)
+            .then(function (result) {
+              if (!isCurrent()) return;
+              var verdict = interpretReply(result);
+              if (verdict === 'success') { succeed('formsubmit'); return; }
+              if (outcome !== 'pending') return;
+              var data = result.data && typeof result.data === 'object' ? result.data : {};
+              try { console.info('Booking: FormSubmit did not confirm.', verdict, data.message || result.status); } catch (err) {}
+              clearTimeout(fallbackTimer);
+              failAll();
+            })
+            .catch(function (err) {
+              if (!isCurrent() || outcome !== 'pending') return;
+              try { console.info('Booking: FormSubmit request failed.', err); } catch (e2) {}
+              clearTimeout(fallbackTimer);
+              failAll();
+            });
+        }
+
+        function startScript() {
+          if (scriptStarted) return;
+          scriptStarted = true;
+          scriptTimer = setTimeout(function () {
+            if (!isCurrent() || outcome !== 'pending') return;
+            try { console.info('Booking: in-house sender timed out.'); } catch (err) {}
+            startFallback('timeout');
+          }, SCRIPT_TIMEOUT_MS);
+
+          // text/plain keeps this a "simple" request (no CORS preflight).
+          // Apps Script web apps answer via a redirect to
+          // script.googleusercontent.com; redirect:'follow' handles that.
+          fetch(scriptUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            credentials: 'omit',
+            body: JSON.stringify(payloadObj)
+          })
+            .then(readResult)
+            .then(function (result) {
+              if (!isCurrent()) return;
+              var verdict = interpretReply(result);
+              if (verdict === 'success') { succeed('script'); return; }
+              if (outcome !== 'pending') return;
+              startFallback('in-house ' + verdict + ' (HTTP ' + result.status + ')');
+            })
+            .catch(function (err) {
+              if (!isCurrent() || outcome !== 'pending') return;
+              try { console.info('Booking: in-house sender request failed.', err); } catch (e2) {}
+              startFallback('in-house network error');
+            });
+        }
+
+        if (scriptUrl) startScript();
+        else startFallback('no in-house URL configured');
       });
     });
   }
@@ -9023,6 +9271,175 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     }
     sync();
   })();
+</script>
+<script>
+/* ===== Analytics events (PostHog). Read-only listeners: they never block or change site behavior. ===== */
+(function () {
+  'use strict';
+  function track(name, props) { try { if (window.agtTrack) window.agtTrack(name, props || {}); } catch (e) {} }
+  function closest(el, sel) { try { return el && el.closest ? el.closest(sel) : null; } catch (e) { return null; } }
+  function locationOf(el) {
+    if (closest(el, '#sideDrawer')) return 'drawer';
+    if (closest(el, '#mobileBookDock')) return 'sticky pill';
+    if (closest(el, 'header')) return 'header';
+    if (closest(el, '.hero')) return 'hero';
+    if (closest(el, '.compare-item')) return 'quick compare';
+    if (closest(el, '.pkg-quickview')) return 'package quick view';
+    if (closest(el, '#packages')) return 'package card';
+    if (closest(el, '.form-status')) return 'booking status card';
+    if (closest(el, '#owner')) return 'owner section';
+    if (closest(el, 'footer')) return 'footer';
+    return 'page';
+  }
+  function pkgFromHref(href) {
+    var m = /^#book-([a-z0-9-]+)/i.exec(href || '');
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : '';
+  }
+  function splitPrice(label) {
+    var s = String(label || '');
+    var parts = s.split('|');
+    var name = parts[0].trim();
+    var m = /\$\s?[\d,]+(\.\d+)?\+?/.exec(s);
+    var price = m ? m[0].replace(/\s/g, '') : '';
+    if (!price && parts.length > 1) {
+      var n = /^\s*([\d,]+(\.\d+)?\+?)\s*$/.exec(parts.slice(1).join('|'));
+      if (n) price = '$' + n[1];
+    }
+    return { name: name, price: price };
+  }
+  function formId(form) {
+    var sec = closest(form, '.package-book-section');
+    return sec ? 'package:' + (sec.id || '').replace(/^book-/, '') : 'main';
+  }
+
+  var lastCallTextLocation = '';
+
+  document.addEventListener('click', function (ev) {
+    try {
+      var t = ev.target;
+      var a = closest(t, 'a[href]');
+      var href = a ? a.getAttribute('href') || '' : '';
+      // Book CTAs
+      if (a && (href === '#book' || /^#book-/.test(href))) {
+        var props = { location: locationOf(a) };
+        var pk = pkgFromHref(href);
+        if (pk) props.package = pk;
+        track('book_cta_clicked', props);
+      }
+      // Call / Text openers (popup)
+      var opener = closest(t, '#callTextBtn, #heroCallTextBtn, #drawerCallTextBtn');
+      if (opener) {
+        lastCallTextLocation = locationOf(opener);
+        track('call_text_opened', { location: lastCallTextLocation });
+      }
+      // Actual call / text taps
+      if (a && /^tel:/i.test(href)) {
+        track('call_clicked', { location: closest(a, '#callTextPopup') ? (lastCallTextLocation || 'popup') : locationOf(a) });
+      } else if (a && /^sms:/i.test(href)) {
+        track('text_clicked', { location: closest(a, '#callTextPopup') ? (lastCallTextLocation || 'popup') : locationOf(a) });
+      }
+      // Drawer
+      if (closest(t, '#openDrawer')) track('drawer_opened', {});
+      // Date picked (only the day of the week is sent)
+      var day = closest(t, '.date-picker-day[data-date]');
+      if (day && !day.disabled) {
+        var iso = day.getAttribute('data-date') || '';
+        var d = iso ? new Date(iso + 'T12:00:00') : null;
+        var dow = d && !isNaN(d) ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()] : '';
+        var f = closest(day, 'form.booking-form');
+        if (!f) {
+          // The calendar popup is moved out to <body>; map it back to its picker via _portedPop.
+          var popEl = closest(day, '.date-picker-pop');
+          var pickers = document.querySelectorAll('.date-picker');
+          for (var i = 0; popEl && !f && i < pickers.length; i++) {
+            if (pickers[i]._portedPop === popEl) f = closest(pickers[i], 'form.booking-form');
+          }
+        }
+        track('date_selected', { day_of_week: dow, form: f ? formId(f) : 'unknown' });
+      }
+    } catch (e) {}
+  }, true);
+
+  // Form selections (change events only: never on keystrokes, never with typed values)
+  document.addEventListener('change', function (ev) {
+    try {
+      var el = ev.target;
+      var form = closest(el, 'form.booking-form');
+      if (!form) return;
+      var name = el.getAttribute && el.getAttribute('name');
+      if (name === 'package' && el.tagName === 'SELECT') {
+        var opt = el.options[el.selectedIndex];
+        var info = splitPrice(opt ? (opt.textContent || opt.value) : el.value);
+        if (el.value) track('package_selected', { package: info.name, price: info.price, form: formId(form), source: 'dropdown' });
+      } else if (name === 'addon') {
+        var ai = splitPrice(el.value);
+        track('addon_toggled', { addon: ai.name, price: ai.price, checked: !!el.checked, form: formId(form) });
+      } else if (name === 'vehicle') {
+        if (el.value) track('vehicle_selected', { vehicle: el.value, form: formId(form) });
+      } else if (name === 'time') {
+        if (el.value) track('time_selected', { form: formId(form) });
+      }
+    } catch (e) {}
+  }, true);
+
+  // First interaction with each form
+  var started = {};
+  function markStarted(ev) {
+    try {
+      var form = closest(ev.target, 'form.booking-form');
+      if (!form) return;
+      var id = formId(form);
+      if (started[id]) return;
+      started[id] = true;
+      track('booking_form_started', { form: id, first_field: (ev.target.getAttribute && ev.target.getAttribute('name')) || '' });
+    } catch (e) {}
+  }
+  document.addEventListener('focusin', markStarted, true);
+  document.addEventListener('change', markStarted, true);
+
+  // Form viewed: main form scrolls into view (once), package booking screens open (once each)
+  function wireViews() {
+    try {
+      var book = document.getElementById('book');
+      if (book && 'IntersectionObserver' in window) {
+        var seen = false;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (seen || !en.isIntersecting) return;
+            seen = true;
+            track('booking_form_viewed', { form: 'main' });
+            io.disconnect();
+          });
+        }, { threshold: 0.25 });
+        io.observe(book);
+      }
+      if ('MutationObserver' in window) {
+        document.querySelectorAll('.package-book-section').forEach(function (sec) {
+          var shown = false;
+          var wasOpen = sec.classList.contains('show');
+          new MutationObserver(function () {
+            try {
+              var isOpen = sec.classList.contains('show');
+              var justOpened = isOpen && !wasOpen;
+              wasOpen = isOpen;
+              if (!justOpened) return;
+              var pk = (sec.id || '').replace(/^book-/, '');
+              var hidden = sec.querySelector('input[name="package"]');
+              var info = splitPrice(hidden ? hidden.value : pk);
+              if (!shown) {
+                shown = true;
+                track('booking_form_viewed', { form: 'package:' + pk });
+              }
+              track('package_selected', { package: info.name || pk, price: info.price, form: 'package:' + pk, source: 'package card' });
+            } catch (e) {}
+          }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireViews);
+  else wireViews();
+})();
 </script>
 </body>
 </html>
