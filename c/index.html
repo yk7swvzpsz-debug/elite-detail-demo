@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>AGT Detail | Booking link</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #111111; color: #f5f5f5;
+           margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .card { padding: 32px 24px; max-width: 420px; }
+    h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; letter-spacing: .02em; }
+    p { font-size: 16px; line-height: 1.5; color: #b0b0b0; margin: 0; }
+    a.btn { display: inline-block; margin-top: 22px; padding: 14px 32px; border-radius: 6px;
+            background: #c9a227; color: #000; font-weight: 600; text-decoration: none; }
+    a.home { display: inline-block; margin-top: 18px; color: #c9a227; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Opening your booking…</h1>
+    <p id="msg">One moment.</p>
+    <a class="btn" id="go" href="https://agtdetail.com/" hidden>Continue</a>
+    <a class="home" id="home" href="/" hidden>Back to agtdetail.com</a>
+  </div>
+  <script>
+    // Short booking links: https://agtdetail.com/c/?CODE  (also accepts /c/?c=CODE or /c/#CODE)
+    // Sends the visitor straight to the booking script's Confirm/Decline button page.
+    // Opening a link never changes a booking; only the button on the next page does.
+    (function () {
+      var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';
+      var CODE_RE = /^[2-9A-HJKMNP-Z]{8}$/;
+
+      function pick() {
+        var q = (location.search || '').replace(/^\?/, '');
+        var h = (location.hash || '').replace(/^#/, '');
+        var parts = [q, h];
+        for (var i = 0; i < parts.length; i++) {
+          var s = parts[i];
+          if (!s) continue;
+          if (s.indexOf('c=') === 0) s = s.slice(2);
+          s = s.split('&')[0];
+          try { s = decodeURIComponent(s); } catch (e) {}
+          s = s.trim().toUpperCase();
+          if (CODE_RE.test(s)) return s;
+        }
+        return '';
+      }
+
+      var code = pick();
+      var title = document.getElementById('title');
+      var msg = document.getElementById('msg');
+      var go = document.getElementById('go');
+      if (!code) {
+        title.textContent = 'Link not valid';
+        msg.textContent = 'This booking link is incomplete. Please open the full link from your text message.';
+        document.getElementById('home').hidden = false;
+        return;
+      }
+      var target = SCRIPT_URL + '?a=go&c=' + encodeURIComponent(code);
+      go.href = target;
+      go.hidden = false;
+      go.textContent = 'Tap to continue';
+      msg.textContent = 'If nothing happens, tap the button.';
+      location.replace(target);
+    })();
+  </script>
+</body>
+</html>
