@@ -918,6 +918,17 @@
     form.booking-form.was-validated textarea:invalid {
       border-color: var(--accent);
     }
+    /* Phone digits-only: short inline note under the phone field when it is
+       not exactly 10 digits on submit. Same small text as the form notes,
+       in the required-star red so it reads as an error. No glow. */
+    .phone-error {
+      margin: -6px 0 0;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      color: #E5484D;
+    }
+    .phone-error[hidden] { display: none !important; }
     .form-honey {
       position: absolute;
       left: -9999px;
@@ -3993,7 +4004,7 @@
         </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
         <div class="field-wrap is-required">
-        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" inputmode="numeric">
         <span class="req-mark" aria-hidden="true">*</span>
         </div>
         <div class="field-wrap is-required">
@@ -4142,7 +4153,7 @@
         </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
         <div class="field-wrap is-required">
-        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" inputmode="numeric">
         <span class="req-mark" aria-hidden="true">*</span>
         </div>
         <select name="vehicle" class="vehicle-size-select">
@@ -4234,7 +4245,7 @@
         </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
         <div class="field-wrap is-required">
-        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" inputmode="numeric">
         <span class="req-mark" aria-hidden="true">*</span>
         </div>
         <select name="vehicle" class="vehicle-size-select">
@@ -4326,7 +4337,7 @@
         </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
         <div class="field-wrap is-required">
-        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" inputmode="numeric">
         <span class="req-mark" aria-hidden="true">*</span>
         </div>
         <select name="vehicle" class="vehicle-size-select">
@@ -4418,7 +4429,7 @@
         </div>
         <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
         <div class="field-wrap is-required">
-        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel">
+        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" inputmode="numeric">
         <span class="req-mark" aria-hidden="true">*</span>
         </div>
         <select name="vehicle" class="vehicle-size-select">
@@ -8331,7 +8342,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
 
   function bookingPayload(form) {
     var name = formValue(form, 'input[name="name"]');
-    var phone = formValue(form, 'input[name="phone"]');
+    var phone = usPhoneDigits(formValue(form, 'input[name="phone"]'));
     var email = formValue(form, 'input[name="email"]');
     var pkgEl = form.querySelector('select[name="package"], input[name="package"]');
     var pkg = pkgEl ? val(pkgEl.value) : '';
@@ -8547,6 +8558,94 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     try { status.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (err) {}
   }
 
+  /* Phone field: numbers only.
+     - While typing or pasting, anything that isn't a digit is removed.
+     - A US country code is dropped: "+1 (424) ..." or an 11-digit number
+       that starts with 1 becomes the 10-digit number.
+     - On submit, exactly 10 digits are required; otherwise a short inline
+       note appears under the field and nothing is sent.
+     The field shows plain digits, and the payload Phone is those 10 digits. */
+  var PHONE_ERROR_TEXT = 'Please enter a 10-digit phone number.';
+
+  function usPhoneDigits(raw) {
+    var digits = String(raw == null ? '' : raw).replace(/\D/g, '');
+    if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
+    return digits;
+  }
+
+  function phoneErrorEl(input) {
+    var wrap = input.closest('.field-wrap') || input;
+    var next = wrap.nextElementSibling;
+    if (next && next.classList.contains('phone-error')) return next;
+    var el = document.createElement('p');
+    el.className = 'phone-error';
+    el.hidden = true;
+    el.setAttribute('role', 'alert');
+    el.textContent = PHONE_ERROR_TEXT;
+    wrap.parentNode.insertBefore(el, wrap.nextSibling);
+    if (!el.id) el.id = 'phone-error-' + Math.random().toString(36).slice(2, 8);
+    input.setAttribute('aria-describedby', el.id);
+    return el;
+  }
+
+  function showPhoneError(input, show) {
+    var el = phoneErrorEl(input);
+    el.hidden = !show;
+    if (show) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function cleanPhoneInput(input) {
+    var raw = input.value;
+    var next = usPhoneDigits(raw);
+    if (next === raw) return;
+    var start = input.selectionStart;
+    var end = input.selectionEnd;
+    // Keep the caret next to the same digit it was next to.
+    var digitsBeforeStart = start == null ? null : raw.slice(0, start).replace(/\D/g, '').length;
+    var digitsBeforeEnd = end == null ? null : raw.slice(0, end).replace(/\D/g, '').length;
+    var rawDigits = raw.replace(/\D/g, '');
+    var droppedCountryCode = rawDigits.length === 11 && rawDigits.charAt(0) === '1';
+    input.value = next;
+    function mapPos(count) {
+      if (count == null) return next.length;
+      if (droppedCountryCode) count = Math.max(0, count - 1);
+      // Count kept digits up to that point (in case digits were trimmed).
+      return Math.min(count, next.length);
+    }
+    try { input.setSelectionRange(mapPos(digitsBeforeStart), mapPos(digitsBeforeEnd)); } catch (err) {}
+  }
+
+  function wirePhoneDigits() {
+    document.querySelectorAll('form.booking-form input[name="phone"]').forEach(function (input) {
+      if (input.getAttribute('data-phone-digits-wired') === '1') return;
+      input.setAttribute('data-phone-digits-wired', '1');
+      if (!input.getAttribute('inputmode')) input.setAttribute('inputmode', 'numeric');
+      input.addEventListener('input', function () {
+        cleanPhoneInput(input);
+        if (input.getAttribute('aria-invalid') === 'true' && usPhoneDigits(input.value).length === 10) {
+          showPhoneError(input, false);
+        }
+      });
+      input.addEventListener('blur', function () { cleanPhoneInput(input); });
+      cleanPhoneInput(input);
+    });
+  }
+
+  // Returns true when the phone is exactly 10 digits (after cleaning).
+  function validatePhoneDigits(form) {
+    var input = form.querySelector('input[name="phone"]');
+    if (!input) return true;
+    cleanPhoneInput(input);
+    var ok = usPhoneDigits(input.value).length === 10;
+    showPhoneError(input, !ok);
+    if (!ok) {
+      try { input.focus({ preventScroll: true }); } catch (err) { try { input.focus(); } catch (e2) {} }
+      try { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+    }
+    return ok;
+  }
+
   function wireBookingForms() {
     document.querySelectorAll('form.booking-form').forEach(function (form) {
       if (form.getAttribute('data-booking-wired') === '1') return;
@@ -8562,6 +8661,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         form.classList.add('was-validated');
         if (!form.checkValidity()) {
           form.reportValidity();
+          return;
+        }
+
+        if (!validatePhoneDigits(form)) {
           return;
         }
 
@@ -9066,6 +9169,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   applyShowDateTime();
   initDatePickers();
   wireBookingForms();
+  wirePhoneDigits();
   wireEstimates();
   wirePkgQuickView();
 
