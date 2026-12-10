@@ -6,41 +6,153 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>AGT Detail | Booking link</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #111111; color: #f5f5f5;
-           margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
-    .card { padding: 32px 24px; max-width: 420px; }
-    h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; letter-spacing: .02em; }
-    p { font-size: 16px; line-height: 1.5; color: #b0b0b0; margin: 0; }
-    a.btn { display: inline-block; margin-top: 22px; padding: 14px 32px; border-radius: 6px;
-            background: #c9a227; color: #000; font-weight: 600; text-decoration: none; }
-    a.home { display: inline-block; margin-top: 18px; color: #c9a227; }
+    :root {
+      --accent: #c9a227;
+      --accent-light: #e0c36a;
+      --text: #f5f5f5;
+      --text-muted: #b0b0b0;
+      --bg: #111111;
+      --card: #1a1a1a;
+      --border: #2a2a2a;
+      --ok: #3fb56b;
+      --no: #e5484d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      margin: 0; min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 16px; text-align: center;
+    }
+    .wordmark {
+      font-family: 'Pirata One', 'Arial Narrow', serif;
+      font-size: 40px; letter-spacing: .06em; color: var(--accent);
+      text-decoration: none; margin-bottom: 22px; line-height: 1;
+    }
+    .card {
+      width: 100%; max-width: 400px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 30px 22px 26px;
+    }
+    .icon {
+      width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 18px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border); color: var(--text-muted);
+    }
+    .icon svg { width: 32px; height: 32px; }
+    .icon.gold { border-color: var(--accent); color: var(--accent); }
+    .icon.ok { border-color: var(--ok); color: var(--ok); }
+    .icon.no { border-color: var(--no); color: var(--no); }
+    .spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid var(--border); border-top-color: var(--accent);
+      animation: spin .9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }
+    h1 { font-size: 24px; font-weight: 700; margin: 0 0 16px; letter-spacing: .01em; }
+    .details { margin: 0 0 6px; }
+    .details .name { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+    .details .line { font-size: 16px; color: var(--text-muted); margin: 2px 0; }
+    .msg { font-size: 16px; line-height: 1.5; color: var(--text-muted); margin: 10px 0 0; }
+    .btn {
+      display: block; width: 100%; margin-top: 22px; padding: 16px 24px;
+      border-radius: 8px; border: 1px solid transparent;
+      font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: .7; cursor: default; }
+    .btn.confirm { background: var(--accent); color: #000; }
+    .btn.decline { background: transparent; color: var(--text); border-color: #555; }
+    .btn.secondary { background: transparent; color: var(--accent); border-color: var(--accent); font-size: 16px; padding: 13px 24px; }
+    .home { display: inline-block; margin-top: 18px; color: var(--text-muted); font-size: 14px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1 id="title">Opening your booking…</h1>
-    <p id="msg">One moment.</p>
-    <a class="btn" id="go" href="https://agtdetail.com/" hidden>Continue</a>
-    <a class="home" id="home" href="/" hidden>Back to agtdetail.com</a>
-  </div>
+  <a class="wordmark" href="/">AGT DETAIL</a>
+  <main class="card" id="card" aria-live="polite">
+    <div class="icon" id="icon"><div class="spinner"></div></div>
+    <h1 id="title">Loading booking…</h1>
+    <div class="details" id="details" hidden>
+      <p class="name" id="d-name"></p>
+      <p class="line" id="d-when"></p>
+      <p class="line" id="d-pkg"></p>
+    </div>
+    <p class="msg" id="msg">One moment.</p>
+    <button class="btn" id="action" type="button" hidden></button>
+    <button class="btn secondary" id="retry" type="button" hidden>Try again</button>
+    <a class="home" href="/">Back to agtdetail.com</a>
+  </main>
+  <noscript><p class="msg">This page needs JavaScript to show the booking. Please turn it on and reload.</p></noscript>
+
   <script>
-    // Short booking links: https://agtdetail.com/c/?CODE  (also accepts /c/?c=CODE or /c/#CODE)
-    // Sends the visitor straight to the booking script's Confirm/Decline button page.
-    // Opening a link never changes a booking; only the button on the next page does.
+    // Owner Confirm/Decline page on agtdetail.com/c/?CODE
+    // Reads the 8-character code and asks the booking script for JSON in the background
+    // (simple GET, no custom headers), so the owner never lands on script.google.com.
+    // Opening the link only LOOKS UP the booking (a=info). Only the button acts (a=do).
     (function () {
       var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';
       var CODE_RE = /^[2-9A-HJKMNP-Z]{8}$/;
+      var TIMEOUT_MS = 25000;
 
-      function pick() {
+      var $ = function (id) { return document.getElementById(id); };
+      var icon = $('icon'), title = $('title'), details = $('details'), msg = $('msg');
+      var actionBtn = $('action'), retryBtn = $('retry');
+
+      var ICONS = {
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        question: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8"/><path d="M12 17h.01"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+      };
+
+      function setIcon(kind, tone) {
+        icon.className = 'icon' + (tone ? ' ' + tone : '');
+        icon.innerHTML = kind === 'spinner' ? '<div class="spinner"></div>' : (ICONS[kind] || '');
+      }
+      function show(opts) {
+        setIcon(opts.icon, opts.tone);
+        title.textContent = opts.title;
+        msg.textContent = opts.msg || '';
+        msg.hidden = !opts.msg;
+        details.hidden = !opts.details;
+        if (opts.details) {
+          var b = opts.details;
+          $('d-name').textContent = b.name || 'Booking';
+          var when = [b.date, b.time].filter(Boolean).join(' · ');
+          $('d-when').textContent = when;
+          $('d-when').hidden = !when;
+          var pkg = [b.package, b.vehicle].filter(Boolean).join(' · ');
+          $('d-pkg').textContent = pkg;
+          $('d-pkg').hidden = !pkg;
+        }
+        actionBtn.hidden = !opts.button;
+        if (opts.button) {
+          actionBtn.textContent = opts.button;
+          actionBtn.disabled = false;
+          actionBtn.className = 'btn ' + (opts.buttonKind || 'confirm');
+        }
+        retryBtn.hidden = !opts.retry;
+      }
+
+      function pickCode() {
         var q = (location.search || '').replace(/^\?/, '');
         var h = (location.hash || '').replace(/^#/, '');
         var parts = [q, h];
         for (var i = 0; i < parts.length; i++) {
           var s = parts[i];
           if (!s) continue;
-          if (s.indexOf('c=') === 0) s = s.slice(2);
-          s = s.split('&')[0];
+          var m = s.match(/(?:^|&)k=([^&]*)/);
+          if (m) s = m[1];
+          else if (s.indexOf('c=') === 0) s = s.slice(2);
+          else s = s.split('&')[0];
           try { s = decodeURIComponent(s); } catch (e) {}
           s = s.trim().toUpperCase();
           if (CODE_RE.test(s)) return s;
@@ -48,22 +160,110 @@
         return '';
       }
 
-      var code = pick();
-      var title = document.getElementById('title');
-      var msg = document.getElementById('msg');
-      var go = document.getElementById('go');
-      if (!code) {
-        title.textContent = 'Link not valid';
-        msg.textContent = 'This booking link is incomplete. Please open the full link from your text message.';
-        document.getElementById('home').hidden = false;
-        return;
+      function callScript(action, code) {
+        var url = SCRIPT_URL + '?a=' + action + '&k=' + encodeURIComponent(code);
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
+        return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function (t) {
+            clearTimeout(timer);
+            var j = JSON.parse(t);
+            if (!j || typeof j !== 'object') throw new Error('Bad reply');
+            return j;
+          }, function (err) { clearTimeout(timer); throw err; });
       }
-      var target = SCRIPT_URL + '?a=go&k=' + encodeURIComponent(code);
-      go.href = target;
-      go.hidden = false;
-      go.textContent = 'Tap to continue';
-      msg.textContent = 'If nothing happens, tap the button.';
-      location.replace(target);
+
+      var code = pickCode();
+      var current = null;   // last info reply
+      var busy = false;
+
+      function invalid() {
+        show({ icon: 'warn', tone: 'no', title: 'Link not valid',
+          msg: 'This booking link is not valid or has expired. Please open the full link from your text message.' });
+      }
+      function networkError(retryFn, text) {
+        show({ icon: 'warn', tone: '', title: 'Couldn’t connect',
+          msg: text || 'Check your connection and try again. Nothing was changed.', retry: true });
+        retryBtn.onclick = retryFn;
+      }
+      function loading(text) {
+        show({ icon: 'spinner', title: text || 'Loading booking…', msg: 'One moment.' });
+      }
+
+      function lower(s) { return String(s || '').toLowerCase(); }
+
+      function renderInfo(j) {
+        if (!j.ok && j.state === 'invalid') return invalid();
+        if (!j.ok) return networkError(loadInfo, 'The booking system didn’t answer. Try again in a moment.');
+        current = j;
+        var decline = j.action === 'decline';
+        if (j.state === 'ready') {
+          return show({ icon: decline ? 'x' : 'check', tone: 'gold',
+            title: decline ? 'Decline booking?' : 'Confirm booking?',
+            details: j.booking,
+            button: decline ? 'Yes, decline' : 'Yes, confirm',
+            buttonKind: decline ? 'decline' : 'confirm' });
+        }
+        if (j.state === 'already') {
+          return show({ icon: 'clock', tone: '', title: 'Already ' + lower(j.status),
+            details: j.booking, msg: 'This booking is already marked ' + j.status + '. Nothing changed.' });
+        }
+        if (j.state === 'missing') {
+          return show({ icon: 'warn', tone: '', title: 'Not on the schedule',
+            details: j.booking, msg: 'This booking is no longer on your Scheduling tab. Nothing changed.' });
+        }
+        networkError(loadInfo);
+      }
+
+      function renderDone(j) {
+        if (!j.ok && j.state === 'invalid') return invalid();
+        if (!j.ok) return networkError(loadInfo, 'The booking system didn’t answer. Tap Try again to see whether it went through.');
+        var b = j.booking;
+        if (j.state === 'done') {
+          var confirmed = j.status === 'Confirmed';
+          return show({ icon: confirmed ? 'check' : 'x', tone: confirmed ? 'ok' : 'no',
+            title: j.status, details: b,
+            msg: (b.name || 'This booking') + ' is ' + lower(j.status) + '.' +
+              (j.customer_note ? ' ' + j.customer_note + '.' : '') });
+        }
+        if (j.state === 'already') {
+          return show({ icon: 'clock', tone: '', title: 'Already ' + lower(j.status),
+            details: b, msg: 'Nothing changed.' });
+        }
+        if (j.state === 'missing') {
+          return show({ icon: 'warn', tone: '', title: 'Not on the schedule',
+            details: b, msg: 'This booking is no longer on your Scheduling tab. Nothing changed.' });
+        }
+        networkError(loadInfo);
+      }
+
+      function loadInfo() {
+        loading('Loading booking…');
+        callScript('info', code).then(renderInfo, function () { networkError(loadInfo); });
+      }
+
+      function doAction() {
+        if (busy || !current) return;
+        busy = true;
+        actionBtn.disabled = true;
+        var decline = current.action === 'decline';
+        loading(decline ? 'Declining…' : 'Confirming…');
+        callScript('do', code).then(function (j) { busy = false; renderDone(j); }, function () {
+          busy = false;
+          // The request may have reached the script even if the reply was lost:
+          // re-check with info (read-only) instead of sending a=do again.
+          networkError(loadInfo, 'The connection dropped. Tap Try again to check whether it went through.');
+        });
+      }
+
+      actionBtn.addEventListener('click', doAction);
+
+      if (!code) invalid();
+      else loadInfo();
     })();
   </script>
 </body>
