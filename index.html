@@ -938,6 +938,20 @@
       opacity: 0;
       pointer-events: none;
     }
+    /* Address parts (Dec 9, 2026): Street full width, then City | State | ZIP on one row
+       where there is room (tablets/desktop). Phones (<= 600px) use two rows:
+       City full width, then State | ZIP, so long city names and the required stars fit. */
+    .address-csz {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px 112px;
+      gap: 14px;
+    }
+    .address-csz .field-wrap { min-width: 0; }
+    @media (max-width: 600px) {
+      .address-csz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .address-csz .field-wrap:first-child { grid-column: 1 / -1; }
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -4065,7 +4079,20 @@
             <option value="6:00 PM">6:00 PM</option>
           </select>
         </div>
-        <input type="text" name="address" placeholder="Service Address" autocomplete="street-address">
+        <input type="text" name="address" placeholder="Street Address" autocomplete="street-address">
+        <div class="address-csz">
+          <div class="field-wrap is-required">
+            <input type="text" name="city" placeholder="City" required autocomplete="address-level2">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+          <div class="field-wrap">
+            <input type="text" name="state" placeholder="State" value="CA" autocomplete="address-level1" autocapitalize="characters" maxlength="20">
+          </div>
+          <div class="field-wrap is-required">
+            <input type="text" name="zip" placeholder="ZIP" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+        </div>
         <textarea name="notes" placeholder="Additional messages or notes"></textarea>
         
         <div class="addons-section">
@@ -4204,7 +4231,20 @@
             <option value="6:00 PM">6:00 PM</option>
           </select>
         </div>
-        <input type="text" name="address" placeholder="Service Address" autocomplete="street-address">
+        <input type="text" name="address" placeholder="Street Address" autocomplete="street-address">
+        <div class="address-csz">
+          <div class="field-wrap is-required">
+            <input type="text" name="city" placeholder="City" required autocomplete="address-level2">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+          <div class="field-wrap">
+            <input type="text" name="state" placeholder="State" value="CA" autocomplete="address-level1" autocapitalize="characters" maxlength="20">
+          </div>
+          <div class="field-wrap is-required">
+            <input type="text" name="zip" placeholder="ZIP" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+        </div>
         <textarea name="notes" placeholder="Additional messages or notes"></textarea>
         
         <div class="addons-section">
@@ -4296,7 +4336,20 @@
             <option value="6:00 PM">6:00 PM</option>
           </select>
         </div>
-        <input type="text" name="address" placeholder="Service Address" autocomplete="street-address">
+        <input type="text" name="address" placeholder="Street Address" autocomplete="street-address">
+        <div class="address-csz">
+          <div class="field-wrap is-required">
+            <input type="text" name="city" placeholder="City" required autocomplete="address-level2">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+          <div class="field-wrap">
+            <input type="text" name="state" placeholder="State" value="CA" autocomplete="address-level1" autocapitalize="characters" maxlength="20">
+          </div>
+          <div class="field-wrap is-required">
+            <input type="text" name="zip" placeholder="ZIP" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+        </div>
         <textarea name="notes" placeholder="Additional messages or notes"></textarea>
         
         <div class="addons-section">
@@ -4388,7 +4441,20 @@
             <option value="6:00 PM">6:00 PM</option>
           </select>
         </div>
-        <input type="text" name="address" placeholder="Service Address" autocomplete="street-address">
+        <input type="text" name="address" placeholder="Street Address" autocomplete="street-address">
+        <div class="address-csz">
+          <div class="field-wrap is-required">
+            <input type="text" name="city" placeholder="City" required autocomplete="address-level2">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+          <div class="field-wrap">
+            <input type="text" name="state" placeholder="State" value="CA" autocomplete="address-level1" autocapitalize="characters" maxlength="20">
+          </div>
+          <div class="field-wrap is-required">
+            <input type="text" name="zip" placeholder="ZIP" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+        </div>
         <textarea name="notes" placeholder="Additional messages or notes"></textarea>
         
         <div class="addons-section">
@@ -4480,7 +4546,20 @@
             <option value="6:00 PM">6:00 PM</option>
           </select>
         </div>
-        <input type="text" name="address" placeholder="Service Address" autocomplete="street-address">
+        <input type="text" name="address" placeholder="Street Address" autocomplete="street-address">
+        <div class="address-csz">
+          <div class="field-wrap is-required">
+            <input type="text" name="city" placeholder="City" required autocomplete="address-level2">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+          <div class="field-wrap">
+            <input type="text" name="state" placeholder="State" value="CA" autocomplete="address-level1" autocapitalize="characters" maxlength="20">
+          </div>
+          <div class="field-wrap is-required">
+            <input type="text" name="zip" placeholder="ZIP" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code">
+            <span class="req-mark" aria-hidden="true">*</span>
+          </div>
+        </div>
         <textarea name="notes" placeholder="Additional messages or notes"></textarea>
         
         <div class="addons-section">
@@ -7541,7 +7620,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
     if (addons.length) rows.push({ label: 'Add-ons', value: addons.join('\n') });
 
-    var address = formValue(form, 'input[name="address"]');
+    var address = fullServiceAddress(form);
     if (address) rows.push({ label: 'Service address', value: address });
 
     if (typeof showDateTime === 'undefined' ? true : showDateTime) {
@@ -7857,10 +7936,11 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       el.style.top = '';
       return;
     }
-    var addr = form.querySelector('input[name="address"]');
+    // Calendar off: between the address block (City/State/ZIP row, else street) and notes.
+    var addr = form.querySelector('.address-csz') || form.querySelector('input[name="address"]');
     var notes = form.querySelector('textarea[name="notes"]');
     // Calendar on: the pill rests in the gap between Preferred Date and
-    // Preferred Time. Calendar off: between Service Address and notes (unchanged).
+    // Preferred Time. Calendar off: between the address block and notes.
     if (!document.documentElement.classList.contains('hide-date-time')) {
       var dpick = form.querySelector('.date-time-fields .date-picker');
       var tsel = form.querySelector('.date-time-fields .time-select');
@@ -8351,6 +8431,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var timeEl = form.querySelector('select[name="time"], input[name="time"]');
     var time = timeEl ? val(timeEl.value) : '';
     var address = formValue(form, 'input[name="address"]');
+    var city = formValue(form, 'input[name="city"]');
+    var state = formValue(form, 'input[name="state"]');
+    var zip = zipDigits(formValue(form, 'input[name="zip"]'));
     var notes = formValue(form, 'textarea[name="notes"]');
     var addons = collectAddons(form);
     var honey = formValue(form, 'input[name="_honey"]');
@@ -8369,6 +8452,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       payload['Preferred Time'] = time;
     }
     payload['Service Address'] = address;
+    payload['City'] = city;
+    payload['State'] = state;
+    payload['ZIP'] = zip;
     payload['Notes'] = notes;
     payload._subject = 'New booking request \u2013 ' + name + ' \u2013 ' + pkg;
     payload._template = 'table';
@@ -8567,6 +8653,21 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
      The field shows plain digits, and the payload Phone is those 10 digits. */
   var PHONE_ERROR_TEXT = 'Please enter a 10-digit phone number.';
 
+  // ZIP: digits only, max 5.
+  function zipDigits(raw) {
+    return String(raw == null ? '' : raw).replace(/\D/g, '').slice(0, 5);
+  }
+
+  // "376 W 41st Pl, Los Angeles, CA 90037" from the parts present (no stray commas).
+  function fullServiceAddress(form) {
+    var street = formValue(form, 'input[name="address"]').replace(/[\s,]+$/, '');
+    var city = formValue(form, 'input[name="city"]').replace(/[\s,]+$/, '');
+    var state = formValue(form, 'input[name="state"]');
+    var zip = zipDigits(formValue(form, 'input[name="zip"]'));
+    var stateZip = [state, zip].filter(Boolean).join(' ');
+    return [street, city, stateZip].filter(Boolean).join(', ');
+  }
+
   function usPhoneDigits(raw) {
     var digits = String(raw == null ? '' : raw).replace(/\D/g, '');
     if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
@@ -8614,6 +8715,17 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       return Math.min(count, next.length);
     }
     try { input.setSelectionRange(mapPos(digitsBeforeStart), mapPos(digitsBeforeEnd)); } catch (err) {}
+  }
+
+  function wireZipDigits() {
+    document.querySelectorAll('form.booking-form input[name="zip"]').forEach(function (input) {
+      if (input.getAttribute('data-zip-wired') === '1') return;
+      input.setAttribute('data-zip-wired', '1');
+      input.addEventListener('input', function () {
+        var next = zipDigits(input.value);
+        if (next !== input.value) input.value = next;
+      });
+    });
   }
 
   function wirePhoneDigits() {
@@ -9170,6 +9282,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   initDatePickers();
   wireBookingForms();
   wirePhoneDigits();
+  wireZipDigits();
   wireEstimates();
   wirePkgQuickView();
 
