@@ -1562,7 +1562,7 @@
     }
     .compare-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 18px;
       max-width: 1000px;
       margin: 0 auto;
@@ -1604,7 +1604,6 @@
       border-color: var(--tier);
       box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 20px var(--tier-soft);
     }
-    .compare-item[data-tier="bronze"] { --tier: #c4845a; --tier-soft: rgba(196,132,90,0.2); border-color: rgba(196,132,90,0.42); }
     .compare-item[data-tier="silver"] { --tier: #c5c8ce; --tier-soft: rgba(197,200,206,0.2); border-color: rgba(197,200,206,0.4); }
     .compare-item[data-tier="gold"] { --tier: #c9a227; --tier-soft: rgba(201,162,39,0.22); border-color: rgba(201,162,39,0.55); padding-top: 34px; }
     .compare-item[data-tier="platinum"] { --tier: #d8d4e8; --tier-soft: rgba(216,212,232,0.22); border-color: rgba(216,212,232,0.42); }
@@ -1624,9 +1623,9 @@
       border: 1px solid var(--tier);
       box-shadow: 0 0 0 3px #0c0c0c, 0 0 0 4px color-mix(in srgb, var(--tier) 38%, transparent), 0 0 16px var(--tier-soft);
     }
-    .compare-item[data-tier="silver"]::before { content: "02"; }
-    .compare-item[data-tier="gold"]::before { content: "03"; }
-    .compare-item[data-tier="platinum"]::before { content: "04"; }
+    .compare-item[data-tier="silver"]::before { content: "01"; }
+    .compare-item[data-tier="gold"]::before { content: "02"; }
+    .compare-item[data-tier="platinum"]::before { content: "03"; }
     .compare-item[data-tier="gold"]::after,
     .compare-item.is-popular::after {
       content: "Most Popular";
@@ -2273,9 +2272,6 @@
       background: linear-gradient(135deg, #3a3a3e 0%, #8a8a90 100%);
       box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
     }
-    .pkg-quickview-item.is-bronze .pkg-quickview-metal {
-      background: linear-gradient(135deg, #6E3F28 0%, #8A5438 14%, #A56C4C 28%, #BC8664 42%, #CFA07C 56%, #DEB496 70%, #EDCCB0 84%, #F6E0C8 100%);
-    }
     .pkg-quickview-item.is-silver .pkg-quickview-metal {
       background: linear-gradient(135deg, #9A9BA0 0%, #B0B1B6 16%, #C4C5CA 32%, #D5D6DA 48%, #E4E5E8 64%, #F2F2F4 80%, #F7F7F8 92%, #FBFBFC 100%);
     }
@@ -2611,8 +2607,6 @@
 
     /* ===== How it works ===== */
     .how-it-works {
-      --hiw-emblem: 90px;
-      --hiw-icon: 52px;
       --hiw-gold: var(--accent);
       position: relative;
       background: #0c0c0c;
@@ -2676,137 +2670,351 @@
       line-height: 1.15;
     }
     .how-it-works h2 {
-      margin: 0 0 56px;
+      margin: 0 0 40px;
       font-size: 0.78rem;
       font-weight: 600;
       letter-spacing: 0.02em;
       line-height: 1.4;
     }
+    /* Step cards (same glass cards + ice-blue top line + travelling light beam as the AGT Sites page) */
+    .how-it-works { --ice: #8FD3FF; --hiw-gutter: 20px; }
     .hiw-steps {
       list-style: none;
       margin: 0;
       padding: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0 12px;
+      gap: 24px;
+      align-items: stretch;
     }
+    .hiw-steps, .hiw-step { box-sizing: border-box; }
     .hiw-step {
       position: relative;
-      text-align: center;
-      padding: 0 16px;
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+      display: flex;
+      flex-direction: column;
+      padding: 52px 34px 40px;
+      text-align: left;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.045) 32%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0.02) 100%),
+        rgba(255,255,255,0.02);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 0 0 0 1px rgba(255,255,255,0.03);
     }
-    .how-it-works.visible .hiw-step { opacity: 1; transform: none; }
-    .how-it-works.visible .hiw-step:nth-child(1) { transition-delay: 0.08s; }
-    .how-it-works.visible .hiw-step:nth-child(2) { transition-delay: 0.2s; }
-    .how-it-works.visible .hiw-step:nth-child(3) { transition-delay: 0.32s; }
-    .hiw-emblem {
-      position: relative;
-      z-index: 1;
-      width: var(--hiw-emblem);
-      height: var(--hiw-emblem);
-      margin: 0 auto;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #0a0a0a;
-      border: 1px solid rgba(201,162,39,0.9);
-      box-shadow: none;
-      transition: transform 0.35s ease;
-    }
-    .hiw-emblem::after {
+    /* thin solid ice-blue line across the top, inset from the edges */
+    .hiw-step::before {
       content: "";
       position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 1px solid rgba(201,162,39,0.28);
+      top: 18px;
+      left: 30px;
+      right: 30px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--ice);
       pointer-events: none;
     }
-    .hiw-step:hover .hiw-emblem {
-      transform: translateY(-3px);
+    .hiw-step-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .hiw-kicker {
+      font-size: 12.5px;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: rgba(143,211,255,0.62);
     }
-    .hiw-badge {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      z-index: 2;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(165deg, var(--accent-light), var(--accent) 55%, #8f7318);
-      color: #0a0a0a;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0;
-      line-height: 1;
-      box-shadow: 0 0 0 2px #0c0c0c, 0 2px 8px rgba(0,0,0,0.45);
-    }
-    .hiw-icon {
-      width: var(--hiw-icon);
-      height: var(--hiw-icon);
-      display: block;
-      position: relative;
-      z-index: 1;
+    .hiw-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      min-width: 54px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ice);
+      border: 1px solid rgba(143,211,255,0.75);
+      background: rgba(143,211,255,0.08);
     }
     .hiw-step h3 {
-      margin: 20px 0 8px;
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      margin: 22px 0 0;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
       color: var(--text);
-      line-height: 1.25;
     }
     .hiw-step p {
-      margin: 0 auto;
-      max-width: 22em;
-      font-size: 0.9rem;
-      line-height: 1.45;
-      color: var(--text-muted);
+      margin: 12px 0 0;
+      font-size: 15.5px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.65);
     }
-    /* Desktop connector: dotted gold path between emblem centers */
-    .hiw-step:not(:last-child)::after {
+    /* the light beam: one soft elliptical beam, clipped to each card's line segment */
+    .hiw-step .hiw-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      overflow: hidden;
+      pointer-events: none;
+      clip-path: inset(0 30px 0 30px);
+    }
+    .hiw-step .hiw-beam {
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 100px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255,248,225,.95) 0%, rgba(243,223,162,.8) 14%, rgba(226,184,80,.5) 36%, rgba(226,184,80,.16) 60%, rgba(226,184,80,0) 76%);
+      filter: blur(1.5px) drop-shadow(0 0 6px rgba(226,184,80,.55));
+      opacity: 0;
+      will-change: transform;
+    }
+    .hiw-step .hiw-beam::after {
       content: "";
       position: absolute;
-      z-index: 0;
-      top: calc(var(--hiw-emblem) / 2);
-      left: calc(50% + var(--hiw-emblem) / 2 + 10px);
-      right: calc(-50% + var(--hiw-emblem) / 2 + 10px);
-      height: 1px;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent, rgba(201,162,39,0.22) 8%, rgba(201,162,39,0.55) 50%, rgba(201,162,39,0.22) 92%, transparent);
+      left: 18px;
+      top: 7px;
+      width: 64px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFF6DA 50%, rgba(255,255,255,0) 100%);
+      box-shadow: 0 0 6px rgba(255,255,255,.8), 0 0 12px rgba(226,184,80,.8);
     }
-    @media (max-width: 720px) {
-      .how-it-works { --hiw-emblem: 84px; --hiw-icon: 48px; }
-      .how-it-works h2 { margin-bottom: 40px; }
-      .hiw-steps { grid-template-columns: 1fr; }
-      .hiw-step { padding: 0 12px 8px; }
-      .hiw-step:not(:last-child) { padding-bottom: 36px; }
-      .hiw-step:not(:last-child)::after {
-        top: auto;
-        bottom: 0;
-        left: 50%;
-        right: auto;
-        width: 2px;
-        height: 36px;
-        transform: translateX(-50%);
-        background-image: repeating-linear-gradient(180deg, rgba(201,162,39,0.42) 0 5px, transparent 5px 10px);
-        background-size: 100% 100%;
+    .hiw-dots { display: none; }
+
+    /* ===== Phones / tablets: swipe carousels (How it works steps + package cards) ===== */
+    .cdots { display: none; }
+    @media (max-width: 1023px) {
+      .hiw-steps {
+        --card-w: 78vw;
+        display: flex;
+        grid-template-columns: none;
+        align-items: stretch;
+        gap: 8px;
+        width: calc(100% + 2 * var(--hiw-gutter));
+        margin-left: calc(-1 * var(--hiw-gutter));
+        margin-right: calc(-1 * var(--hiw-gutter));
+        padding: 6px calc((100% + 2 * var(--hiw-gutter) - var(--card-w)) / 2) 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
       }
+      .hiw-steps::-webkit-scrollbar { display: none; }
+      .hiw-steps.smooth { scroll-behavior: smooth; }
+      .hiw-steps > .hiw-step { flex: 0 0 var(--card-w); scroll-snap-align: center; scroll-snap-stop: always; padding: 48px 28px 36px; }
+      .hiw-step h3 { font-size: 23px; }
+      .cdots { display: flex; justify-content: center; align-items: center; gap: 2px; margin-top: 14px; }
+      .cdot {
+        border: 0; background: transparent; padding: 10px 5px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .cdot span { display: block; width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.30); transition: width .3s ease, background .3s ease; }
+      .cdot[aria-current="true"] span { width: 28px; background: #FFFFFF; }
+      .cdot:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -2px; border-radius: 999px; }
+
+      /* package cards: same cards, laid out as a looping swipe carousel (JS adds .is-carousel) */
+      .packages.is-carousel {
+        --pk-w: 78vw;
+        --pk-gap: 8px;
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        width: calc(100% + 40px);
+        margin: 0 -20px;
+        padding: 8px 0 4px;
+        overflow: hidden;
+        touch-action: pan-y;
+        -webkit-user-select: none;
+        user-select: none;
+        outline: none;
+      }
+      .packages.is-carousel > .package {
+        grid-area: 1 / 1;
+        width: var(--pk-w);
+        justify-self: center;
+        box-sizing: border-box;
+        transform: translateX(calc(var(--o, 0) * (var(--pk-w) + var(--pk-gap)) + var(--drag, 0px)));
+        opacity: var(--op, 0);
+        transition: transform .38s cubic-bezier(.22,.8,.3,1), opacity .38s ease;
+        transition-delay: 0s;
+        will-change: transform;
+        -webkit-user-drag: none;
+      }
+      .packages.is-carousel > .package.is-hidden { visibility: hidden; pointer-events: none; }
+      .packages.is-carousel > .package.no-anim { transition: none; }
+      .packages.is-carousel.is-dragging > .package { transition: none; }
+      .packages.is-carousel > .package:not(.is-active) { cursor: pointer; }
+    }
+    @media (min-width: 601px) and (max-width: 1023px) {
+      .hiw-steps { --card-w: 64vw; gap: 14px; }
+      .packages.is-carousel { --pk-w: 64vw; --pk-gap: 14px; }
+    }
+    @media (min-width: 1024px) {
+      .pkg-dots { display: none !important; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .how-it-works.reveal,
-      .how-it-works .hiw-step {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
-      .hiw-step:hover .hiw-emblem { transform: none; }
+      .hiw-steps.smooth { scroll-behavior: auto; }
+      .cdot span { transition: none; }
+      .packages.is-carousel > .package { transition: none; }
     }
 
+
+
+    /* ===== Package cards: tiered pricing-table style (dark charcoal, per-tier metal accents, Gold featured) ===== */
+    .packages { align-items: stretch; }
+    .packages .package {
+      --tier: #c5c8ce;
+      --tier-rgb: 197, 200, 206;
+      position: relative;
+      background: #151719;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 20px;
+      padding: 26px 24px 24px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      box-shadow: none;
+    }
+    .packages .package[data-tier="silver"] { --tier: #c5c8ce; --tier-rgb: 197, 200, 206; }
+    .packages .package[data-tier="gold"] { --tier: #c9a227; --tier-rgb: 201, 162, 39; }
+    .packages .package[data-tier="platinum"] { --tier: #e3e6ee; --tier-rgb: 227, 230, 238; }
+    .packages .package .pkg-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 11px;
+      margin: 0 0 14px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0c0c0c;
+      background: linear-gradient(135deg, #e0c36a, #c9a227);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .packages .package .pkg-badge-spacer { visibility: hidden; }
+    .packages .package .package-title { justify-content: flex-start; margin: 0; }
+    .packages .package .pkg-tier {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--tier);
+      line-height: 1.2;
+    }
+    .packages .package .price {
+      margin: 12px 0 0;
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #f5f5f5;
+    }
+    .packages .package .pkg-desc {
+      margin: 10px 0 0;
+      min-height: 1.45em;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: rgba(255,255,255,0.55);
+    }
+    .packages .package ul {
+      list-style: none;
+      text-align: left;
+      margin: 20px 0 24px;
+      padding: 18px 0 0;
+      border-top: 1px solid rgba(255,255,255,0.09);
+    }
+    .packages .package li {
+      position: relative;
+      padding: 6px 0 6px 26px;
+      color: #d6d6d6;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .packages .package li:before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 0.72em;
+      width: 11px;
+      height: 6px;
+      border-left: 1.6px solid var(--tier);
+      border-bottom: 1.6px solid var(--tier);
+      transform: rotate(-45deg);
+    }
+    .packages .package .package-book {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: auto;
+      padding: 12px 18px;
+      text-align: center;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #1e2124;
+      color: #f1f1f1;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    /* featured card (Gold / sheet "Most popular"): tinted gradient, brighter accent border, soft glow beneath */
+    .packages .package.is-featured {
+      background:
+        linear-gradient(180deg, rgba(var(--tier-rgb), 0.16) 0%, rgba(var(--tier-rgb), 0.06) 45%, rgba(var(--tier-rgb), 0.02) 100%),
+        #151719;
+      border-color: rgba(var(--tier-rgb), 0.55);
+      box-shadow: 0 18px 44px -18px rgba(var(--tier-rgb), 0.45), 0 0 0 1px rgba(var(--tier-rgb), 0.08);
+    }
+    .packages .package.is-featured .package-book {
+      background: linear-gradient(135deg, #e0c36a 0%, #c9a227 55%, #b08d1c 100%);
+      color: #0c0c0c;
+      border-color: rgba(255,255,255,0.18);
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      .packages .package { padding: 24px 22px 22px; }
+      .packages .package .price { font-size: 2.4rem; }
+    }
+
+
+    /* ===== Small metal seal in the top-right corner of each package card ===== */
+    .packages .package .pkg-corner-seal {
+      position: absolute;
+      top: 26px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+    }
+    .packages .package .pkg-corner-seal svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;   /* overrides .metal-seal min-width:118px, which pushed the seal past the card edge */
+      max-width: 100%;
+      overflow: visible;
+    }
+    /* keep the tier label / pill clear of the seal */
+    .packages .package .pkg-badge,
+    .packages .package .package-title { max-width: calc(100% - 72px); }
+    @media (max-width: 600px) {
+      .packages .package .pkg-corner-seal { top: 24px; right: 22px; width: 50px; height: 50px; }
+      .packages .package .pkg-badge,
+      .packages .package .package-title { max-width: calc(100% - 64px); }
+    }
 
     /* ===== Premium hamburger drawer ===== */
     #sideDrawer.drawer {
@@ -3616,86 +3824,24 @@
     <div class="container">
       <p class="hiw-eyebrow">How it works</p>
       <h2 id="hiw-title">Detailing made effortless</h2>
-      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
-        <defs>
-          <linearGradient id="hiwGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#f0d78a"/>
-            <stop offset="45%" stop-color="#c9a227"/>
-            <stop offset="100%" stop-color="#8f7318"/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <ol class="hiw-steps">
+      <ol class="hiw-steps" id="hiwSteps">
         <li class="hiw-step">
-          <div class="hiw-emblem">
-            <span class="hiw-badge">1</span>
-            <svg class="hiw-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-              <g fill="none" stroke="url(#hiwGold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="17" y="4" width="30" height="56" rx="5.5"/>
-                <path d="M27 7.6h10"/>
-                <path d="M28 56.6h8"/>
-                <rect x="21" y="11.8" width="22" height="41.6" rx="1.8"/>
-                <rect x="24.2" y="20" width="15.6" height="18.5" rx="1.5"/>
-                <path d="M24.2 25h15.6"/>
-                <path d="M28 17.8v4.8"/>
-                <path d="M36 17.8v4.8"/>
-                <path d="M27.4 31.6l3.3 3.3 6.4-7"/>
-              </g>
-            </svg>
-          </div>
+          <div class="hiw-step-top"><span class="hiw-kicker">Step</span><span class="hiw-num">01</span></div>
           <h3>Book or call</h3>
           <p>Pick a package online or give us a ring.</p>
         </li>
         <li class="hiw-step">
-          <div class="hiw-emblem">
-            <span class="hiw-badge">2</span>
-            <svg class="hiw-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-              <g fill="none" stroke="url(#hiwGold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.8 2.8c-3.7 0-6.7 2.9-6.7 6.4 0 5.2 6.7 11.6 6.7 11.6s6.7-6.4 6.7-11.6c0-3.5-3-6.4-6.7-6.4z"/>
-                <circle cx="20.8" cy="9.2" r="2.35"/>
-                <path d="M3.8 53.4V27.2c0-1.5 1.2-2.7 2.7-2.7H36.4L47.2 34.2H58c1.5 0 2.8 1.2 2.8 2.8v16.4z"/>
-                <path d="M37 24.8l9.8 9.4H37z"/>
-                <rect x="38.6" y="36.8" width="18.2" height="6.8" rx="1"/>
-                <rect x="7.6" y="29.2" width="25" height="13.2" rx="1.1"/>
-                <path d="M36.6 24.8V53.4"/>
-                <path d="M3.8 44h57"/>
-                <path d="M59.6 37.6l2.6-3.2"/>
-                <path d="M58.5 48.2h3.2"/>
-                <circle cx="17.4" cy="53.4" r="6.15"/>
-                <circle cx="17.4" cy="53.4" r="2.35"/>
-                <circle cx="47.8" cy="53.4" r="6.15"/>
-                <circle cx="47.8" cy="53.4" r="2.35"/>
-              </g>
-            </svg>
-          </div>
+          <div class="hiw-step-top"><span class="hiw-kicker">Step</span><span class="hiw-num">02</span></div>
           <h3>We come to you</h3>
           <p>Fully equipped, at your home or office.</p>
         </li>
         <li class="hiw-step">
-          <div class="hiw-emblem">
-            <span class="hiw-badge">3</span>
-            <svg class="hiw-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-              <g fill="none" stroke="url(#hiwGold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3.6 50.4C3.6 50.4 5.2 38.6 10.2 37H16.2L24 20.6h16.4c2.2 0 4.2 1 5.6 2.6L53.4 37H59c2.4 0 3.4 2 3.4 4.4v9z"/>
-                <path d="M24.6 22.8h14.8c1.4 0 2.8.7 3.7 1.8L50 36.8H18.4z"/>
-                <path d="M33.2 22.8V36.8"/>
-                <path d="M33.2 36.8V50.4"/>
-                <path d="M50.2 37H59.8"/>
-                <path d="M51.6 33.6l2.8-3.2"/>
-                <circle cx="18.2" cy="53" r="6.15"/>
-                <circle cx="18.2" cy="53" r="2.35"/>
-                <circle cx="47.8" cy="53" r="6.15"/>
-                <circle cx="47.8" cy="53" r="2.35"/>
-                <path d="M46.8 5.6l1.4 3.85 3.85 1.4-3.85 1.4-1.4 3.85-1.4-3.85-3.85-1.4 3.85-1.4z"/>
-                <path d="M10.4 13l1.05 2.85 2.85 1.05-2.85 1.05-1.05 2.85-1.05-2.85-2.85-1.05 2.85-1.05z"/>
-                <path d="M57.6 16.2l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/>
-              </g>
-            </svg>
-          </div>
+          <div class="hiw-step-top"><span class="hiw-kicker">Step</span><span class="hiw-num">03</span></div>
           <h3>Drive away clean</h3>
           <p>Showroom shine, zero hassle.</p>
         </li>
       </ol>
+      <div class="cdots hiw-dots" id="hiwDots" data-for="hiwSteps" role="group" aria-label="How it works steps"><button type="button" class="cdot" aria-label="Show step 1"><span></span></button><button type="button" class="cdot" aria-label="Show step 2"><span></span></button><button type="button" class="cdot" aria-label="Show step 3"><span></span></button></div>
     </div>
   </section>
 
@@ -3703,138 +3849,10 @@
     <div class="container">
       <h2>Our Detailing Packages</h2>
       <div class="packages">
-        <div class="package reveal reveal-delay-1">
-          <h3 class="package-title"><span class="visually-hidden">Bronze</span>
-          <svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">
-  <defs>
-    <linearGradient id="fill-bronze" x1="14%" y1="8%" x2="86%" y2="92%">
-        <stop offset="0%" stop-color="#6E3F28"/>
-        <stop offset="14%" stop-color="#8A5438"/>
-        <stop offset="28%" stop-color="#A56C4C"/>
-        <stop offset="42%" stop-color="#BC8664"/>
-        <stop offset="56%" stop-color="#CFA07C"/>
-        <stop offset="70%" stop-color="#DEB496"/>
-        <stop offset="84%" stop-color="#EDCCB0"/>
-        <stop offset="100%" stop-color="#F6E0C8"/>
-    </linearGradient>
-    <pattern id="brush-bronze" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(40 100 100)">
-        <line x1="0.25" y1="0" x2="0.25" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.35"/>
-        <line x1="1.15" y1="0" x2="1.15" y2="8" stroke="rgba(70,32,14,0.14)" stroke-width="0.22"/>
-        <line x1="1.85" y1="0" x2="1.85" y2="8" stroke="rgba(255,255,255,0.12)" stroke-width="0.2"/>
-        <line x1="2.8" y1="0" x2="2.8" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.32"/>
-        <line x1="3.7" y1="0" x2="3.7" y2="8" stroke="rgba(70,32,14,0.14)" stroke-width="0.18"/>
-        <line x1="4.4" y1="0" x2="4.4" y2="8" stroke="rgba(255,255,255,0.12)" stroke-width="0.24"/>
-        <line x1="5.35" y1="0" x2="5.35" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.3"/>
-        <line x1="6.2" y1="0" x2="6.2" y2="8" stroke="rgba(70,32,14,0.14)" stroke-width="0.2"/>
-        <line x1="7.15" y1="0" x2="7.15" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.26"/>
-    </pattern>
-    <radialGradient id="hl-bronze" cx="70%" cy="74%" r="58%">
-      <stop offset="0%" stop-color="rgba(255,244,228,0.48)"/>
-      <stop offset="38%" stop-color="rgba(255,228,200,0.16)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </radialGradient>
-    <radialGradient id="rim-bronze" cx="46%" cy="44%" r="54%">
-      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="70%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="90%" stop-color="rgba(70,32,14,0.08)"/>
-      <stop offset="100%" stop-color="rgba(70,32,14,0.26)"/>
-    </radialGradient>
-    <linearGradient id="sheen-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="49%" stop-color="rgba(255,250,240,0.22)"/>
-      <stop offset="58%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </linearGradient>
-    <clipPath id="clip-bronze">
-      <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499"/>
-    </clipPath>
-  </defs>
-  <g shape-rendering="geometricPrecision">
-    <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499" fill="url(#fill-bronze)" stroke="#6A3E28" stroke-width="0.7" stroke-linejoin="miter" stroke-miterlimit="8"/>
-    <g clip-path="url(#clip-bronze)">
-      <rect x="0" y="0" width="200" height="200" fill="url(#brush-bronze)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#sheen-bronze)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#hl-bronze)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#rim-bronze)"/>
-    </g>
-    <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,48,28,0.48)" stroke-width="3.5"/>
-    <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,236,214,0.28)" stroke-width="0.75"/>
-  </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">BRONZE</text>
-</svg>
-          </h3>
-          <div class="price">$50</div>
-          <ul>
-            <li>Exterior Hand Wash</li>
-            <li>Wheel & Tire Shine</li>
-            <li>Interior Wipe Down</li>
-            <li>Interior Vacuum</li>
-          </ul>
-          <a href="#book-bronze" class="package-book">Book Now</a>
-        </div>
-        <div class="package reveal reveal-delay-2">
-          <h3 class="package-title"><span class="visually-hidden">Silver</span>
-          <svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">
-  <defs>
-    <linearGradient id="fill-silver" x1="14%" y1="8%" x2="86%" y2="92%">
-        <stop offset="0%" stop-color="#9A9BA0"/>
-        <stop offset="16%" stop-color="#B0B1B6"/>
-        <stop offset="32%" stop-color="#C4C5CA"/>
-        <stop offset="48%" stop-color="#D5D6DA"/>
-        <stop offset="64%" stop-color="#E4E5E8"/>
-        <stop offset="80%" stop-color="#F2F2F4"/>
-        <stop offset="92%" stop-color="#F7F7F8"/>
-        <stop offset="100%" stop-color="#FBFBFC"/>
-    </linearGradient>
-    <pattern id="brush-silver" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(40 100 100)">
-        <line x1="0.25" y1="0" x2="0.25" y2="8" stroke="rgba(255,255,255,0.42)" stroke-width="0.35"/>
-        <line x1="1.15" y1="0" x2="1.15" y2="8" stroke="rgba(80,82,90,0.14)" stroke-width="0.22"/>
-        <line x1="1.85" y1="0" x2="1.85" y2="8" stroke="rgba(255,255,255,0.16)" stroke-width="0.2"/>
-        <line x1="2.8" y1="0" x2="2.8" y2="8" stroke="rgba(255,255,255,0.42)" stroke-width="0.32"/>
-        <line x1="3.7" y1="0" x2="3.7" y2="8" stroke="rgba(80,82,90,0.14)" stroke-width="0.18"/>
-        <line x1="4.4" y1="0" x2="4.4" y2="8" stroke="rgba(255,255,255,0.16)" stroke-width="0.24"/>
-        <line x1="5.35" y1="0" x2="5.35" y2="8" stroke="rgba(255,255,255,0.42)" stroke-width="0.3"/>
-        <line x1="6.2" y1="0" x2="6.2" y2="8" stroke="rgba(80,82,90,0.14)" stroke-width="0.2"/>
-        <line x1="7.15" y1="0" x2="7.15" y2="8" stroke="rgba(255,255,255,0.42)" stroke-width="0.26"/>
-    </pattern>
-    <radialGradient id="hl-silver" cx="70%" cy="74%" r="58%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
-      <stop offset="38%" stop-color="rgba(255,255,255,0.16)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </radialGradient>
-    <radialGradient id="rim-silver" cx="46%" cy="44%" r="54%">
-      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="70%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="90%" stop-color="rgba(60,62,70,0.07)"/>
-      <stop offset="100%" stop-color="rgba(60,62,70,0.22)"/>
-    </radialGradient>
-    <linearGradient id="sheen-silver" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="49%" stop-color="rgba(255,255,255,0.28)"/>
-      <stop offset="58%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </linearGradient>
-    <clipPath id="clip-silver">
-      <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499"/>
-    </clipPath>
-  </defs>
-  <g shape-rendering="geometricPrecision">
-    <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499" fill="url(#fill-silver)" stroke="#7A7B80" stroke-width="0.7" stroke-linejoin="miter" stroke-miterlimit="8"/>
-    <g clip-path="url(#clip-silver)">
-      <rect x="0" y="0" width="200" height="200" fill="url(#brush-silver)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#sheen-silver)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#hl-silver)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#rim-silver)"/>
-    </g>
-    <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,92,100,0.42)" stroke-width="3.5"/>
-    <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.75"/>
-  </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">SILVER</text>
-</svg>
-          </h3>
+        <div class="package reveal reveal-delay-2" data-tier="silver">
+          <span class="pkg-badge pkg-badge-spacer" aria-hidden="true"></span><h3 class="package-title"><span class="visually-hidden">Silver</span><span class="pkg-tier" aria-hidden="true">Silver</span></h3>
           <div class="price">$55</div>
+          <p class="pkg-desc">Full interior + exterior</p>
           <ul>
             <li>Spray Wax</li>
             <li>Exterior Hand Wash</li>
@@ -3843,68 +3861,10 @@
           </ul>
           <a href="#book-silver" class="package-book">Book Now</a>
         </div>
-        <div class="package reveal reveal-delay-3">
-          <h3 class="package-title"><span class="visually-hidden">Gold</span>
-          <svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">
-  <defs>
-    <linearGradient id="fill-gold" x1="14%" y1="8%" x2="86%" y2="92%">
-        <stop offset="0%" stop-color="#8A7020"/>
-        <stop offset="14%" stop-color="#9A7E2E"/>
-        <stop offset="28%" stop-color="#B09038"/>
-        <stop offset="42%" stop-color="#C4A444"/>
-        <stop offset="56%" stop-color="#D4B64C"/>
-        <stop offset="70%" stop-color="#E0C656"/>
-        <stop offset="84%" stop-color="#E8D266"/>
-        <stop offset="100%" stop-color="#F0DE78"/>
-    </linearGradient>
-    <pattern id="brush-gold" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(40 100 100)">
-        <line x1="0.25" y1="0" x2="0.25" y2="8" stroke="rgba(255,250,210,0.34)" stroke-width="0.35"/>
-        <line x1="1.15" y1="0" x2="1.15" y2="8" stroke="rgba(90,65,10,0.16)" stroke-width="0.22"/>
-        <line x1="1.85" y1="0" x2="1.85" y2="8" stroke="rgba(255,255,230,0.14)" stroke-width="0.2"/>
-        <line x1="2.8" y1="0" x2="2.8" y2="8" stroke="rgba(255,250,210,0.34)" stroke-width="0.32"/>
-        <line x1="3.7" y1="0" x2="3.7" y2="8" stroke="rgba(90,65,10,0.16)" stroke-width="0.18"/>
-        <line x1="4.4" y1="0" x2="4.4" y2="8" stroke="rgba(255,255,230,0.14)" stroke-width="0.24"/>
-        <line x1="5.35" y1="0" x2="5.35" y2="8" stroke="rgba(255,250,210,0.34)" stroke-width="0.3"/>
-        <line x1="6.2" y1="0" x2="6.2" y2="8" stroke="rgba(90,65,10,0.16)" stroke-width="0.2"/>
-        <line x1="7.15" y1="0" x2="7.15" y2="8" stroke="rgba(255,250,210,0.34)" stroke-width="0.26"/>
-    </pattern>
-    <radialGradient id="hl-gold" cx="70%" cy="74%" r="58%">
-      <stop offset="0%" stop-color="rgba(255,250,210,0.50)"/>
-      <stop offset="38%" stop-color="rgba(255,236,160,0.16)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </radialGradient>
-    <radialGradient id="rim-gold" cx="46%" cy="44%" r="54%">
-      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="70%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="90%" stop-color="rgba(90,65,10,0.08)"/>
-      <stop offset="100%" stop-color="rgba(90,65,10,0.26)"/>
-    </radialGradient>
-    <linearGradient id="sheen-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="49%" stop-color="rgba(255,252,220,0.26)"/>
-      <stop offset="58%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </linearGradient>
-    <clipPath id="clip-gold">
-      <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499"/>
-    </clipPath>
-  </defs>
-  <g shape-rendering="geometricPrecision">
-    <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499" fill="url(#fill-gold)" stroke="#7A6218" stroke-width="0.7" stroke-linejoin="miter" stroke-miterlimit="8"/>
-    <g clip-path="url(#clip-gold)">
-      <rect x="0" y="0" width="200" height="200" fill="url(#brush-gold)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#sheen-gold)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#hl-gold)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#rim-gold)"/>
-    </g>
-    <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(110,82,16,0.48)" stroke-width="3.5"/>
-    <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,244,180,0.30)" stroke-width="0.75"/>
-  </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="46" font-weight="700" fill="#252220" letter-spacing="2.6" style="text-rendering:geometricPrecision">GOLD</text>
-</svg>
-          </h3>
+        <div class="package reveal reveal-delay-3 is-featured" data-tier="gold">
+          <span class="pkg-badge">Most popular</span><h3 class="package-title"><span class="visually-hidden">Gold</span><span class="pkg-tier" aria-hidden="true">Gold</span></h3>
           <div class="price">$75</div>
+          <p class="pkg-desc">Clay + polish + seal</p>
           <ul>
             <li>Paste Wax</li>
             <li>Exterior Hand Wash</li>
@@ -3913,68 +3873,10 @@
           </ul>
           <a href="#book-gold" class="package-book">Book Now</a>
         </div>
-        <div class="package reveal">
-          <h3 class="package-title"><span class="visually-hidden">Platinum</span>
-          <svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">
-  <defs>
-    <linearGradient id="fill-platinum" x1="14%" y1="8%" x2="86%" y2="92%">
-        <stop offset="0%" stop-color="#5A5B62"/>
-        <stop offset="14%" stop-color="#6C6D74"/>
-        <stop offset="28%" stop-color="#82838A"/>
-        <stop offset="42%" stop-color="#989AA2"/>
-        <stop offset="56%" stop-color="#B0B2BA"/>
-        <stop offset="70%" stop-color="#C6C8D0"/>
-        <stop offset="84%" stop-color="#D8DAE2"/>
-        <stop offset="100%" stop-color="#E4E6EE"/>
-    </linearGradient>
-    <pattern id="brush-platinum" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(40 100 100)">
-        <line x1="0.25" y1="0" x2="0.25" y2="8" stroke="rgba(236,240,255,0.36)" stroke-width="0.35"/>
-        <line x1="1.15" y1="0" x2="1.15" y2="8" stroke="rgba(40,44,60,0.16)" stroke-width="0.22"/>
-        <line x1="1.85" y1="0" x2="1.85" y2="8" stroke="rgba(255,255,255,0.14)" stroke-width="0.2"/>
-        <line x1="2.8" y1="0" x2="2.8" y2="8" stroke="rgba(236,240,255,0.36)" stroke-width="0.32"/>
-        <line x1="3.7" y1="0" x2="3.7" y2="8" stroke="rgba(40,44,60,0.16)" stroke-width="0.18"/>
-        <line x1="4.4" y1="0" x2="4.4" y2="8" stroke="rgba(255,255,255,0.14)" stroke-width="0.24"/>
-        <line x1="5.35" y1="0" x2="5.35" y2="8" stroke="rgba(236,240,255,0.36)" stroke-width="0.3"/>
-        <line x1="6.2" y1="0" x2="6.2" y2="8" stroke="rgba(40,44,60,0.16)" stroke-width="0.2"/>
-        <line x1="7.15" y1="0" x2="7.15" y2="8" stroke="rgba(236,240,255,0.36)" stroke-width="0.26"/>
-    </pattern>
-    <radialGradient id="hl-platinum" cx="70%" cy="74%" r="58%">
-      <stop offset="0%" stop-color="rgba(236,242,255,0.48)"/>
-      <stop offset="38%" stop-color="rgba(210,220,240,0.14)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </radialGradient>
-    <radialGradient id="rim-platinum" cx="46%" cy="44%" r="54%">
-      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="70%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="90%" stop-color="rgba(36,40,54,0.08)"/>
-      <stop offset="100%" stop-color="rgba(36,40,54,0.26)"/>
-    </radialGradient>
-    <linearGradient id="sheen-platinum" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="49%" stop-color="rgba(236,242,255,0.24)"/>
-      <stop offset="58%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </linearGradient>
-    <clipPath id="clip-platinum">
-      <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499"/>
-    </clipPath>
-  </defs>
-  <g shape-rendering="geometricPrecision">
-    <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499" fill="url(#fill-platinum)" stroke="#4A4B52" stroke-width="0.7" stroke-linejoin="miter" stroke-miterlimit="8"/>
-    <g clip-path="url(#clip-platinum)">
-      <rect x="0" y="0" width="200" height="200" fill="url(#brush-platinum)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#sheen-platinum)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#hl-platinum)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#rim-platinum)"/>
-    </g>
-    <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(60,64,78,0.48)" stroke-width="3.5"/>
-    <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(230,236,255,0.32)" stroke-width="0.75"/>
-  </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="28" font-weight="700" fill="#252220" letter-spacing="1.0" style="text-rendering:geometricPrecision">PLATINUM</text>
-</svg>
-          </h3>
+        <div class="package reveal" data-tier="platinum">
+          <span class="pkg-badge pkg-badge-spacer" aria-hidden="true"></span><h3 class="package-title"><span class="visually-hidden">Platinum</span><span class="pkg-tier" aria-hidden="true">Platinum</span></h3>
           <div class="price">$150</div>
+          <p class="pkg-desc">Full correction + ceramic</p>
           <ul>
             <li>Clay Bar</li>
             <li>Paste Wax</li>
@@ -3995,7 +3897,6 @@
       <p class="compare-eyebrow">The packages</p>
       <h2>Quick Compare</h2>
       <div class="compare-grid">
-        <a href="#book-bronze" class="compare-item package-book" data-tier="bronze"><strong>Bronze</strong><span>Wash + interior wipe</span><em>$50</em></a>
         <a href="#book-silver" class="compare-item package-book" data-tier="silver"><strong>Silver</strong><span>Full interior + exterior</span><em>$55</em></a>
         <a href="#book-gold" class="compare-item package-book" data-tier="gold"><strong>Gold</strong><span>Clay + polish + seal</span><em>$75</em></a>
         <a href="#book-platinum" class="compare-item package-book" data-tier="platinum"><strong>Platinum</strong><span>Full correction + ceramic</span><em>$150</em></a>
@@ -4023,7 +3924,6 @@
         <div class="field-wrap is-required">
         <select name="package" required class="package-select">
           <option value="">Select Package</option>
-          <option value="Bronze">Bronze | $50</option>
           <option value="Silver">Silver | $55</option>
           <option value="Gold">Gold | $75</option>
           <option value="Platinum">Platinum | $150</option>
@@ -4164,110 +4064,6 @@
   </section>
 
   
-  <section id="book-bronze" class="package-book-section">
-    <div class="container">
-      <button class="package-book-back">‹ Back</button>
-      <h2>Book Bronze Package</h2>
-      <p class="package-book-price" style="text-align:center; color:var(--accent); font-weight:600; margin-bottom:20px;">Bronze • $50</p>
-      <form class="booking-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
-        <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="form-fields">
-        <input type="hidden" name="package" value="Bronze | $50">
-        <div class="field-wrap is-required">
-        <input type="text" name="name" placeholder="Full Name" required autocomplete="name">
-        <span class="req-mark" aria-hidden="true">*</span>
-        </div>
-        <input type="email" name="email" placeholder="Email (optional)" autocomplete="email">
-        <div class="field-wrap is-required">
-        <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" inputmode="numeric">
-        <span class="req-mark" aria-hidden="true">*</span>
-        </div>
-        <select name="vehicle" class="vehicle-size-select">
-          <option value="">Vehicle Size</option>
-          <option value="Truck">Truck (+$60)</option>
-          <option value="Compact SUV">Compact SUV (+$20)</option>
-          <option value="Sedan">Sedan</option>
-          <option value="Large SUV">Large SUV (+$40)</option>
-          <option value="Van">Van (+$80)</option>
-        </select>
-        <div class="form-row date-time-fields">
-          <div class="date-picker">
-            <input type="hidden" name="date" value="">
-            <input type="hidden" name="date_display" value="">
-            <button type="button" class="date-picker-trigger" aria-haspopup="dialog" aria-expanded="false" aria-label="Preferred Date">
-              <span class="date-picker-value is-placeholder">Preferred Date</span>
-              <svg class="date-picker-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                <path d="M3 9h18"></path>
-                <path d="M8 3v4"></path>
-                <path d="M16 3v4"></path>
-              </svg>
-            </button>
-            <div class="date-picker-pop" hidden role="dialog" aria-label="Choose a preferred date" aria-modal="true"></div>
-          </div>
-          <select name="time" class="time-select" aria-label="Preferred Time">
-            <option value="">Preferred Time</option>
-            <option value="8:00 AM">8:00 AM</option>
-            <option value="8:30 AM">8:30 AM</option>
-            <option value="9:00 AM">9:00 AM</option>
-            <option value="9:30 AM">9:30 AM</option>
-            <option value="10:00 AM">10:00 AM</option>
-            <option value="10:30 AM">10:30 AM</option>
-            <option value="11:00 AM">11:00 AM</option>
-            <option value="11:30 AM">11:30 AM</option>
-            <option value="12:00 PM">12:00 PM</option>
-            <option value="12:30 PM">12:30 PM</option>
-            <option value="1:00 PM">1:00 PM</option>
-            <option value="1:30 PM">1:30 PM</option>
-            <option value="2:00 PM">2:00 PM</option>
-            <option value="2:30 PM">2:30 PM</option>
-            <option value="3:00 PM">3:00 PM</option>
-            <option value="3:30 PM">3:30 PM</option>
-            <option value="4:00 PM">4:00 PM</option>
-            <option value="4:30 PM">4:30 PM</option>
-            <option value="5:00 PM">5:00 PM</option>
-            <option value="5:30 PM">5:30 PM</option>
-            <option value="6:00 PM">6:00 PM</option>
-          </select>
-        </div>
-        <input type="text" name="address" placeholder="Street Address" autocomplete="street-address">
-        <div class="address-csz">
-          <div class="field-wrap is-required">
-            <input type="text" name="city" placeholder="City" required autocomplete="address-level2">
-            <span class="req-mark" aria-hidden="true">*</span>
-          </div>
-          <div class="field-wrap">
-            <input type="text" name="state" placeholder="State" value="CA" autocomplete="address-level1" autocapitalize="characters" maxlength="20">
-          </div>
-          <div class="field-wrap is-required">
-            <input type="text" name="zip" placeholder="ZIP" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code">
-            <span class="req-mark" aria-hidden="true">*</span>
-          </div>
-        </div>
-        <textarea name="notes" placeholder="Additional messages or notes"></textarea>
-        
-        <div class="addons-section">
-          <h4>Any Add-Ons?</h4>
-          <div class="addon-list">
-            <label class="addon-item"><input type="checkbox" name="addon" value="Pet Hair Removal | $15"><span>Pet Hair Removal | $15</span></label>
-            <label class="addon-item"><input type="checkbox" name="addon" value="Shampoo Mats | $40"><span>Shampoo Mats | $40</span></label>
-            <label class="addon-item"><input type="checkbox" name="addon" value="Clay Bar | $80"><span>Clay Bar | $80</span></label>
-            <label class="addon-item"><input type="checkbox" name="addon" value="Baby Car Seat Cleaning | $30"><span>Baby Car Seat Cleaning | $30</span></label>
-            <label class="addon-item"><input type="checkbox" name="addon" value="Steam Cleaning | $175"><span>Steam Cleaning | $175</span></label>
-                      </div>
-        </div>
-        <p class="required-note"><span class="req-mark" aria-hidden="true">*</span> Required</p>
-        <div class="estimate-total is-empty" aria-live="polite">
-          <span class="estimate-label">Estimated Total</span>
-          <span class="estimate-value">—</span>
-        </div>
-<button type="submit" class="btn">Submit Request</button>
-        <p class="booking-confirm-note">This is a request — we'll call or text you to confirm a time.</p>
-        </div>
-        <div class="form-status" hidden></div>
-      </form>
-    </div>
-  </section>
 
   <section id="book-silver" class="package-book-section">
     <div class="container">
@@ -5157,70 +4953,6 @@
     <div class="package-modal-body">
     <div class="pkg-quickview" id="pkgQuickView" hidden role="region" aria-label="Package quick view"></div>
     <div class="package-modal-grid">
-      <div class="package-medal-card" data-value="Bronze">
-        <div class="medal-wrap">
-                    <svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">
-  <defs>
-    <linearGradient id="fill-bronze" x1="14%" y1="8%" x2="86%" y2="92%">
-        <stop offset="0%" stop-color="#6E3F28"/>
-        <stop offset="14%" stop-color="#8A5438"/>
-        <stop offset="28%" stop-color="#A56C4C"/>
-        <stop offset="42%" stop-color="#BC8664"/>
-        <stop offset="56%" stop-color="#CFA07C"/>
-        <stop offset="70%" stop-color="#DEB496"/>
-        <stop offset="84%" stop-color="#EDCCB0"/>
-        <stop offset="100%" stop-color="#F6E0C8"/>
-    </linearGradient>
-    <pattern id="brush-bronze" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(40 100 100)">
-        <line x1="0.25" y1="0" x2="0.25" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.35"/>
-        <line x1="1.15" y1="0" x2="1.15" y2="8" stroke="rgba(70,32,14,0.14)" stroke-width="0.22"/>
-        <line x1="1.85" y1="0" x2="1.85" y2="8" stroke="rgba(255,255,255,0.12)" stroke-width="0.2"/>
-        <line x1="2.8" y1="0" x2="2.8" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.32"/>
-        <line x1="3.7" y1="0" x2="3.7" y2="8" stroke="rgba(70,32,14,0.14)" stroke-width="0.18"/>
-        <line x1="4.4" y1="0" x2="4.4" y2="8" stroke="rgba(255,255,255,0.12)" stroke-width="0.24"/>
-        <line x1="5.35" y1="0" x2="5.35" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.3"/>
-        <line x1="6.2" y1="0" x2="6.2" y2="8" stroke="rgba(70,32,14,0.14)" stroke-width="0.2"/>
-        <line x1="7.15" y1="0" x2="7.15" y2="8" stroke="rgba(255,246,232,0.30)" stroke-width="0.26"/>
-    </pattern>
-    <radialGradient id="hl-bronze" cx="70%" cy="74%" r="58%">
-      <stop offset="0%" stop-color="rgba(255,244,228,0.48)"/>
-      <stop offset="38%" stop-color="rgba(255,228,200,0.16)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </radialGradient>
-    <radialGradient id="rim-bronze" cx="46%" cy="44%" r="54%">
-      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="70%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="90%" stop-color="rgba(70,32,14,0.08)"/>
-      <stop offset="100%" stop-color="rgba(70,32,14,0.26)"/>
-    </radialGradient>
-    <linearGradient id="sheen-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="49%" stop-color="rgba(255,250,240,0.22)"/>
-      <stop offset="58%" stop-color="rgba(255,255,255,0)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </linearGradient>
-    <clipPath id="clip-bronze">
-      <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499"/>
-    </clipPath>
-  </defs>
-  <g shape-rendering="geometricPrecision">
-    <polygon points="100.0000,1.0000 104.5565,7.2499 109.7037,1.4767 113.6257,8.1431 119.3139,2.9023 122.5636,9.9210 128.7382,5.2629 131.2843,12.5663 137.8857,8.5359 139.7036,16.0537 146.6683,12.6898 147.7406,20.3496 155.0015,17.6845 155.3178,25.4125 162.8049,23.4720 162.3623,31.1938 170.0036,29.9964 168.8062,37.6377 176.5280,37.1951 174.5875,44.6822 182.3155,44.9985 179.6504,52.2594 187.3102,53.3317 183.9463,60.2964 191.4641,62.1143 187.4337,68.7157 194.7371,71.2618 190.0790,77.4364 197.0977,80.6861 191.8569,86.3743 198.5233,90.2963 192.7501,95.4435 199.0000,100.0000 192.7501,104.5565 198.5233,109.7037 191.8569,113.6257 197.0977,119.3139 190.0790,122.5636 194.7371,128.7382 187.4337,131.2843 191.4641,137.8857 183.9463,139.7036 187.3102,146.6683 179.6504,147.7406 182.3155,155.0015 174.5875,155.3178 176.5280,162.8049 168.8062,162.3623 170.0036,170.0036 162.3623,168.8062 162.8049,176.5280 155.3178,174.5875 155.0015,182.3155 147.7406,179.6504 146.6683,187.3102 139.7036,183.9463 137.8857,191.4641 131.2843,187.4337 128.7382,194.7371 122.5636,190.0790 119.3139,197.0977 113.6257,191.8569 109.7037,198.5233 104.5565,192.7501 100.0000,199.0000 95.4435,192.7501 90.2963,198.5233 86.3743,191.8569 80.6861,197.0977 77.4364,190.0790 71.2618,194.7371 68.7157,187.4337 62.1143,191.4641 60.2964,183.9463 53.3317,187.3102 52.2594,179.6504 44.9985,182.3155 44.6822,174.5875 37.1951,176.5280 37.6377,168.8062 29.9964,170.0036 31.1938,162.3623 23.4720,162.8049 25.4125,155.3178 17.6845,155.0015 20.3496,147.7406 12.6898,146.6683 16.0537,139.7036 8.5359,137.8857 12.5663,131.2843 5.2629,128.7382 9.9210,122.5636 2.9023,119.3139 8.1431,113.6257 1.4767,109.7037 7.2499,104.5565 1.0000,100.0000 7.2499,95.4435 1.4767,90.2963 8.1431,86.3743 2.9023,80.6861 9.9210,77.4364 5.2629,71.2618 12.5663,68.7157 8.5359,62.1143 16.0537,60.2964 12.6898,53.3317 20.3496,52.2594 17.6845,44.9985 25.4125,44.6822 23.4720,37.1951 31.1938,37.6377 29.9964,29.9964 37.6377,31.1938 37.1951,23.4720 44.6822,25.4125 44.9985,17.6845 52.2594,20.3496 53.3317,12.6898 60.2964,16.0537 62.1143,8.5359 68.7157,12.5663 71.2618,5.2629 77.4364,9.9210 80.6861,2.9023 86.3743,8.1431 90.2963,1.4767 95.4435,7.2499" fill="url(#fill-bronze)" stroke="#6A3E28" stroke-width="0.7" stroke-linejoin="miter" stroke-miterlimit="8"/>
-    <g clip-path="url(#clip-bronze)">
-      <rect x="0" y="0" width="200" height="200" fill="url(#brush-bronze)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#sheen-bronze)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#hl-bronze)"/>
-      <rect x="0" y="0" width="200" height="200" fill="url(#rim-bronze)"/>
-    </g>
-    <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,48,28,0.48)" stroke-width="3.5"/>
-    <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,236,214,0.28)" stroke-width="0.75"/>
-  </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">BRONZE</text>
-</svg>
-
-        </div>
-        
-      </div>
       <div class="package-medal-card" data-value="Silver">
         <div class="medal-wrap">
                     <svg class="metal-seal" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" width="200" height="200">
@@ -6193,11 +5925,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           var mark = info ? '<button type="button" class="svc-info" aria-expanded="false" aria-label="What is ' + escapeHtml(s) + '?" data-name="' + escapeHtml(s) + '" data-info="' + escapeHtml(info) + '"></button>' : '';
           return '<li>' + escapeHtml(s) + mark + '</li>';
         }).join('');
-        return '<div class="package reveal' + delay + ' visible" data-tier="' + escapeHtml(metalKey(name, i)) + '">' +
-          '<h3 class="package-title"><span class="visually-hidden">' + escapeHtml(name) + '</span>' +
-          sealHtml(seals, name, i) +
-          '</h3>' +
+        var popular = isPopular(pkg, i);
+        var desc = val(pkg['Short Description']);
+        return '<div class="package reveal' + delay + ' visible' + (popular ? ' is-featured' : '') + '" data-tier="' + escapeHtml(metalKey(name, i)) + '">' +
+          (popular ? '<span class="pkg-badge">Most popular</span>' : '<span class="pkg-badge pkg-badge-spacer" aria-hidden="true"></span>') +
+          '<h3 class="package-title"><span class="visually-hidden">' + escapeHtml(name) + '</span><span class="pkg-tier" aria-hidden="true">' + escapeHtml(name) + '</span></h3>' +
           '<div class="price">' + escapeHtml(displaySheetPrice(price)) + '</div>' +
+          '<p class="pkg-desc">' + escapeHtml(desc) + '</p>' +
           '<ul>' + lis + '</ul>' +
           '<a href="' + escapeHtml(href) + '" class="package-book">Book Now</a>' +
           '</div>';
@@ -7393,8 +7127,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   function formatDollars(n) {
     if (n == null || !isFinite(n)) return '';
     var rounded = Math.round(n * 100) / 100;
-    if (Math.abs(rounded - Math.round(rounded)) < 0.001) return '$' + Math.round(rounded);
-    return '$' + rounded.toFixed(2);
+    var whole = Math.abs(rounded - Math.round(rounded)) < 0.001;
+    var n2 = whole ? Math.round(rounded) : rounded;
+    try {
+      return '$' + n2.toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
+    } catch (e) {
+      return '$' + (whole ? String(n2) : n2.toFixed(2));
+    }
   }
 
   function inspectPrice(text) {
@@ -7404,10 +7143,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     if (variable) return { amount: null, from: true, variable: true };
     var isFrom = /\+|from\b|starting|\bor more\b|and up/i.test(s) || /\d\s*[-–—]\s*\$?\s*\d/.test(s);
     var nums = [];
-    s.replace(/\$\s*(\d+(?:\.\d+)?)/g, function (_, n) { nums.push(parseFloat(n)); });
+    s.replace(/\$\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g, function (_, n) { nums.push(parseFloat(n.replace(/,/g, ''))); });
     if (!nums.length) {
       var pipe = s.split('|').pop();
-      String(pipe).replace(/(\d+(?:\.\d+)?)/g, function (_, n) { nums.push(parseFloat(n)); });
+      String(pipe).replace(/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g, function (_, n) { nums.push(parseFloat(n.replace(/,/g, ''))); });
     }
     if (!nums.length) return { amount: null, from: isFrom, variable: /variable/i.test(s) };
     return { amount: Math.min.apply(null, nums), from: isFrom, variable: /variable/i.test(s) };
@@ -7658,7 +7397,11 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   // Sheet prices are sometimes typed as 75 and sometimes as $150. Show a dollar sign either way.
   function displaySheetPrice(text) {
     var s = stripDisplayedStartingPrice(text);
-    if (/^\d+(?:\.\d+)?$/.test(s)) return '$' + s;
+    var m = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?$/.exec(s);
+    if (m) {
+      var n = parseFloat((m[1] + (m[2] || '')).replace(/,/g, ''));
+      if (isFinite(n)) return formatDollars(n);
+    }
     return s;
   }
 
@@ -9655,6 +9398,363 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireViews);
   else wireViews();
+})();
+</script>
+
+<script>
+/* ===== How it works: swipe steps on phones + one light beam travelling across the cards' top lines ===== */
+(function () {
+  var track = document.getElementById('hiwSteps');
+  var sec = document.getElementById('how-it-works');
+  if (!track || !sec) return;
+  var steps = Array.prototype.slice.call(track.querySelectorAll('.hiw-step'));
+  var mq = window.matchMedia('(max-width: 1023px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* --- swipe dots (phones/tablets) --- */
+  var dotsBox = document.getElementById('hiwDots');
+  var dots = dotsBox ? Array.prototype.slice.call(dotsBox.querySelectorAll('.cdot')) : [];
+  var active = 0;
+  function targetLeft(i) {
+    var tr = track.getBoundingClientRect(), cr = steps[i].getBoundingClientRect();
+    var left = track.scrollLeft + (cr.left - tr.left) - (track.clientWidth - cr.width) / 2;
+    return Math.max(0, Math.min(track.scrollWidth - track.clientWidth, left));
+  }
+  function nearest() {
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < steps.length; i++) {
+      var d = Math.abs(targetLeft(i) - track.scrollLeft);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function setDots(i) {
+    active = i;
+    dots.forEach(function (d, j) { if (j === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+  }
+  dots.forEach(function (d, i) {
+    d.addEventListener('click', function () {
+      track.scrollTo({ left: targetLeft(i), behavior: reduce.matches ? 'auto' : 'smooth' });
+      setDots(i);
+    });
+  });
+  var sraf = 0;
+  track.addEventListener('scroll', function () {
+    if (sraf) return;
+    sraf = requestAnimationFrame(function () { sraf = 0; if (mq.matches) setDots(nearest()); });
+  }, { passive: true });
+  function place() {
+    track.classList.remove('smooth');
+    track.scrollLeft = mq.matches ? targetLeft(0) : 0;
+    setDots(0);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { track.classList.add('smooth'); }); });
+  }
+  place();
+  var rt = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (mq.matches) track.scrollLeft = targetLeft(active); else track.scrollLeft = 0;
+    }, 80);
+  });
+
+  /* --- the beam --- */
+  if (!('IntersectionObserver' in window)) return;
+  var beams = steps.map(function (st) {
+    var layer = document.createElement('span');
+    layer.className = 'hiw-sweep';
+    layer.setAttribute('aria-hidden', 'true');
+    var beam = document.createElement('span');
+    beam.className = 'hiw-beam';
+    layer.appendChild(beam);
+    st.appendChild(layer);
+    return beam;
+  });
+  var BEAM_W = 100;      // beam width
+  var LINE_INSET = 30;   // each top line is inset 30px from the card edge
+  var LINE_MS = 1365;    // ~1.37s to cross one card's line; one pass over 3 cards ~5.4s
+  var CYCLE_MS = 7000;   // restart every 7s, start to start
+  var raf = 0, startT = 0, running = false;
+
+  function hideAll() { beams.forEach(function (b) { b.style.opacity = '0'; }); }
+
+  /* One continuous track: card i starts at i * (cardWidth + gap). On desktop that is exactly where the cards sit;
+     on phones (swipe) the beam still runs line by line, left to right, inside each card. */
+  function frame(now) {
+    if (!running) return;
+    var cw = steps[0].offsetWidth;
+    var cs = getComputedStyle(track);
+    var gap = parseFloat(cs.columnGap) || parseFloat(cs.gap) || 0;
+    var lineW = cw - 2 * LINE_INSET;
+    var speed = lineW / LINE_MS;                    // px per ms
+    var last = steps.length - 1;
+    var x0 = LINE_INSET - BEAM_W / 2 - 10;
+    var x1 = last * (cw + gap) + cw - LINE_INSET + BEAM_W / 2 + 10;
+    var pass = (x1 - x0) / speed;
+    var t = (now - startT) % CYCLE_MS;
+    var cx = x0 + speed * t;
+    var op = 0;
+    if (t <= pass) {
+      var f = t / pass;                              // soft fade at the very ends
+      op = Math.min(1, f / 0.06, (1 - f) / 0.06);
+    }
+    beams.forEach(function (b, i) {
+      b.style.transform = 'translateX(' + (cx - BEAM_W / 2 - i * (cw + gap)) + 'px)';
+      b.style.opacity = String(op);
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running || reduce.matches) return;
+    running = true;
+    startT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    hideAll();
+  }
+  if (reduce.addEventListener) reduce.addEventListener('change', function () { if (reduce.matches) stop(); });
+  window.__hiwBeam = { get running() { return running; } };
+  var inside = false;
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting && !inside) { inside = true; start(); }
+      else if (!en.isIntersecting && inside) { inside = false; stop(); }
+    });
+  }, { threshold: 0.3 }).observe(sec);
+})();
+</script>
+
+<script>
+/* ===== Package cards: looping swipe carousel on phones/tablets (desktop keeps the side-by-side row) =====
+   The cards themselves (content, seals, Book Now links, sheet-driven re-render) are untouched; this only positions them. */
+(function () {
+  var grid = document.querySelector('.packages');
+  if (!grid) return;
+  var mq = window.matchMedia('(max-width: 1023px)');
+  var cards = [], N = 0, active = 0, inited = false, touched = false, dotsBox = null;
+  var drag = null, suppressClick = false, wheelLock = 0;
+
+  function list() { return Array.prototype.slice.call(grid.children).filter(function (c) { return c.classList && c.classList.contains('package'); }); }
+  function wrap(d) { // shortest signed distance on a loop of N
+    d = ((d % N) + N) % N;
+    if (d > N / 2) d -= N;
+    return d;
+  }
+  function buildDots() {
+    if (!dotsBox) {
+      dotsBox = document.createElement('div');
+      dotsBox.className = 'cdots pkg-dots';
+      dotsBox.setAttribute('role', 'group');
+      dotsBox.setAttribute('aria-label', 'Detailing packages');
+      grid.parentNode.insertBefore(dotsBox, grid.nextSibling);
+      dotsBox.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.cdot') : null;
+        if (!b) return;
+        goTo(parseInt(b.getAttribute('data-i'), 10));
+      });
+    }
+    var h = '';
+    for (var i = 0; i < N; i++) {
+      var nm = ((cards[i].querySelector('.visually-hidden') || {}).textContent || ('package ' + (i + 1))).trim();
+      h += '<button type="button" class="cdot" data-i="' + i + '" aria-label="Show ' + nm.replace(/"/g, '') + '"><span></span></button>';
+    }
+    dotsBox.innerHTML = h;
+  }
+  function render(animate) {
+    cards.forEach(function (c, i) {
+      var o = wrap(i - active);
+      var prev = parseInt(c.getAttribute('data-o') || '0', 10);
+      var vis = Math.abs(o) <= 1;
+      // a card that has to travel across the stage (e.g. +2 -> -2) jumps while invisible instead of flying through
+      var jump = !animate || Math.abs(o - prev) > 1;
+      if (jump) c.classList.add('no-anim');
+      c.style.setProperty('--o', o);
+      c.style.setProperty('--op', vis ? 1 : 0);
+      c.setAttribute('data-o', o);
+      c.classList.toggle('is-active', o === 0);
+      c.classList.toggle('is-hidden', !vis);
+      c.setAttribute('aria-hidden', vis ? 'false' : 'true');
+      if (!vis) c.setAttribute('inert', ''); else c.removeAttribute('inert');
+      c.setAttribute('aria-label', 'Package ' + (i + 1) + ' of ' + N);
+      if (jump) { void c.offsetWidth; c.classList.remove('no-anim'); }
+    });
+    if (dotsBox) Array.prototype.forEach.call(dotsBox.querySelectorAll('.cdot'), function (d, i) {
+      if (i === active) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+    });
+    grid.setAttribute('data-active', active);
+  }
+  function goTo(i, noAnim) { if (!N) return; touched = true; active = ((i % N) + N) % N; render(!noAnim); }
+
+  function enable() {
+    cards = list(); N = cards.length;
+    if (!N) return;
+    grid.classList.add('is-carousel');
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-roledescription', 'carousel');
+    grid.setAttribute('aria-label', 'Detailing packages');
+    grid.tabIndex = 0;
+    cards.forEach(function (c) { c.classList.add('visible'); c.setAttribute('role', 'group'); c.setAttribute('aria-roledescription', 'slide'); });
+    if (!touched || active >= N) active = Math.floor(N / 2);   // open on the middle card
+    cards.forEach(function (c) { c.removeAttribute('data-o'); });
+    buildDots();
+    render(false);
+    inited = true;
+  }
+  function disable() {
+    grid.classList.remove('is-carousel', 'is-dragging');
+    grid.removeAttribute('role'); grid.removeAttribute('aria-roledescription'); grid.removeAttribute('aria-label'); grid.removeAttribute('tabindex');
+    list().forEach(function (c) {
+      ['--o', '--op', '--drag'].forEach(function (v) { c.style.removeProperty(v); });
+      ['data-o', 'aria-hidden', 'inert', 'aria-label', 'role', 'aria-roledescription'].forEach(function (a) { c.removeAttribute(a); });
+      c.classList.remove('is-active', 'is-hidden', 'no-anim');
+    });
+    if (dotsBox) dotsBox.innerHTML = '';
+  }
+  function sync() { if (mq.matches) enable(); else disable(); }
+
+  /* --- dragging (pointer events; vertical page scroll stays native because of touch-action: pan-y) --- */
+  function stepPx() {
+    var c = cards[0]; if (!c) return 300;
+    var cs = getComputedStyle(grid);
+    return c.offsetWidth + (parseFloat(cs.getPropertyValue('--pk-gap')) || 8);
+  }
+  function setDrag(px) { cards.forEach(function (c) { c.style.setProperty('--drag', px + 'px'); }); }
+  grid.addEventListener('pointerdown', function (e) {
+    if (!mq.matches || !N || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest && e.target.closest('.svc-info')) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, moving: false, lx: e.clientX, lt: performance.now(), v: 0 };
+  });
+  grid.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moving) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+      drag.moving = true;
+      try { grid.setPointerCapture(e.pointerId); } catch (err) {}
+      grid.classList.add('is-dragging');
+    }
+    var now = performance.now();
+    drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.lt);
+    drag.lx = e.clientX; drag.lt = now;
+    drag.dx = dx;
+    setDrag(dx);
+  });
+  function endDrag(e, cancelled) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null;
+    if (!d.moving) return;
+    suppressClick = true; setTimeout(function () { suppressClick = false; }, 60);
+    try { grid.releasePointerCapture(d.id); } catch (err) {}
+    grid.classList.remove('is-dragging');
+    var sp = stepPx(), move = 0;
+    if (!cancelled && (Math.abs(d.dx) > sp * 0.22 || Math.abs(d.v) > 0.45)) move = (d.dx < 0 ? 1 : -1);
+    // let the dragged offset animate back / on to the new spot
+    cards.forEach(function (c) { c.style.setProperty('--drag', '0px'); });
+    if (move) touched = true;
+    active = (((active + move) % N) + N) % N;
+    render(true);
+  }
+  grid.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  grid.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+  /* swiping must not count as a tap on Book Now; tapping a peeking card brings it to the middle instead of opening it */
+  grid.addEventListener('click', function (e) {
+    if (!mq.matches) return;
+    if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
+    var card = e.target.closest ? e.target.closest('.package') : null;
+    if (card && grid.contains(card) && !card.classList.contains('is-active')) {
+      e.preventDefault(); e.stopPropagation();
+      goTo(cards.indexOf(card));
+    }
+  }, true);
+  grid.addEventListener('keydown', function (e) {
+    if (!mq.matches || e.target !== grid) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(active + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(active - 1); }
+  });
+  grid.addEventListener('wheel', function (e) {   // trackpad two-finger sideways swipe
+    if (!mq.matches || Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 8) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (now - wheelLock < 450) return;
+    wheelLock = now;
+    goTo(active + (e.deltaX > 0 ? 1 : -1));
+  }, { passive: false });
+
+  /* the sheet loader rebuilds the cards (innerHTML), so re-apply whenever the children change */
+  var mo = new MutationObserver(function () {
+    if (!mq.matches) return;
+    var now = list();
+    var same = now.length === cards.length && now.every(function (c, i) { return c === cards[i]; });
+    if (!same) { var keep = active; cards = now; N = now.length; if (N) { active = Math.min(keep, N - 1); enable(); } }
+  });
+  mo.observe(grid, { childList: true });
+  (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(sync);
+  window.addEventListener('orientationchange', function () { setTimeout(sync, 60); });
+  sync();
+})();
+</script>
+
+<script>
+/* ===== Corner seals on the package cards (same medal SVGs as the package picker), also after the sheet re-renders the cards ===== */
+(function () {
+  var grid = document.querySelector('.packages');
+  if (!grid) return;
+  var uid = 0;
+  function norm(t) { return String(t || '').trim().toLowerCase(); }
+  function sealFor(name) {
+    var cards = document.querySelectorAll('#packageModal .package-medal-card');
+    var found = null, i = 0, idx = -1;
+    cards.forEach(function (c, k) {
+      if (!found && norm(c.getAttribute('data-value')) === norm(name)) { found = c; }
+    });
+    if (!found) {
+      // fall back by metal name contained in the package name (e.g. "Gold Plus")
+      var n = norm(name);
+      ['platinum', 'silver', 'gold', 'bronze'].some(function (m) {
+        if (n.indexOf(m) === -1) return false;
+        cards.forEach(function (c) { if (!found && norm(c.getAttribute('data-value')).indexOf(m) !== -1) found = c; });
+        return !!found;
+      });
+    }
+    var svg = found && found.querySelector('.medal-wrap svg');
+    if (!svg) return null;
+    var html = svg.outerHTML;
+    var suffix = '-corner' + (++uid);
+    var ids = [];
+    html.replace(/\sid="([^"]+)"/g, function (_, id) { ids.push(id); return _; });
+    ids.forEach(function (id) {
+      var esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      html = html.replace(new RegExp('id="' + esc + '"', 'g'), 'id="' + id + suffix + '"');
+      html = html.replace(new RegExp('url\\(#' + esc + '\\)', 'g'), 'url(#' + id + suffix + ')');
+      html = html.replace(new RegExp('href="#' + esc + '"', 'g'), 'href="#' + id + suffix + '"');
+    });
+    return html;
+  }
+  var busy = false;
+  function apply() {
+    if (busy) return;
+    busy = true;
+    try {
+      grid.querySelectorAll(':scope > .package').forEach(function (card) {
+        if (card.querySelector(':scope > .pkg-corner-seal')) return;
+        var name = ((card.querySelector('.visually-hidden') || {}).textContent || '').trim();
+        var html = sealFor(name);
+        if (!html) return;               // unknown name with no matching metal: no seal, card unchanged
+        var span = document.createElement('span');
+        span.className = 'pkg-corner-seal';
+        span.setAttribute('aria-hidden', 'true');
+        span.innerHTML = html;
+        card.insertBefore(span, card.firstChild);
+      });
+    } finally { busy = false; }
+  }
+  apply();
+  new MutationObserver(apply).observe(grid, { childList: true });
+  window.addEventListener('load', apply);
 })();
 </script>
 </body>
