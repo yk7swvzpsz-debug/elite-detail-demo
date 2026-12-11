@@ -223,7 +223,7 @@
       :root { --header-inset: var(--header-inset-desktop); }
     }
     html { scroll-padding-top: 5px; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; }
     .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
     header .container { max-width: none; padding-left: var(--header-inset); padding-right: var(--header-inset); }
     header { 
@@ -347,7 +347,7 @@
       width: 100%;
     }
     .hero-eyebrow { font-size: 0.9rem; letter-spacing: 3px; color: rgba(255,255,255,0.85); margin-bottom: 12px; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
-    .hero h1 { font-size: 3.8rem; font-weight: 700; line-height: 0.95; letter-spacing: -1px; margin-bottom: 32px; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+    .hero h1 { font-size: 3.8rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 32px; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
     .service-area-line {
       color: var(--accent);
       font-size: 0.95rem;
@@ -409,13 +409,6 @@
     }
     .package .package-book { margin-top: auto; }
     .package h3 { font-size: 1.5rem; margin-bottom: 8px; }
-    @font-face {
-      font-family: 'Oswald';
-      font-style: normal;
-      font-weight: 700;
-      font-display: swap;
-      src: url(data:font/woff2;base64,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) format('woff2');
-    }
     .package-title {
       margin: 0 0 2px;
       display: flex;
@@ -3177,6 +3170,12 @@
     }
 
   </style>
+  <style id="apple-font">
+    /* Apple font stack (Dec 10 2026): buttons/inputs that fell back to the browser default (Arial). */
+    button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif; }
+    /* Big headings: tighter tracking. */
+    h1, h2 { letter-spacing: -0.02em; }
+  </style>
 </head>
 <body>
   <script>
@@ -3762,7 +3761,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,48,28,0.48)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,236,214,0.28)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">BRONZE</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">BRONZE</text>
 </svg>
           </h3>
           <div class="price">$50</div>
@@ -3832,7 +3831,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,92,100,0.42)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">SILVER</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">SILVER</text>
 </svg>
           </h3>
           <div class="price">$55</div>
@@ -3902,7 +3901,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(110,82,16,0.48)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,244,180,0.30)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="46" font-weight="700" fill="#252220" letter-spacing="2.6" style="text-rendering:geometricPrecision">GOLD</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="46" font-weight="700" fill="#252220" letter-spacing="2.6" style="text-rendering:geometricPrecision">GOLD</text>
 </svg>
           </h3>
           <div class="price">$75</div>
@@ -3972,7 +3971,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(60,64,78,0.48)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(230,236,255,0.32)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="28" font-weight="700" fill="#252220" letter-spacing="1.0" style="text-rendering:geometricPrecision">PLATINUM</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="28" font-weight="700" fill="#252220" letter-spacing="1.0" style="text-rendering:geometricPrecision">PLATINUM</text>
 </svg>
           </h3>
           <div class="price">$150</div>
@@ -5216,7 +5215,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,48,28,0.48)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,236,214,0.28)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">BRONZE</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">BRONZE</text>
 </svg>
 
         </div>
@@ -5280,7 +5279,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(90,92,100,0.42)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">SILVER</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="36" font-weight="700" fill="#252220" letter-spacing="2.0" style="text-rendering:geometricPrecision">SILVER</text>
 </svg>
 
         </div>
@@ -5344,7 +5343,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(110,82,16,0.48)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(255,244,180,0.30)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="46" font-weight="700" fill="#252220" letter-spacing="2.6" style="text-rendering:geometricPrecision">GOLD</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="46" font-weight="700" fill="#252220" letter-spacing="2.6" style="text-rendering:geometricPrecision">GOLD</text>
 </svg>
 
         </div>
@@ -5408,7 +5407,7 @@
     <circle cx="100" cy="100" r="86.130" fill="none" stroke="rgba(60,64,78,0.48)" stroke-width="3.5"/>
     <circle cx="100" cy="100" r="84.080" fill="none" stroke="rgba(230,236,255,0.32)" stroke-width="0.75"/>
   </g>
-    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="Oswald, 'Arial Narrow', Impact, sans-serif" font-size="28" font-weight="700" fill="#252220" letter-spacing="1.0" style="text-rendering:geometricPrecision">PLATINUM</text>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif" font-size="28" font-weight="700" fill="#252220" letter-spacing="1.0" style="text-rendering:geometricPrecision">PLATINUM</text>
 </svg>
 
         </div>
