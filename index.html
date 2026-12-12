@@ -3507,7 +3507,18 @@
     #book.is-confirmed {
       padding-top: calc(20px + var(--demo-bar-h, 0px));
     }
-  </style>
+    /* sticky Book pill hidden Dec 12 — remove this rule to restore.
+       Markup (#mobileBookDock) and its JS are kept. The dock is display:none, and the back-to-top
+       button goes back to its normal bottom spot instead of sitting above the dock. */
+    .mobile-book-dock, .mobile-book-dock:not([hidden]) { display: none !important; }
+    html.has-mobile-book-dock #backToTop { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    /* The phone footer's extra bottom space (168px) was sized for the back-to-top button sitting above
+       the pill. With the pill gone the button sits at the bottom, so the earlier 96px is enough. */
+    @media (max-width: 600px) {
+      body > footer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+</style>
 </head>
 <body>
   <script>
