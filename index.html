@@ -3383,6 +3383,117 @@
     button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif; }
     /* Big headings: tighter tracking. */
     h1, h2 { letter-spacing: -0.02em; }
+  
+    /* ===== DEMO NOTICE (AGT Sites). Plain, no glow. Added for the demo sites only. ===== */
+    :root { --demo-bar-h: 0px; }
+    .demo-site-bar {
+      position: sticky;
+      top: 0;
+      z-index: 160;
+      background: #0a0a0a;
+      border-bottom: 1px solid rgba(143,211,255,0.35);
+      box-shadow: none;
+      font-family: inherit;
+    }
+    .demo-site-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 14px;
+      flex-wrap: wrap;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .demo-site-bar p {
+      margin: 0;
+      color: #d6d6d6;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      letter-spacing: 0.005em;
+      font-weight: 500;
+    }
+    .demo-site-bar .demo-site-em { color: #8FD3FF; font-weight: 700; }
+    .demo-site-bar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: transparent;
+      color: #8FD3FF;
+      border: 1.5px solid rgba(143,211,255,0.75);
+      border-radius: 50px;
+      padding: 4px 13px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .demo-site-bar-btn:hover, .demo-site-bar-btn:focus-visible {
+      background: #8FD3FF;
+      color: #06121c;
+    }
+    @media (max-width: 600px) {
+      .demo-site-bar-inner { padding: 6px 12px; gap: 5px 10px; }
+      .demo-site-bar p { font-size: 0.76rem; }
+      .demo-site-bar-btn { padding: 3px 11px; font-size: 0.72rem; }
+    }
+    /* Desktop: the header and the fixed Menu button stick below the notice bar. */
+    @media (min-width: 601px) {
+      header { top: var(--demo-bar-h, 0px); }
+      .drawer-toggle { top: calc(14px + var(--demo-bar-h, 0px)); }
+      #how-it-works, #packages, #book, #owner, #about, #reviews, #faq, #gallery, #contact {
+        scroll-margin-top: calc(var(--demo-bar-h, 0px) + 70px) !important;
+      }
+    }
+    /* Keep the hero ending at the bottom of the first screen, under the bar. */
+    .hero {
+      min-height: calc(100vh - var(--site-header-h, 65px) - var(--demo-bar-h, 0px) + 2px);
+      min-height: calc(100dvh - var(--site-header-h, 65px) - var(--demo-bar-h, 0px) + 2px);
+      min-height: calc(max(100vh, 100lvh) - var(--site-header-h, 65px) - var(--demo-bar-h, 0px) + 2px);
+    }
+    @media (max-width: 600px) {
+      .hero {
+        min-height: calc(100vh - var(--site-header-h, 61.31px) - var(--demo-bar-h, 0px) + 2px);
+        min-height: calc(100lvh - var(--site-header-h, 61.31px) - var(--demo-bar-h, 0px) + 2px);
+        min-height: calc(max(100vh, 100lvh) - var(--site-header-h, 61.31px) - var(--demo-bar-h, 0px) + 2px);
+        min-height: calc(var(--site-hero-vh, 100lvh) - var(--site-header-h, 61.31px) - var(--demo-bar-h, 0px) + 2px);
+      }
+    }
+    .booking-demo-note {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      color: #9a9a9a;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .form-status-demo-note {
+      margin: 12px 0 0;
+      font-size: 0.84rem;
+      letter-spacing: 0.02em;
+      color: #9a9a9a;
+      line-height: 1.45;
+    }
+    footer .footer-demo-site { margin-top: 10px; font-size: 0.85rem; }
+    footer .footer-demo-site a { color: #8FD3FF; text-decoration: underline; text-underline-offset: 2px; }
+    /* Full-screen package booking screens and the full-screen thank-you screen cover the page,
+       so lift the same demo bar above them (still below the floating price tally at 450) and
+       start their content below the bar. */
+    body:has(.package-book-section.show) .demo-site-bar,
+    body:has(#book.is-confirmed) .demo-site-bar {
+      z-index: 430;
+    }
+    .package-book-section.show,
+    #book.is-confirmed {
+      padding-top: calc(20px + var(--demo-bar-h, 0px));
+    }
   </style>
 </head>
 <body>
@@ -3682,6 +3793,29 @@
         });
       });
     });
+  </script>
+  <div class="demo-site-bar" id="demoSiteBar" role="region" aria-label="This site is a demo by AGT Sites">
+    <div class="demo-site-bar-inner">
+      <p>This is a <span class="demo-site-em">demo site</span> by AGT Sites. Want one for your detailing business?</p>
+      <a class="demo-site-bar-btn" href="https://agtsites.com">Get this site</a>
+    </div>
+  </div>
+  <script>
+    /* DEMO NOTICE: publish the bar's height so the sticky header, Menu button and hero make room for it. */
+    (function () {
+      var bar = document.getElementById('demoSiteBar');
+      if (!bar) return;
+      function setH() {
+        document.documentElement.style.setProperty('--demo-bar-h', Math.round(bar.getBoundingClientRect().height) + 'px');
+        if (typeof window.syncHeroViewport === 'function') window.syncHeroViewport();
+      }
+      setH();
+      window.addEventListener('resize', setH);
+      window.addEventListener('orientationchange', function () { setTimeout(setH, 300); });
+      if (window.ResizeObserver) { try { new ResizeObserver(setH).observe(bar); } catch (e) {} }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(setH);
+      document.addEventListener('DOMContentLoaded', setH);
+    })();
   </script>
   <div class="site-top">
   <header>
@@ -4011,6 +4145,7 @@
         </div>
 <button type="submit" class="btn">Submit Request</button>
         <p class="booking-confirm-note">This is a request — we'll call or text you to confirm a time.</p>
+        <p class="booking-demo-note">This is a demo, so a request here isn't a real appointment.</p>
         </div>
         <div class="form-status" hidden></div>
       </form>
@@ -4164,6 +4299,7 @@
         </div>
 <button type="submit" class="btn">Submit Request</button>
         <p class="booking-confirm-note">This is a request — we'll call or text you to confirm a time.</p>
+        <p class="booking-demo-note">This is a demo, so a request here isn't a real appointment.</p>
         </div>
         <div class="form-status" hidden></div>
       </form>
@@ -4269,6 +4405,7 @@
         </div>
 <button type="submit" class="btn">Submit Request</button>
         <p class="booking-confirm-note">This is a request — we'll call or text you to confirm a time.</p>
+        <p class="booking-demo-note">This is a demo, so a request here isn't a real appointment.</p>
         </div>
         <div class="form-status" hidden></div>
       </form>
@@ -4374,6 +4511,7 @@
         </div>
 <button type="submit" class="btn">Submit Request</button>
         <p class="booking-confirm-note">This is a request — we'll call or text you to confirm a time.</p>
+        <p class="booking-demo-note">This is a demo, so a request here isn't a real appointment.</p>
         </div>
         <div class="form-status" hidden></div>
       </form>
@@ -4388,6 +4526,7 @@
     <div class="container">
       <p>AGT Co. • Mobile Detailing • Insured & Certified</p>
       <p style="margin-top:8px;">[Phone] • [Email] • [Service Area]</p>
+      <p class="footer-demo-site">Want this site? <a href="https://agtsites.com">AGT Sites</a></p>
       <p class="analytics-note">We use anonymous analytics to improve your experience.</p>
     </div>
   </footer>
@@ -8223,6 +8362,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         '</div>' +
         '<h3>' + escapeHtml(title || 'Thank you for choosing us!') + '</h3>' +
         '<p>' + escapeHtml(detail || 'We\'ll reach out shortly to confirm your appointment.') + '</p>';
+      status.innerHTML += '<p class="form-status-demo-note">This is a demo, so this isn\'t a real appointment.</p>';
     }
     showRequestSummary(form);
     var section = form.closest('.reveal, section');
