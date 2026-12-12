@@ -92,9 +92,9 @@
           (the values you see here are the fallbacks).
     */
     const SHEET_ID = '1JMvvcdDQKYd7Rr7E9FhpOLZ5X48NCvGPWcSOWXrrdEw';
-    /* Inbox for appointment requests (FormSubmit, free, no account).
-       The sheet's Booking Email field overrides this when it is filled.
-       Leave as '' to keep the form's current behavior until an email is set. */
+    /* Legacy booking inbox (was used by the removed FormSubmit backup).
+       Bookings now go only to the Apps Script sender (BOOKING_SCRIPT_URL).
+       The sheet's Booking Email field is still read but no longer sends anything. */
     const BOOKING_EMAIL = 'fragrancavault7@gmail.com';
 
     /* Vehicle size adds to the package price. Smallest size (Sedan) uses the
@@ -8155,11 +8155,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     });
   }
 
-  /* In-house booking sender (Google Apps Script web app), the primary path.
+  /* In-house booking sender (Google Apps Script web app), the ONLY alert path.
      Paste the deployed Web app URL (ends in /exec) between the quotes.
-     Leave '' to skip it and use FormSubmit only. FormSubmit stays as the
-     automatic fallback if the in-house sender errors, times out (~12s) or
-     returns success:false. */
+     There is no backup sender: if the script fails or does not answer within
+     the timeout, the customer sees the error card (Send again / Call / Text). */
   var BOOKING_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';
 
   function bookingPayload(form) {
@@ -8505,9 +8504,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       if (form.getAttribute('data-booking-wired') === '1') return;
       form.setAttribute('data-booking-wired', '1');
       form.addEventListener('submit', function (e) {
-        var inbox = bookingInbox;
         e.preventDefault();
-        if (!inbox) {
+        var scriptUrl = (typeof BOOKING_SCRIPT_URL === 'string') ? BOOKING_SCRIPT_URL.trim() : '';
+        if (!scriptUrl) {
           showFormError(form, false);
           return;
         }
@@ -8550,39 +8549,25 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         }
         showFormSending(form);
 
-        /* Sending order:
-           1. In-house Apps Script (BOOKING_SCRIPT_URL), if set. Up to ~12s.
-           2. FormSubmit ajax, if the in-house sender errors, times out,
-              or answers success:false. Up to ~15s.
-           The honest failure card (Send again / Call / Text) only shows
-           if every attempted path failed.
+        /* Sending:
+           Apps Script (BOOKING_SCRIPT_URL) only. There is no backup email
+           sender, so a slow script can never cause a duplicate alert.
+           The honest failure card (Send again / Call / Text) shows if the
+           script errors, answers without success:true, or does not answer
+           within SCRIPT_TIMEOUT_MS (40s).
 
-           Double-booking guard:
-           - Each path is started at most once per submit (scriptStarted /
-             fallbackStarted flags).
-           - The in-house request is NOT aborted on timeout. If it answers
+           - The script request is started at most once per submit.
+           - The request is NOT aborted on timeout. If it answers
              success:true later, while we are still on the "Sending" card or
              even after the failure card, we switch to the thank-you (the
-             booking did arrive).
-           - The fallback only starts when the in-house attempt has clearly
-             failed, OR when 12s pass with no answer. A slow in-house call
-             that already sent the email but answers after 12s can therefore
-             still cause a duplicate if FormSubmit also succeeds. Apps Script
-             normally answers in 1-4s, so 12s keeps that window rare. If the
-             in-house call fails at the network level AFTER the request was
-             sent (e.g. a CORS block on the response), the fallback also runs;
-             that is the other small duplicate risk. */
-        var SCRIPT_TIMEOUT_MS = 12000;
-        var FALLBACK_TIMEOUT_MS = 15000;
-        var scriptUrl = (typeof BOOKING_SCRIPT_URL === 'string') ? BOOKING_SCRIPT_URL.trim() : '';
+             booking did arrive). */
+        var SCRIPT_TIMEOUT_MS = 40000;
         var submissionId = (form._bookingSubId = (form._bookingSubId || 0) + 1);
         var payloadObj = bookingPayload(form);
 
         var outcome = 'pending';      // pending | success | failed
         var scriptStarted = false;
-        var fallbackStarted = false;
         var scriptTimer = null;
-        var fallbackTimer = null;
 
         function isCurrent() { return form._bookingSubId === submissionId; }
 
@@ -8591,7 +8576,6 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           var wasFailed = outcome === 'failed';
           outcome = 'success';
           clearTimeout(scriptTimer);
-          clearTimeout(fallbackTimer);
           showFormSuccess(form);
           if (window.agtTrack) window.agtTrack('booking_submit_succeeded', {
             form: trackFormId,
@@ -8609,8 +8593,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           restoreButton();
           if (window.agtTrack) window.agtTrack('booking_submit_failed', {
             form: trackFormId,
-            script_tried: scriptStarted,
-            fallback_tried: fallbackStarted
+            script_tried: scriptStarted
           });
         }
 
@@ -8664,57 +8647,13 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           });
         }
 
-        function startFallback(reason) {
-          if (!isCurrent() || fallbackStarted || outcome === 'success') return;
-          fallbackStarted = true;
-          clearTimeout(scriptTimer);
-          try { console.info('Booking: using FormSubmit fallback (' + reason + ').'); } catch (err) {}
-
-          if (!inbox) { failAll(); return; }
-
-          fallbackTimer = setTimeout(function () {
-            if (!isCurrent() || outcome !== 'pending') return;
-            try { console.info('Booking: FormSubmit fallback timed out.'); } catch (err) {}
-            failAll();
-          }, FALLBACK_TIMEOUT_MS);
-
-          // Existing FormSubmit ajax post (unchanged format).
-          var fetchOpts = {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            credentials: 'omit',
-            body: JSON.stringify(payloadObj)
-          };
-          fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox), fetchOpts)
-            .then(readResult)
-            .then(function (result) {
-              if (!isCurrent()) return;
-              var verdict = interpretReply(result);
-              if (verdict === 'success') { succeed('formsubmit'); return; }
-              if (outcome !== 'pending') return;
-              var data = result.data && typeof result.data === 'object' ? result.data : {};
-              try { console.info('Booking: FormSubmit did not confirm.', verdict, data.message || result.status); } catch (err) {}
-              clearTimeout(fallbackTimer);
-              failAll();
-            })
-            .catch(function (err) {
-              if (!isCurrent() || outcome !== 'pending') return;
-              try { console.info('Booking: FormSubmit request failed.', err); } catch (e2) {}
-              clearTimeout(fallbackTimer);
-              failAll();
-            });
-        }
-
         function startScript() {
           if (scriptStarted) return;
           scriptStarted = true;
           scriptTimer = setTimeout(function () {
             if (!isCurrent() || outcome !== 'pending') return;
             try { console.info('Booking: in-house sender timed out.'); } catch (err) {}
-            startFallback('timeout');
+            failAll();
           }, SCRIPT_TIMEOUT_MS);
 
           // text/plain keeps this a "simple" request (no CORS preflight).
@@ -8733,17 +8672,19 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
               var verdict = interpretReply(result);
               if (verdict === 'success') { succeed('script'); return; }
               if (outcome !== 'pending') return;
-              startFallback('in-house ' + verdict + ' (HTTP ' + result.status + ')');
+              try { console.info('Booking: in-house sender did not confirm.', verdict, 'HTTP ' + result.status); } catch (err) {}
+              clearTimeout(scriptTimer);
+              failAll();
             })
             .catch(function (err) {
               if (!isCurrent() || outcome !== 'pending') return;
               try { console.info('Booking: in-house sender request failed.', err); } catch (e2) {}
-              startFallback('in-house network error');
+              clearTimeout(scriptTimer);
+              failAll();
             });
         }
 
-        if (scriptUrl) startScript();
-        else startFallback('no in-house URL configured');
+        startScript();
       });
     });
   }
