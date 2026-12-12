@@ -2822,39 +2822,39 @@
       .cdot[aria-current="true"] span { width: 28px; background: #FFFFFF; }
       .cdot:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -2px; border-radius: 999px; }
 
-      /* package cards: same cards, laid out as a looping swipe carousel (JS adds .is-carousel) */
+      /* package cards: native swipe row with snap, stops at the first and last card (same behavior as the
+         agtsites.com pricing carousel and the How It Works steps). JS adds .is-carousel below 1024px. */
       .packages.is-carousel {
+        box-sizing: border-box; /* width includes the side padding, so the row never widens the page */
         --pk-w: 78vw;
         --pk-gap: 8px;
         position: relative;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
+        display: flex;
+        grid-template-columns: none;
+        align-items: stretch;
+        gap: var(--pk-gap);
         width: calc(100% + 40px);
         margin: 0 -20px;
-        padding: 8px 0 4px;
-        overflow: hidden;
-        touch-action: pan-y;
-        -webkit-user-select: none;
-        user-select: none;
+        padding: 8px calc((100% + 40px - var(--pk-w)) / 2) 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
         outline: none;
       }
+      .packages.is-carousel::-webkit-scrollbar { display: none; }
+      .packages.is-carousel.smooth { scroll-behavior: smooth; }
       .packages.is-carousel > .package {
-        grid-area: 1 / 1;
+        flex: 0 0 var(--pk-w);
         width: var(--pk-w);
-        justify-self: center;
         box-sizing: border-box;
-        transform: translateX(calc(var(--o, 0) * (var(--pk-w) + var(--pk-gap)) + var(--drag, 0px)));
-        opacity: var(--op, 0);
-        transition: transform .38s cubic-bezier(.22,.8,.3,1), opacity .38s ease;
-        transition-delay: 0s;
-        will-change: transform;
-        -webkit-user-drag: none;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
       }
-      .packages.is-carousel > .package.is-hidden { visibility: hidden; pointer-events: none; }
-      .packages.is-carousel > .package.no-anim { transition: none; }
-      .packages.is-carousel.is-dragging > .package { transition: none; }
-      .packages.is-carousel > .package:not(.is-active) { cursor: pointer; }
     }
     @media (min-width: 601px) and (max-width: 1023px) {
       .hiw-steps { --card-w: 64vw; gap: 14px; }
@@ -2866,7 +2866,6 @@
     @media (prefers-reduced-motion: reduce) {
       .hiw-steps.smooth { scroll-behavior: auto; }
       .cdot span { transition: none; }
-      .packages.is-carousel > .package { transition: none; }
     }
 
 
@@ -3495,8 +3494,8 @@
       color: #9a9a9a;
       line-height: 1.45;
     }
-    footer .footer-demo-site { margin-top: 10px; font-size: 0.85rem; }
-    footer .footer-demo-site a { color: #8FD3FF; text-decoration: underline; text-underline-offset: 2px; }
+    footer .footer-demo-site { margin-top: 12px; font-size: 0.85rem; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    footer .footer-demo-site .footer-demo-label { color: var(--text-muted); }
     /* Full-screen package booking screens and the full-screen thank-you screen cover the page,
        so lift the same demo bar above them (still below the floating price tally at 450) and
        start their content below the bar. */
@@ -4540,7 +4539,7 @@
     <div class="container">
       <p>AGT Co. • Mobile Detailing • Insured & Certified</p>
       <p style="margin-top:8px;">[Phone] • [Email] • [Service Area]</p>
-      <p class="footer-demo-site">Want this site? <a href="https://agtsites.com">AGT Sites</a></p>
+      <p class="footer-demo-site"><span class="footer-demo-label">Want this site?</span> <a class="demo-site-bar-btn" href="https://agtsites.com"><span>Get this site</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a></p>
       <p class="analytics-note">We use anonymous analytics to improve your experience.</p>
     </div>
   </footer>
@@ -9624,21 +9623,18 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
 </script>
 
 <script>
-/* ===== Package cards: looping swipe carousel on phones/tablets (desktop keeps the side-by-side row) =====
-   The cards themselves (content, seals, Book Now links, sheet-driven re-render) are untouched; this only positions them. */
+/* ===== Package cards: swipe carousel on phones/tablets (desktop keeps the side-by-side row) =====
+   Same behavior as the agtsites.com pricing carousel: a native horizontal scroll row with snap-to-center,
+   which stops at the first and last card (no loop). Opens on the middle card (Gold). Dots jump to a card.
+   The cards themselves (content, seals, Book Now links, sheet-driven re-render) are untouched. */
 (function () {
   var grid = document.querySelector('.packages');
   if (!grid) return;
   var mq = window.matchMedia('(max-width: 1023px)');
-  var cards = [], N = 0, active = 0, inited = false, touched = false, dotsBox = null;
-  var drag = null, suppressClick = false, wheelLock = 0;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cards = [], N = 0, active = 0, touched = false, dotsBox = null;
 
   function list() { return Array.prototype.slice.call(grid.children).filter(function (c) { return c.classList && c.classList.contains('package'); }); }
-  function wrap(d) { // shortest signed distance on a loop of N
-    d = ((d % N) + N) % N;
-    if (d > N / 2) d -= N;
-    return d;
-  }
   function buildDots() {
     if (!dotsBox) {
       dotsBox = document.createElement('div');
@@ -9649,7 +9645,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       dotsBox.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('.cdot') : null;
         if (!b) return;
-        goTo(parseInt(b.getAttribute('data-i'), 10));
+        touched = true;
+        goTo(parseInt(b.getAttribute('data-i'), 10), true);
       });
     }
     var h = '';
@@ -9659,31 +9656,51 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     }
     dotsBox.innerHTML = h;
   }
-  function render(animate) {
-    cards.forEach(function (c, i) {
-      var o = wrap(i - active);
-      var prev = parseInt(c.getAttribute('data-o') || '0', 10);
-      var vis = Math.abs(o) <= 1;
-      // a card that has to travel across the stage (e.g. +2 -> -2) jumps while invisible instead of flying through
-      var jump = !animate || Math.abs(o - prev) > 1;
-      if (jump) c.classList.add('no-anim');
-      c.style.setProperty('--o', o);
-      c.style.setProperty('--op', vis ? 1 : 0);
-      c.setAttribute('data-o', o);
-      c.classList.toggle('is-active', o === 0);
-      c.classList.toggle('is-hidden', !vis);
-      c.setAttribute('aria-hidden', vis ? 'false' : 'true');
-      if (!vis) c.setAttribute('inert', ''); else c.removeAttribute('inert');
-      c.setAttribute('aria-label', 'Package ' + (i + 1) + ' of ' + N);
-      if (jump) { void c.offsetWidth; c.classList.remove('no-anim'); }
-    });
-    if (dotsBox) Array.prototype.forEach.call(dotsBox.querySelectorAll('.cdot'), function (d, i) {
-      if (i === active) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+  function targetLeft(i) {
+    var card = cards[i]; if (!card) return 0;
+    var tr = grid.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    var left = grid.scrollLeft + (cr.left - tr.left) - (grid.clientWidth - cr.width) / 2;
+    var max = grid.scrollWidth - grid.clientWidth;
+    return Math.max(0, Math.min(max, left));
+  }
+  function nearest() {
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < N; i++) {
+      var d = Math.abs(targetLeft(i) - grid.scrollLeft);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function setDots(i) {
+    active = i;
+    if (dotsBox) Array.prototype.forEach.call(dotsBox.querySelectorAll('.cdot'), function (d, j) {
+      if (j === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
     });
     grid.setAttribute('data-active', active);
   }
-  function goTo(i, noAnim) { if (!N) return; touched = true; active = ((i % N) + N) % N; render(!noAnim); }
+  function goTo(i, smooth) {
+    if (!N) return;
+    i = Math.max(0, Math.min(N - 1, i));
+    grid.scrollTo({ left: targetLeft(i), behavior: (smooth && !reduce.matches) ? 'smooth' : 'auto' });
+    setDots(i);
+  }
+  var sraf = 0;
+  grid.addEventListener('scroll', function () {
+    if (sraf || !mq.matches || !N) return;
+    sraf = requestAnimationFrame(function () { sraf = 0; touched = true; setDots(nearest()); });
+  }, { passive: true });
 
+  function startIndex() {
+    var f = -1;
+    cards.forEach(function (c, i) { if (f < 0 && c.classList.contains('is-featured')) f = i; });
+    return f >= 0 ? f : Math.floor(N / 2);   // open on the featured card (Gold), else the middle card
+  }
+  function place() {
+    grid.classList.remove('smooth');
+    grid.scrollLeft = targetLeft(touched ? active : startIndex());
+    setDots(nearest());
+    requestAnimationFrame(function () { requestAnimationFrame(function () { grid.classList.add('smooth'); }); });
+  }
   function enable() {
     cards = list(); N = cards.length;
     if (!N) return;
@@ -9692,101 +9709,46 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     grid.setAttribute('aria-roledescription', 'carousel');
     grid.setAttribute('aria-label', 'Detailing packages');
     grid.tabIndex = 0;
-    cards.forEach(function (c) { c.classList.add('visible'); c.setAttribute('role', 'group'); c.setAttribute('aria-roledescription', 'slide'); });
-    if (!touched || active >= N) active = Math.floor(N / 2);   // open on the middle card
-    cards.forEach(function (c) { c.removeAttribute('data-o'); });
+    cards.forEach(function (c, i) {
+      c.classList.add('visible');
+      c.setAttribute('role', 'group'); c.setAttribute('aria-roledescription', 'slide');
+      c.setAttribute('aria-label', 'Package ' + (i + 1) + ' of ' + N);
+    });
     buildDots();
-    render(false);
-    inited = true;
+    place();
   }
   function disable() {
-    grid.classList.remove('is-carousel', 'is-dragging');
+    grid.classList.remove('is-carousel', 'smooth');
     grid.removeAttribute('role'); grid.removeAttribute('aria-roledescription'); grid.removeAttribute('aria-label'); grid.removeAttribute('tabindex');
+    grid.scrollLeft = 0;
     list().forEach(function (c) {
-      ['--o', '--op', '--drag'].forEach(function (v) { c.style.removeProperty(v); });
-      ['data-o', 'aria-hidden', 'inert', 'aria-label', 'role', 'aria-roledescription'].forEach(function (a) { c.removeAttribute(a); });
-      c.classList.remove('is-active', 'is-hidden', 'no-anim');
+      ['aria-label', 'role', 'aria-roledescription'].forEach(function (a) { c.removeAttribute(a); });
     });
     if (dotsBox) dotsBox.innerHTML = '';
   }
   function sync() { if (mq.matches) enable(); else disable(); }
 
-  /* --- dragging (pointer events; vertical page scroll stays native because of touch-action: pan-y) --- */
-  function stepPx() {
-    var c = cards[0]; if (!c) return 300;
-    var cs = getComputedStyle(grid);
-    return c.offsetWidth + (parseFloat(cs.getPropertyValue('--pk-gap')) || 8);
-  }
-  function setDrag(px) { cards.forEach(function (c) { c.style.setProperty('--drag', px + 'px'); }); }
-  grid.addEventListener('pointerdown', function (e) {
-    if (!mq.matches || !N || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest && e.target.closest('.svc-info')) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, moving: false, lx: e.clientX, lt: performance.now(), v: 0 };
-  });
-  grid.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moving) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
-      drag.moving = true;
-      try { grid.setPointerCapture(e.pointerId); } catch (err) {}
-      grid.classList.add('is-dragging');
-    }
-    var now = performance.now();
-    drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.lt);
-    drag.lx = e.clientX; drag.lt = now;
-    drag.dx = dx;
-    setDrag(dx);
-  });
-  function endDrag(e, cancelled) {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    var d = drag; drag = null;
-    if (!d.moving) return;
-    suppressClick = true; setTimeout(function () { suppressClick = false; }, 60);
-    try { grid.releasePointerCapture(d.id); } catch (err) {}
-    grid.classList.remove('is-dragging');
-    var sp = stepPx(), move = 0;
-    if (!cancelled && (Math.abs(d.dx) > sp * 0.22 || Math.abs(d.v) > 0.45)) move = (d.dx < 0 ? 1 : -1);
-    // let the dragged offset animate back / on to the new spot
-    cards.forEach(function (c) { c.style.setProperty('--drag', '0px'); });
-    if (move) touched = true;
-    active = (((active + move) % N) + N) % N;
-    render(true);
-  }
-  grid.addEventListener('pointerup', function (e) { endDrag(e, false); });
-  grid.addEventListener('pointercancel', function (e) { endDrag(e, true); });
-  /* swiping must not count as a tap on Book Now; tapping a peeking card brings it to the middle instead of opening it */
-  grid.addEventListener('click', function (e) {
-    if (!mq.matches) return;
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
-    var card = e.target.closest ? e.target.closest('.package') : null;
-    if (card && grid.contains(card) && !card.classList.contains('is-active')) {
-      e.preventDefault(); e.stopPropagation();
-      goTo(cards.indexOf(card));
-    }
-  }, true);
   grid.addEventListener('keydown', function (e) {
     if (!mq.matches || e.target !== grid) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(active + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(active - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); touched = true; goTo(nearest() + 1, true); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); touched = true; goTo(nearest() - 1, true); }
   });
-  grid.addEventListener('wheel', function (e) {   // trackpad two-finger sideways swipe
-    if (!mq.matches || Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 8) return;
-    e.preventDefault();
-    var now = Date.now();
-    if (now - wheelLock < 450) return;
-    wheelLock = now;
-    goTo(active + (e.deltaX > 0 ? 1 : -1));
-  }, { passive: false });
 
   /* the sheet loader rebuilds the cards (innerHTML), so re-apply whenever the children change */
   var mo = new MutationObserver(function () {
     if (!mq.matches) return;
     var now = list();
     var same = now.length === cards.length && now.every(function (c, i) { return c === cards[i]; });
-    if (!same) { var keep = active; cards = now; N = now.length; if (N) { active = Math.min(keep, N - 1); enable(); } }
+    if (!same) { cards = now; N = now.length; if (N) enable(); }
   });
   mo.observe(grid, { childList: true });
+  var rt = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (mq.matches && N) { grid.classList.remove('smooth'); grid.scrollLeft = targetLeft(active); requestAnimationFrame(function () { grid.classList.add('smooth'); }); }
+    }, 80);
+  });
   (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(sync);
   window.addEventListener('orientationchange', function () { setTimeout(sync, 60); });
   sync();
