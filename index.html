@@ -93,7 +93,7 @@
     */
     const SHEET_ID = '1JMvvcdDQKYd7Rr7E9FhpOLZ5X48NCvGPWcSOWXrrdEw';
     /* Legacy booking inbox (was used by the removed FormSubmit backup).
-       Bookings now go only to the Apps Script sender (BOOKING_SCRIPT_URL).
+       Bookings now go only to the Cloudflare booking Worker (BOOKING_SCRIPT_URL).
        The sheet's Booking Email field is still read but no longer sends anything. */
     const BOOKING_EMAIL = 'fragrancavault7@gmail.com';
 
@@ -6161,7 +6161,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       var h2 = section.querySelector('h2');
       if (h2) h2.textContent = 'Book ' + name + ' Package';
       var hidden = section.querySelector('input[name="package"]');
-      if (hidden) hidden.value = price ? (name + ' | ' + price) : name;
+      if (hidden) hidden.value = price ? (name + ' | ' + withDollarSign(price)) : name;
       rememberListedPackagePrice(section, name, displaySheetPrice(price));
       var pkgForm = section.querySelector('form.booking-form');
       if (pkgForm) updatePackagePriceLine(pkgForm);
@@ -7493,8 +7493,18 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     }
   }
 
+  // Sheet prices are sometimes typed as 125 instead of $125. Put the dollar sign back
+  // (keeps a leading "from" and a trailing "+", so the price rules still read them).
+  function withDollarSign(price) {
+    return val(price).replace(/^(from\s+)?(\d[\d,]*(?:\.\d+)?)(\+?)$/i, function (m, f, n, plus) {
+      return (f || '') + '$' + n + (plus || '');
+    });
+  }
+
   function prettyBookingLabel(text) {
-    return val(text).replace(/\s*\|\s*/g, ' • ');
+    var s = val(text).replace(/\s*\|\s*/g, ' • ');
+    // "Gold • 125" -> "Gold • $125" (bare number after the bullet at the end)
+    return s.replace(/(\s•\s)((?:from\s+)?\d[\d,]*(?:\.\d+)?\+?)\s*$/i, function (m, b, p) { return b + withDollarSign(p); });
   }
 
   function requestSummaryRows(form) {
@@ -8322,7 +8332,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
      Paste the deployed Web app URL (ends in /exec) between the quotes.
      There is no backup sender: if the script fails or does not answer within
      the timeout, the customer sees the error card (Send again / Call / Text). */
-  var BOOKING_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';
+  var BOOKING_SCRIPT_URL = 'https://agt-booking.5csw8mhymb.workers.dev/b/agtdetail';
 
   function bookingPayload(form) {
     var name = formValue(form, 'input[name="name"]');
@@ -8714,7 +8724,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
         showFormSending(form);
 
         /* Sending:
-           Apps Script (BOOKING_SCRIPT_URL) only. There is no backup email
+           The Cloudflare booking Worker (BOOKING_SCRIPT_URL) only. There is no backup email
            sender, so a slow script can never cause a duplicate alert.
            The honest failure card (Send again / Call / Text) shows if the
            script errors, answers without success:true, or does not answer

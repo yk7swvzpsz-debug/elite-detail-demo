@@ -101,7 +101,8 @@
     // (simple GET, no custom headers), so the owner never lands on script.google.com.
     // Opening the link only LOOKS UP the booking (a=info). Only the button acts (a=do).
     (function () {
-      var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';
+      var SCRIPT_URL = 'https://agt-booking.5csw8mhymb.workers.dev/b/agtdetail';       // new booking Worker (all bookings from cutover on)
+      var OLD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';  // old Apps Script: only asked for codes the Worker doesn't know (bookings made before cutover)
       var CODE_RE = /^[2-9A-HJKMNP-Z]{8}$/;
       var TIMEOUT_MS = 25000;
 
@@ -164,8 +165,8 @@
         return '';
       }
 
-      function callScript(action, code) {
-        var url = SCRIPT_URL + '?a=' + action + '&k=' + encodeURIComponent(code);
+      function callOne(base, action, code) {
+        var url = base + '?a=' + action + '&k=' + encodeURIComponent(code);
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
         return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
@@ -179,6 +180,16 @@
             if (!j || typeof j !== 'object') throw new Error('Bad reply');
             return j;
           }, function (err) { clearTimeout(timer); throw err; });
+      }
+
+      // Ask the Worker first. Only when it clearly says the code is unknown (state 'invalid')
+      // do we ask the old Apps Script, for bookings made before the switch. A Worker outage or
+      // timeout is NOT treated as "unknown", so a code is never sent to both systems.
+      function callScript(action, code) {
+        return callOne(SCRIPT_URL, action, code).then(function (j) {
+          if (j && j.ok === false && j.state === 'invalid') return callOne(OLD_SCRIPT_URL, action, code);
+          return j;
+        });
       }
 
       var code = pickCode();
