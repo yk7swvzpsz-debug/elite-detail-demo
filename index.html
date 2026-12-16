@@ -3604,7 +3604,9 @@
         0 1px 0 rgba(120,88,18,.3), 0 3px 10px rgba(227,184,72,.22);
     }
 
-    /* ---------- BLACK glossy bubbles ---------- */
+    /* ---------- BLACK buttons -> frosted "liquid glass" (nb48) ----------
+       Translucent dark tint + blurred backdrop, thin bright rim (brighter top, slight catch at bottom),
+       soft inner sheen, soft dark depth shadow. Same shape/size/radius/text/arrows as before. */
     .packages .package:not(.is-featured) .package-book,
     .hero .btn-book,
     .hero .btn-call,
@@ -3620,13 +3622,28 @@
       gap: 8px;
       border-radius: 14px;
       text-shadow: none;
-      background: linear-gradient(180deg,#3A3D42 0%,#1E2024 50%,#0B0C0E 100%);
-      border: 1px solid rgba(255,255,255,.13);
-      border-top-color: rgba(255,255,255,.30);
-      border-bottom-color: rgba(0,0,0,.85);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 0 12px rgba(255,255,255,.05), inset 0 -2px 0 rgba(0,0,0,.45),
-        0 2px 0 rgba(0,0,0,.55), 0 6px 16px rgba(0,0,0,.45), 0 2px 5px rgba(0,0,0,.35);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.035) 42%, rgba(255,255,255,.012) 72%, rgba(255,255,255,.06) 100%),
+        rgba(22,22,26,.34);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255,255,255,.18);
+      border-top-color: rgba(255,255,255,.46);
+      border-bottom-color: rgba(255,255,255,.30);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.10), inset 0 0 16px rgba(255,255,255,.035),
+        0 8px 22px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.26);
       transition: background .2s ease, box-shadow .15s ease, transform .12s ease, border-color .2s ease;
+    }
+    /* Fallback where the blur isn't supported: slightly more opaque tint so text stays readable */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .packages .package:not(.is-featured) .package-book,
+      .hero .btn-book, .hero .btn-call, header .nav-pill, .drawer-toggle,
+      .drawer-actions .drawer-call, .package-book-back,
+      .form-status-actions .btn-outline, .call-text-box a {
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.035) 42%, rgba(255,255,255,.012) 72%, rgba(255,255,255,.06) 100%),
+          rgba(22,22,26,.72);
+      }
     }
     .packages .package:not(.is-featured) .package-book { display: flex; color: #f1f1f1; font-weight: 600; }
     /* keep each button's current text color */
@@ -3642,12 +3659,14 @@
     .package-book-back:hover,
     .form-status-actions .btn-outline:hover,
     .call-text-box a:hover {
-      background: linear-gradient(180deg,#474B51 0%,#26292D 50%,#101114 100%);
-      border-color: rgba(255,255,255,.20);
-      border-top-color: rgba(255,255,255,.40);
-      border-bottom-color: rgba(0,0,0,.85);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 14px rgba(255,255,255,.07), inset 0 -2px 0 rgba(0,0,0,.42),
-        0 2px 0 rgba(0,0,0,.55), 0 8px 20px rgba(0,0,0,.5), 0 2px 5px rgba(0,0,0,.35);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 42%, rgba(255,255,255,.02) 72%, rgba(255,255,255,.09) 100%),
+        rgba(30,30,36,.40);
+      border-color: rgba(255,255,255,.26);
+      border-top-color: rgba(255,255,255,.58);
+      border-bottom-color: rgba(255,255,255,.36);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(255,255,255,.13), inset 0 0 18px rgba(255,255,255,.05),
+        0 10px 26px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.26);
       transform: none;
     }
     .hero .btn-book:hover, .hero .btn-call:hover, header .nav-pill:hover, .drawer-toggle:hover,
@@ -3662,8 +3681,8 @@
     .form-status-actions .btn-outline:active,
     .call-text-box a:active {
       transform: translateY(1px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 10px rgba(255,255,255,.04), inset 0 -1px 0 rgba(0,0,0,.4),
-        0 1px 0 rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 12px rgba(255,255,255,.03),
+        0 4px 12px rgba(0,0,0,.32), 0 1px 3px rgba(0,0,0,.24);
     }
 
     /* header pills stay compact: keep their padding, slightly tighter corners to match the smaller size */
