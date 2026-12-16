@@ -3546,6 +3546,149 @@
     }
 
 </style>
+  <style id="nb47-button-style">
+    /* ===== NB-47: buttons in the AGT Sites "Sign up / Regístrate" format =====
+       GOLD = the exact ice-blue recipe from agtsites.com (v47 3D buttons), hue-shifted to gold.
+       BLACK = the same format as glossy black "bubbles".
+       Arrows are CSS ::after masks so the booking JS (which rewrites button text) is untouched.
+       Not touched: .demo-site-bar-btn, carousel, seals, hidden mobile Book pill. */
+    :root {
+      --nb47-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 5l7 7-7 7'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- GOLD ---------- */
+    .packages .package.is-featured .package-book,
+    form.booking-form .btn,
+    .form-status-actions .btn.form-retry,
+    .drawer-actions .drawer-book {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-shadow: none;
+      background: linear-gradient(180deg,#F6D77E 0%,#E3B848 52%,#C89A2C 100%);
+      color: #0A0A0B;
+      border: 1px solid rgba(214,170,64,.95);
+      border-top-color: rgba(255,232,170,.9);
+      border-bottom-color: rgba(150,112,24,.85);
+      box-shadow: inset 0 1px 0 rgba(255,245,210,.65), inset 0 0 12px rgba(255,240,200,.18), inset 0 -2px 0 rgba(120,86,14,.30),
+        0 2px 0 rgba(120,88,18,.35), 0 6px 18px rgba(227,184,72,.28), 0 2px 6px rgba(227,184,72,.18);
+      transition: background .2s ease, box-shadow .15s ease, transform .12s ease, filter .2s ease;
+    }
+    .packages .package.is-featured .package-book { display: flex; }
+    form.booking-form .btn { display: flex; line-height: 1.2; }
+    .packages .package.is-featured .package-book:hover,
+    .packages .package.is-featured .package-book:focus-visible,
+    form.booking-form .btn:hover,
+    form.booking-form .btn:focus-visible,
+    .form-status-actions .btn.form-retry:hover,
+    .drawer-actions .drawer-book:hover {
+      background: linear-gradient(180deg,#FADF92 0%,#EAC258 52%,#D2A538 100%);
+      color: #0A0A0B;
+      filter: none;
+      border-color: rgba(248,220,126,.95);
+      border-top-color: #FFF7DC;
+      border-bottom-color: rgba(150,112,24,.85);
+      box-shadow: inset 0 1px 0 rgba(255,245,210,.75), inset 0 0 14px rgba(255,240,200,.24), inset 0 -2px 0 rgba(120,86,14,.28),
+        0 2px 0 rgba(120,88,18,.35), 0 8px 22px rgba(227,184,72,.38), 0 2px 6px rgba(227,184,72,.22);
+    }
+    .packages .package.is-featured .package-book:active,
+    form.booking-form .btn:active,
+    .form-status-actions .btn.form-retry:active,
+    .drawer-actions .drawer-book:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 10px rgba(255,255,255,.22), inset 0 -1px 0 rgba(120,86,14,.26),
+        0 1px 0 rgba(120,88,18,.3), 0 3px 10px rgba(227,184,72,.22);
+    }
+
+    /* ---------- BLACK glossy bubbles ---------- */
+    .packages .package:not(.is-featured) .package-book,
+    .hero .btn-book,
+    .hero .btn-call,
+    header .nav-pill,
+    .drawer-toggle,
+    .drawer-actions .drawer-call,
+    .package-book-back,
+    .form-status-actions .btn-outline,
+    .call-text-box a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 14px;
+      text-shadow: none;
+      background: linear-gradient(180deg,#3A3D42 0%,#1E2024 50%,#0B0C0E 100%);
+      border: 1px solid rgba(255,255,255,.13);
+      border-top-color: rgba(255,255,255,.30);
+      border-bottom-color: rgba(0,0,0,.85);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 0 12px rgba(255,255,255,.05), inset 0 -2px 0 rgba(0,0,0,.45),
+        0 2px 0 rgba(0,0,0,.55), 0 6px 16px rgba(0,0,0,.45), 0 2px 5px rgba(0,0,0,.35);
+      transition: background .2s ease, box-shadow .15s ease, transform .12s ease, border-color .2s ease;
+    }
+    .packages .package:not(.is-featured) .package-book { display: flex; color: #f1f1f1; font-weight: 600; }
+    /* keep each button's current text color */
+    .hero .btn-book, .hero .btn-call, header .nav-pill, .drawer-toggle,
+    .drawer-actions .drawer-call, .package-book-back, .form-status-actions .btn-outline, .call-text-box a { color: var(--accent); }
+
+    .packages .package:not(.is-featured) .package-book:hover,
+    .packages .package:not(.is-featured) .package-book:focus-visible,
+    .hero .btn-book:hover, .hero .btn-call:hover,
+    header .nav-pill:hover,
+    .drawer-toggle:hover,
+    .drawer-actions .drawer-call:hover,
+    .package-book-back:hover,
+    .form-status-actions .btn-outline:hover,
+    .call-text-box a:hover {
+      background: linear-gradient(180deg,#474B51 0%,#26292D 50%,#101114 100%);
+      border-color: rgba(255,255,255,.20);
+      border-top-color: rgba(255,255,255,.40);
+      border-bottom-color: rgba(0,0,0,.85);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 14px rgba(255,255,255,.07), inset 0 -2px 0 rgba(0,0,0,.42),
+        0 2px 0 rgba(0,0,0,.55), 0 8px 20px rgba(0,0,0,.5), 0 2px 5px rgba(0,0,0,.35);
+      transform: none;
+    }
+    .hero .btn-book:hover, .hero .btn-call:hover, header .nav-pill:hover, .drawer-toggle:hover,
+    .drawer-actions .drawer-call:hover, .package-book-back:hover, .form-status-actions .btn-outline:hover, .call-text-box a:hover { color: var(--accent); }
+    .packages .package:not(.is-featured) .package-book:hover { color: #ffffff; }
+    .packages .package:not(.is-featured) .package-book:active,
+    .hero .btn-book:active, .hero .btn-call:active,
+    header .nav-pill:active,
+    .drawer-toggle:active,
+    .drawer-actions .drawer-call:active,
+    .package-book-back:active,
+    .form-status-actions .btn-outline:active,
+    .call-text-box a:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 10px rgba(255,255,255,.04), inset 0 -1px 0 rgba(0,0,0,.4),
+        0 1px 0 rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.4);
+    }
+
+    /* header pills stay compact: keep their padding, slightly tighter corners to match the smaller size */
+    header .nav-pill, .drawer-toggle { border-radius: 11px; }
+    @media (max-width: 600px) { header .nav-pill, .drawer-toggle { border-radius: 10px; } }
+
+    /* ---------- arrows (same stroke arrow as the AGT Sites button) ---------- */
+    .packages .package .package-book::after,
+    .hero .btn-book::after,
+    form.booking-form .btn::after,
+    .drawer-actions .drawer-book::after {
+      content: "";
+      flex: none;
+      width: 1.05em;
+      height: 1.05em;
+      background: currentColor;
+      -webkit-mask: var(--nb47-arrow) center / contain no-repeat;
+      mask: var(--nb47-arrow) center / contain no-repeat;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .packages .package .package-book, form.booking-form .btn, .hero .btn-book, .hero .btn-call { transition: none; }
+    }
+    /* QUICK COMPARE switch: makes sure the hidden section leaves no gap. To bring Quick Compare back, remove "hidden" from <section class="comparison reveal" hidden>. */
+    .comparison[hidden] { display: none !important; }
+  </style>
 </head>
 <body>
   <script>
@@ -4077,7 +4220,8 @@
   </section>
 
   <!-- COMPARISON (remove this section to revert) -->
-  <section class="comparison reveal">
+  <!-- QUICK COMPARE switch: this section is OFF while it has the "hidden" attribute. Delete the word hidden (and the space before it) to bring it back exactly as it was. -->
+  <section class="comparison reveal" hidden>
     <div class="container">
       <p class="compare-eyebrow">The packages</p>
       <h2>Quick Compare</h2>
