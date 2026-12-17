@@ -10025,5 +10025,352 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   window.addEventListener('load', apply);
 })();
 </script>
+  <!-- ===== NB-50 START: sticky bottom "Estimated Total" bar. To remove completely, delete everything
+       between NB-50 START and NB-50 END. To switch it off without deleting, set
+       NB50_TOTAL_BAR_ENABLED = false at the top of the script below. ===== -->
+  <style id="nb50-total-bar-style">
+    /* Looks exactly like the form's Estimated Total box: it reuses the .estimate-total /
+       .estimate-label / .estimate-value classes. --field-radius only exists inside the booking
+       form, so the same 8px radius is set here. Every rule is scoped to the bar or to classes
+       only the bar's script adds, so disabling this stylesheet restores the old look exactly. */
+    .pkg-total-bar.estimate-total {
+      --field-radius: 8px;
+      position: fixed;
+      z-index: 140;
+      left: calc(20px + env(safe-area-inset-left, 0px));
+      right: calc(20px + env(safe-area-inset-right, 0px));
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+      align-items: center;
+      width: auto;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px)));
+      transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .24s ease, visibility 0s linear .32s;
+    }
+    .pkg-total-bar.estimate-total.is-shown {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .24s ease, visibility 0s;
+    }
+    .pkg-total-bar:focus { outline: none; }
+    .pkg-total-bar:focus-visible { outline: 2px solid #ffe9a0; outline-offset: 3px; }
+    .pkg-total-bar:active { filter: brightness(1.08); }
+    .pkg-total-bar .pkg-total-bar-text {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pkg-total-bar .estimate-label { flex: none; }
+    .pkg-total-bar .pkg-total-bar-sep { flex: none; color: rgba(216,216,216,.55); font-size: 0.72rem; }
+    .pkg-total-bar .pkg-total-bar-pkg {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #d8d8d8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .pkg-total-bar .estimate-value { flex: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .pkg-total-bar.estimate-total, .pkg-total-bar.estimate-total.is-shown { transition: none; }
+    }
+    /* Room at the very bottom of the page so the bar never covers the footer. */
+    body.pkg-total-bar-space { padding-bottom: var(--pkg-total-bar-space, 0px); }
+    /* Lift the back-to-top button above the bar while it is showing. */
+    body.pkg-total-bar-space #backToTop {
+      bottom: var(--pkg-total-bar-btntop, calc(16px + env(safe-area-inset-bottom, 0px)));
+      transition: opacity .25s ease, transform .25s ease, bottom .28s ease;
+    }
+  </style>
+
+  <button type="button" class="pkg-total-bar estimate-total" id="pkgTotalBar" aria-hidden="true" tabindex="-1" hidden>
+    <span class="pkg-total-bar-text">
+      <span class="estimate-label">Estimated Total</span>
+      <span class="pkg-total-bar-sep" aria-hidden="true">&middot;</span>
+      <span class="pkg-total-bar-pkg"></span>
+    </span>
+    <span class="estimate-value"></span>
+  </button>
+
+  <script id="nb50-total-bar-script">
+  /* NB-50: once a customer picks a package, the Estimated Total "follows" them down the page as a
+     sticky bottom bar. The total comes from the existing computeEstimate() (the same math as the
+     form's Estimated Total box and the floating tally). Hidden while the booking form / the real
+     Estimated Total is on screen, when nothing is picked, and on the thank-you screen.
+     Tap = smooth-scroll down the same page to the form's Estimated Total / Submit area. */
+  (function () {
+    // ===== ON/OFF SWITCH: set to false to turn the bar off (site behaves exactly as before). =====
+    var NB50_TOTAL_BAR_ENABLED = true;
+    // =============================================================================================
+
+    var bar = document.getElementById('pkgTotalBar');
+    var styleEl = document.getElementById('nb50-total-bar-style');
+    if (!NB50_TOTAL_BAR_ENABLED) {
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      if (styleEl) styleEl.disabled = true;
+      return;
+    }
+    if (!bar) return;
+    bar.hidden = false;
+
+    var nameEl = bar.querySelector('.pkg-total-bar-pkg');
+    var valEl = bar.querySelector('.estimate-value');
+    var picked = null;   // { form: booking form holding the choices, name: package name }
+    var raf = 0;
+    var shown = false;
+
+    function mainForm() { return document.querySelector('#book form.booking-form'); }
+
+    function api() { return window.__DETAIL_SHEET__ || null; }
+
+    function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+    function submitted(form) {
+      if (!form) return false;
+      var status = form.querySelector('.form-status');
+      if (status && !status.hidden && status.classList.contains('is-success')) return true;
+      var fields = form.querySelector('.form-fields');
+      if (fields && fields.hidden) return true;
+      var sec = form.closest('.package-book-section');
+      if (sec && sec.classList.contains('is-submitted')) return true;
+      var book = document.getElementById('book');
+      return !!(book && book.contains(form) && book.classList.contains('is-confirmed'));
+    }
+
+    function pkgNameFrom(el) {
+      if (!el) return '';
+      var v = (el.value || '').trim();
+      if (!v) return '';
+      if (el.tagName === 'SELECT' && el.selectedOptions && el.selectedOptions[0]) {
+        var t = (el.selectedOptions[0].textContent || '').trim();
+        if (t) v = t;
+      }
+      var pipe = v.indexOf('|');
+      return (pipe === -1 ? v : v.slice(0, pipe)).trim();
+    }
+
+    function anyOverlayOpen() {
+      return !!(
+        document.querySelector('.package-book-section.show') ||
+        document.querySelector('.package-modal.show') ||
+        document.querySelector('.vehicle-modal.show') ||
+        document.querySelector('.call-text-popup.show') ||
+        document.querySelector('#sideDrawer.open') ||
+        document.querySelector('#drawerOverlay.show') ||
+        document.querySelector('#datePickerLayer.is-open')
+      );
+    }
+
+    function rectOnScreen(el) {
+      if (!el) return false;
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return false;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      return r.bottom > 0 && r.top < vh;
+    }
+
+    // The main booking form (or its Estimated Total box) is in view.
+    function mainFormOnScreen() {
+      var book = document.getElementById('book');
+      if (!book) return false;
+      var form = book.querySelector('form.booking-form');
+      if (form && rectOnScreen(form)) return true;
+      var box = book.querySelector('.estimate-total');
+      return !!(box && rectOnScreen(box));
+    }
+
+    function compute(form) {
+      var a = api();
+      if (!a || typeof a.computeEstimate !== 'function' || !form) return null;
+      try { return a.computeEstimate(form); } catch (e) { return null; }
+    }
+
+    function setSpace(on) {
+      var root = document.documentElement;
+      if (on) {
+        var h = Math.ceil(bar.getBoundingClientRect().height) || 52;
+        root.style.setProperty('--pkg-total-bar-space', 'calc(' + (h + 12 + 16) + 'px + env(safe-area-inset-bottom, 0px))');
+        root.style.setProperty('--pkg-total-bar-btntop', 'calc(' + (h + 12 + 14) + 'px + env(safe-area-inset-bottom, 0px))');
+        document.body.classList.add('pkg-total-bar-space');
+      } else {
+        document.body.classList.remove('pkg-total-bar-space');
+      }
+    }
+
+    function apply(show) {
+      if (show === shown) return;
+      shown = show;
+      bar.classList.toggle('is-shown', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+      bar.tabIndex = show ? 0 : -1;
+      setSpace(show);
+    }
+
+    function refresh() {
+      raf = 0;
+      if (picked && submitted(picked.form)) picked = null;
+      var mf = mainForm();
+      if (picked && mf && submitted(mf)) picked = null;
+      var show = false;
+      if (picked && !anyOverlayOpen() && !mainFormOnScreen()) {
+        var book = document.getElementById('book');
+        var confirmed = !!(book && book.classList.contains('is-confirmed'));
+        var r = compute(picked.form);
+        var name = picked.name;
+        if (!confirmed && name && r && r.display && r.display !== '\u2014') {
+          show = true;
+          if (valEl.textContent !== r.display) valEl.textContent = r.display;
+          if (nameEl.textContent !== name) nameEl.textContent = name;
+          bar.setAttribute('aria-label', 'Estimated total ' + r.display + ' for ' + name + '. Go to the booking form');
+        }
+      }
+      apply(show);
+    }
+
+    function schedule() {
+      if (raf) return;
+      raf = requestAnimationFrame(refresh);
+    }
+
+    function topInset() {
+      var gap = 0;
+      [document.querySelector('.demo-site-bar'), document.querySelector('header')].forEach(function (el) {
+        if (!el) return;
+        var pos = getComputedStyle(el).position;
+        if (pos !== 'sticky' && pos !== 'fixed') return;
+        var r = el.getBoundingClientRect();
+        if (r.top <= gap + 2 && r.bottom > 0) gap = Math.max(gap, r.bottom);
+      });
+      return gap;
+    }
+
+    function reduce() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    // Bring the choices made on a package's Book Now screen over to the main booking form,
+    // so the form the bar scrolls to shows the same package, vehicle size and add-ons.
+    function carryToMain(src, name) {
+      var mf = mainForm();
+      if (!mf || !src || src === mf) return;
+      var fire = function (el) { el.dispatchEvent(new Event('change', { bubbles: true })); };
+      var sel = mf.querySelector('select[name="package"]');
+      if (sel) {
+        var want = norm(name);
+        for (var i = 0; i < sel.options.length; i++) {
+          var o = sel.options[i];
+          if (o.value && (norm(o.value) === want || norm(pkgNameFrom(o)) === want)) {
+            if (sel.value !== o.value) { sel.value = o.value; fire(sel); }
+            break;
+          }
+        }
+      }
+      var sv = src.querySelector('select[name="vehicle"]');
+      var dv = mf.querySelector('select[name="vehicle"]');
+      if (sv && dv && dv.value !== sv.value) { dv.value = sv.value; fire(dv); }
+      var want = {};
+      src.querySelectorAll('input[name="addon"]').forEach(function (cb) { want[cb.value] = cb.checked; });
+      mf.querySelectorAll('input[name="addon"]').forEach(function (cb) {
+        if (Object.prototype.hasOwnProperty.call(want, cb.value) && cb.checked !== want[cb.value]) {
+          cb.checked = want[cb.value];
+          fire(cb);
+        }
+      });
+    }
+
+    bar.addEventListener('click', function () {
+      if (!picked || !shown) return;
+      var mf = mainForm();
+      if (picked.form !== mf && picked.form.closest('.package-book-section')) {
+        carryToMain(picked.form, picked.name);
+        if (mf) picked = { form: mf, name: picked.name };
+      }
+      var book = document.getElementById('book');
+      if (!book) return;
+      book.querySelectorAll('.reveal').forEach(function () {});
+      if (book.classList.contains('reveal')) book.classList.add('visible');
+      var box = book.querySelector('form.booking-form .estimate-total') || book.querySelector('form.booking-form button[type="submit"]') || book;
+      var submit = book.querySelector('form.booking-form button[type="submit"]');
+      var top = topInset();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var rTop = box.getBoundingClientRect().top;
+      var rBottom = submit ? Math.max(submit.getBoundingClientRect().bottom, box.getBoundingClientRect().bottom) : box.getBoundingClientRect().bottom;
+      var blockH = rBottom - rTop;
+      // Center the Estimated Total + Submit block in the space below the sticky top bars.
+      var desired = top + Math.max(16, (vh - top - blockH) / 2);
+      var y = rTop + window.pageYOffset - desired;
+      try { window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: reduce() ? 'auto' : 'smooth' }); }
+      catch (e) { window.scrollTo(0, Math.max(0, Math.round(y))); }
+      schedule();
+    });
+
+    // Package picked in the main booking form's Select Package (native select or the medal picker).
+    document.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute || t.getAttribute('name') !== 'package' || t.tagName !== 'SELECT') return;
+      var form = t.form || (t.closest && t.closest('form'));
+      if (!form || form.closest('.package-book-section')) return;
+      if (t.value) picked = { form: form, name: pkgNameFrom(t) };
+      else if (picked && picked.form === form) picked = null;
+      schedule();
+    }, true);
+
+    if ('MutationObserver' in window) {
+      var mo = new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+          var el = m.target;
+          if (!(el.classList && el.classList.contains('package-book-section'))) return;
+          var form = el.querySelector('form.booking-form');
+          if (!form) return;
+          if (el.classList.contains('show')) {
+            // Opening a package's Book Now screen counts as picking that package.
+            picked = { form: form, name: pkgNameFrom(form.querySelector('input[name="package"]')) };
+          } else if (el.classList.contains('is-submitted') && picked && picked.form === form) {
+            picked = null; // submitted package screen closed: booking done
+          }
+        });
+        schedule();
+      });
+      document.querySelectorAll('.package-book-section').forEach(function (s) {
+        mo.observe(s, { attributes: true, attributeFilter: ['class'] });
+      });
+      var book = document.getElementById('book');
+      if (book) mo.observe(book, { attributes: true, attributeFilter: ['class'] });
+      mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      ['#sideDrawer', '#drawerOverlay', '.package-modal', '.vehicle-modal', '.call-text-popup', '#datePickerLayer'].forEach(function (q) {
+        document.querySelectorAll(q).forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+      });
+      // Totals / package names can change when the Google Sheet loads or the form updates.
+      document.querySelectorAll('form.booking-form .estimate-value, form.booking-form .form-status, form.booking-form .form-fields').forEach(function (el) {
+        mo.observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      });
+    }
+    document.addEventListener('change', schedule, true);
+    document.addEventListener('input', schedule, true);
+    document.addEventListener('click', function () { setTimeout(schedule, 60); }, true);
+    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('load', schedule);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule, { passive: true });
+    schedule();
+  })();
+  </script>
+  <!-- ===== NB-50 END ===== -->
 </body>
 </html>
