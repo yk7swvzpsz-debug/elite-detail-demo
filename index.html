@@ -10222,25 +10222,114 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       setSpace(show);
     }
 
+    // NB-51: the bar also stands in for the old floating pill inside the booking forms.
+    // Tied to the NB-51 style block: if that block is removed or disabled, this is off too.
+    function nb51InForms() {
+      var st = document.getElementById('nb51-hide-old-pill-style');
+      return !!(st && !st.hasAttribute('disabled'));
+    }
+
+    function popupOpen() {
+      return !!(
+        document.querySelector('.package-modal.show') ||
+        document.querySelector('.vehicle-modal.show') ||
+        document.querySelector('.call-text-popup.show') ||
+        document.querySelector('#sideDrawer.open') ||
+        document.querySelector('#drawerOverlay.show') ||
+        document.querySelector('#datePickerLayer.is-open')
+      );
+    }
+
+    // Is the form's real Estimated Total box in view, or already scrolled past above?
+    function boxView(form, scroller) {
+      var box = form && form.querySelector('.estimate-total');
+      if (!box) return { visible: false, passed: false };
+      var r = box.getBoundingClientRect();
+      if (!r.width && !r.height) return { visible: false, passed: false };
+      var top = 0;
+      var bottom = window.innerHeight || document.documentElement.clientHeight;
+      if (scroller) {
+        var sr = scroller.getBoundingClientRect();
+        top = sr.top;
+        bottom = sr.bottom;
+      }
+      return { visible: r.bottom > top && r.top < bottom, passed: r.bottom <= top };
+    }
+
+    function setSectionSpace(sec) {
+      document.querySelectorAll('.package-book-section.pkg-total-bar-space-sec').forEach(function (s) {
+        if (s !== sec) s.classList.remove('pkg-total-bar-space-sec');
+      });
+      if (sec) sec.classList.add('pkg-total-bar-space-sec');
+    }
+
+    var mode = 'page';   // 'page' | 'main' | 'package'
+
     function refresh() {
       raf = 0;
       if (picked && submitted(picked.form)) picked = null;
       var mf = mainForm();
       if (picked && mf && submitted(mf)) picked = null;
+      var book = document.getElementById('book');
+      var confirmed = !!(book && book.classList.contains('is-confirmed'));
+      var inForms = nb51InForms();
+      var openSec = document.querySelector('.package-book-section.show');
       var show = false;
-      if (picked && !anyOverlayOpen() && !mainFormOnScreen()) {
-        var book = document.getElementById('book');
-        var confirmed = !!(book && book.classList.contains('is-confirmed'));
-        var r = compute(picked.form);
-        var name = picked.name;
-        if (!confirmed && name && r && r.display && r.display !== '\u2014') {
+      var src = null;
+      var name = '';
+      var nextMode = 'page';
+      var secSpace = null;
+
+      if (openSec) {
+        // Inside a package's Book Now screen: the bar takes the old pill's place.
+        var pf = openSec.querySelector('form.booking-form');
+        if (inForms && pf && !submitted(pf) && !popupOpen()) {
+          var bv = boxView(pf, openSec);
+          if (!bv.visible && !bv.passed) {
+            src = pf;
+            name = pkgNameFrom(pf.querySelector('input[name="package"]'));
+            show = true;
+            nextMode = 'package';
+            secSpace = openSec;
+          }
+        }
+      } else if (picked && !confirmed && !popupOpen()) {
+        if (mf && mainFormOnScreen()) {
+          // Inside the main booking form: the bar takes the old pill's place.
+          if (inForms && !submitted(mf)) {
+            var mv = boxView(mf, null);
+            if (!mv.visible && !mv.passed) {
+              var sel = mf.querySelector('select[name="package"]');
+              src = (sel && sel.value) ? mf : picked.form;
+              name = (sel && sel.value) ? pkgNameFrom(sel) : picked.name;
+              show = true;
+              nextMode = 'main';
+            }
+          }
+        } else if (!mainFormOnScreen()) {
+          src = picked.form;
+          name = picked.name;
           show = true;
-          if (valEl.textContent !== r.display) valEl.textContent = r.display;
-          if (nameEl.textContent !== name) nameEl.textContent = name;
-          bar.setAttribute('aria-label', 'Estimated total ' + r.display + ' for ' + name + '. Go to the booking form');
+          nextMode = 'page';
         }
       }
+
+      if (show) {
+        var r = compute(src);
+        if (name && r && r.display && r.display !== '\u2014') {
+          if (valEl.textContent !== r.display) valEl.textContent = r.display;
+          if (nameEl.textContent !== name) nameEl.textContent = name;
+          bar.setAttribute('aria-label', nextMode === 'page'
+            ? 'Estimated total ' + r.display + ' for ' + name + '. Go to the booking form'
+            : 'Estimated total ' + r.display + ' for ' + name + '. Go to the Estimated Total');
+        } else {
+          show = false;
+        }
+      }
+      mode = show ? nextMode : 'page';
+      bar.classList.toggle('is-in-form', show && nextMode !== 'page');
       apply(show);
+      setSectionSpace(show && nextMode === 'package' ? secSpace : null);
     }
 
     function schedule() {
@@ -10295,7 +10384,34 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     }
 
     bar.addEventListener('click', function () {
-      if (!picked || !shown) return;
+      if (!shown) return;
+      if (mode === 'package' || mode === 'main') {
+        // Inside a booking form: scroll that form to its own Estimated Total / Submit area.
+        var openSec = document.querySelector('.package-book-section.show');
+        var f = mode === 'package' && openSec ? openSec.querySelector('form.booking-form') : mainForm();
+        if (!f) return;
+        var ebox = f.querySelector('.estimate-total') || f.querySelector('button[type="submit"]');
+        var esub = f.querySelector('button[type="submit"]');
+        if (!ebox) return;
+        var bTop = ebox.getBoundingClientRect().top;
+        var bBot = esub ? Math.max(esub.getBoundingClientRect().bottom, ebox.getBoundingClientRect().bottom) : ebox.getBoundingClientRect().bottom;
+        var vh2 = window.innerHeight || document.documentElement.clientHeight;
+        var beh = reduce() ? 'auto' : 'smooth';
+        if (mode === 'package') {
+          var srTop = openSec.getBoundingClientRect().top;
+          var want = srTop + Math.max(16, (vh2 - srTop - (bBot - bTop)) / 2);
+          var tgt = openSec.scrollTop + bTop - want;
+          try { openSec.scrollTo({ top: Math.max(0, Math.round(tgt)), behavior: beh }); } catch (e) { openSec.scrollTop = Math.max(0, Math.round(tgt)); }
+        } else {
+          var tp = topInset();
+          var want2 = tp + Math.max(16, (vh2 - tp - (bBot - bTop)) / 2);
+          var y2 = bTop + window.pageYOffset - want2;
+          try { window.scrollTo({ top: Math.max(0, Math.round(y2)), behavior: beh }); } catch (e) { window.scrollTo(0, Math.max(0, Math.round(y2))); }
+        }
+        schedule();
+        return;
+      }
+      if (!picked) return;
       var mf = mainForm();
       if (picked.form !== mf && picked.form.closest('.package-book-section')) {
         carryToMain(picked.form, picked.name);
@@ -10372,5 +10488,166 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   })();
   </script>
   <!-- ===== NB-50 END ===== -->
+  <!-- ===== NB-51 START: hide the old small floating estimate pill (the "EST. $125" pill on the
+       right edge of the booking forms). The NB-50 bar now follows the screen instead, including
+       inside the main form and the package Book Now screens (until the real Estimated Total box
+       is in view). The pill's own code is untouched.
+       TO RESTORE THE OLD PILL: delete everything between NB-51 START and NB-51 END.
+       (Don't use disabled on the style tag: browsers ignore it on <style>.) The NB-50 script checks this style block, so the bar also goes
+       back to staying off inside the forms. ===== -->
+  <style id="nb51-hide-old-pill-style">
+    .est-tally, .est-tally::after { display: none !important; }
+    /* Package screens sit at z-index 400, so lift the bar above them (still below pop-ups at 500+). */
+    .pkg-total-bar.estimate-total { z-index: 445; }
+    /* Room at the bottom of a package screen so the bar never covers its last content. */
+    .package-book-section.pkg-total-bar-space-sec { padding-bottom: calc(60px + 90px + env(safe-area-inset-bottom, 0px)); }
+  </style>
+  <!-- ===== NB-51 END ===== -->
+  <!-- ===== NB-52 START: agtdetail header restyled as the agtsites floating pill bar (DESKTOP >=601px only; phones unchanged). ===== -->
+  <style id="nb52-header-style">
+    @media (min-width: 601px) {
+      /* The pill: same recipe as agtsites header.top (v26) */
+      body header {
+        position: sticky;
+        top: calc(var(--demo-bar-h, 0px) + 10px);
+        width: calc(100% - 24px);
+        max-width: 1100px;
+        margin: 10px auto 0;
+        padding: 0;
+        border-radius: 20px;
+        background: rgba(20, 20, 22, 0.55);
+        -webkit-backdrop-filter: blur(14px) saturate(150%);
+        backdrop-filter: blur(14px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      body header .container.nav {
+        height: 62px;
+        padding: 0 14px 0 138px; /* left room for the Menu button, which sits inside the pill */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        column-gap: 24px;
+      }
+      body header .nav-pills-balance { display: none; }
+      body header .logo {
+        grid-column: auto;
+        justify-self: start;
+        width: auto;
+        max-width: none;
+        text-align: left;
+        font-size: 1.9rem;
+      }
+      body header .nav-pills { align-items: center; gap: 12px; }
+      /* thin vertical divider between Book and Call / Text, like agtsites .nav-div */
+      body header .nav-pills > a.nav-pill[href="#book"] { position: relative; margin-right: 13px; }
+      body header .nav-pills > a.nav-pill[href="#book"]::after {
+        content: "";
+        position: absolute;
+        right: -13px;
+        top: 50%;
+        width: 1px;
+        height: 22px;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.16);
+        pointer-events: none;
+      }
+      /* Menu button moves from the screen edge into the left side of the pill */
+      body .drawer-toggle {
+        left: calc(max(12px, (100% - 1100px) / 2) + 14px);
+        top: calc(var(--demo-bar-h, 0px) + 10px + 13px);
+      }
+      /* NB-54: no full-width strip behind the floating pill (desktop only).
+         The <header> is the pill itself and there is no outer wrapper on desktop (.site-top is
+         display: contents), but the pill still takes up its space in the page flow, so the page
+         background (#111111) showed as a full-width band between the demo banner and the hero,
+         whose top is darker purple. Pull the hero up behind the pill (by the pill's 10px gap +
+         its height) so the hero shows around and behind the pill, like agtsites.com. The hero
+         grows by the same amount and its text block is pushed down by the same amount, so the
+         car framing and the text stay exactly where they were. The demo banner stays full width.
+         TO UNDO: delete from this comment through the .hero-content rule below. */
+      .hero {
+        margin-top: calc(-10px - var(--site-header-h, 64px));
+        min-height: calc(100vh - var(--demo-bar-h, 0px) + 12px);
+        min-height: calc(100dvh - var(--demo-bar-h, 0px) + 12px);
+        min-height: calc(max(100vh, 100lvh) - var(--demo-bar-h, 0px) + 12px);
+      }
+      .hero-content { margin-top: calc(10px + var(--site-header-h, 64px)); }
+      /* NB-54 floating look: a slightly larger gap under the demo banner, a frosted glass fill
+         that is a touch more solid so the pill reads over busy content, a clearer thin rim with a
+         brighter top edge, and a soft DARK drop shadow under the pill (no glow, no light colors).
+         TO UNDO: delete from this comment through the 'body header' rule below. */
+      body header {
+        top: calc(var(--demo-bar-h, 0px) + 14px);
+        margin-top: 14px;
+        background: rgba(16, 16, 18, 0.66);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        backdrop-filter: blur(18px) saturate(160%);
+        border-color: rgba(255, 255, 255, 0.13);
+        box-shadow:
+          0 18px 40px rgba(0, 0, 0, 0.60),
+          0 4px 12px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      }
+      body .drawer-toggle { top: calc(var(--demo-bar-h, 0px) + 14px + 13px); }
+      /* hero follows the pill down by the extra 4px gap so the car and text stay where they were */
+      .hero {
+        margin-top: calc(-14px - var(--site-header-h, 64px));
+        min-height: calc(100vh - var(--demo-bar-h, 0px) + 16px);
+        min-height: calc(100dvh - var(--demo-bar-h, 0px) + 16px);
+        min-height: calc(max(100vh, 100lvh) - var(--demo-bar-h, 0px) + 16px);
+      }
+      .hero-content { margin-top: calc(14px + var(--site-header-h, 64px)); }
+    }
+      /* keep the thin divider a touch more visible on the dark pill */
+      body header .nav-pills > a.nav-pill[href="#book"]::after { background: rgba(255, 255, 255, 0.22); }
+      /* While the side menu is open it covers the pill's left side; hide the pill logo so it
+         doesn't peek out beside the menu's own AGT DETAIL title. */
+      body:has(#sideDrawer.open) header .logo { visibility: hidden; }
+    @media (min-width: 601px) and (max-width: 860px) {
+      body header .container.nav { padding-left: 128px; }
+      body header .logo { font-size: 1.6rem; }
+    }
+  </style>
+  <!-- NB-54: demo banner "This is a demo site by AGT Sites... Get this site" 1.5x bigger on desktop/tablet
+       (>=601px): text, button, paddings, gaps, radius and arrow all x1.5. Stays full width, same colors,
+       same blue halo on the button. Phones (<=600px) unchanged: at 1.5x the text wraps to 3 lines on
+       320-390px phones. The pill, Menu button and hero offsets use --demo-bar-h, which is measured from
+       the banner, so they follow the bigger banner automatically.
+       TO UNDO: delete this style block. -->
+  <style id="nb54-demo-banner-style">
+    @media (min-width: 601px) {
+      .demo-site-bar-inner { padding: 10.5px 24px; gap: 9px 21px; }
+      .demo-site-bar p { font-size: 1.26rem; }
+      .demo-site-bar-btn { padding: 7.5px 18px 9px; font-size: 1.17rem; gap: 9px; border-radius: 13.5px; }
+      .demo-site-bar-btn svg { width: 19.5px; height: 19.5px; }
+    }
+  </style>
+  <!-- ===== NB-52 END ===== -->
+  <!-- ===== NB-53 START: one uniform page background (site black #111111) on every screen width.
+       Sections that had their own darker/tinted backgrounds now use the main page color:
+       How It Works (#0c0c0c), About and What Our Clients Say (#0a0a0a), the hidden Quick Compare
+       section (#0c0c0c).
+       The hero itself is left as is: on phones its purple base shows above the car photo, so changing it
+       would draw a visible edge where the photo starts. The hero's bottom fade now ends in #111111 instead of #0c0c0c so it blends into the page.
+       Not changed: cards, form fields, buttons, package cards, Estimated Total box, the hero car photo
+       and its haze/signature lights, the hero/How It Works divider and all glows, the header pill,
+       the demo notice bar, the side menu and pop-ups.
+       TO UNDO: delete everything between NB-53 START and NB-53 END. ===== -->
+  <style id="nb53-one-color-style">
+    html, body { background-color: #111111; }
+    .how-it-works { background: #111111; }
+    .about, .owner, .testimonials { background: #111111; }
+    .comparison {
+      background: #111111;
+      border-top-color: transparent;
+      border-bottom-color: transparent;
+    }
+    .hero::after {
+      background: linear-gradient(to bottom, rgba(17,17,17,0) 0%, rgba(17,17,17,0.2) 35%, rgba(17,17,17,0.65) 70%, #111111 100%);
+    }
+  </style>
+  <!-- ===== NB-53 END ===== -->
 </body>
 </html>
