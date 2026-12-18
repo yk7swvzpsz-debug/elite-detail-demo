@@ -5195,6 +5195,9 @@
 
       function attachSwipe(el, isPackage) {
         el.addEventListener('touchstart', e => {
+          /* === SLIDER CLAMP (start) === ignore swipe-back when the touch starts inside a Before & After slider === */
+          if (e.target && e.target.closest && e.target.closest('.ba-slider')) return;
+          /* === SLIDER CLAMP (end) === */
           if (e.touches[0].clientX < 40) {
             startX = e.touches[0].clientX;
             currentView = el;
@@ -10823,7 +10826,10 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   (function () {
     var CHEVRONS = '<svg viewBox="0 0 22 14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 3 7l5 5"/><path d="M14 2l5 5-5 5"/></svg>';
 
-    function clamp(n) { return Math.max(0, Math.min(100, n)); }
+    /* === SLIDER CLAMP (start) === keep the divider between 7% and 93% so the handle never sits on the screen edge (iOS edge-swipe / swipe-back zone) === */
+    var MIN_PCT = 7, MAX_PCT = 93;
+    function clamp(n) { return Math.max(MIN_PCT, Math.min(MAX_PCT, n)); }
+    /* === SLIDER CLAMP (end) === */
 
     function setPos(frame, pct) {
       pct = clamp(pct);
@@ -10884,7 +10890,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       frame.appendChild(div);
 
       var range = document.createElement('input');
-      range.type = 'range'; range.min = '0'; range.max = '100'; range.step = '1'; range.value = '50';
+      range.type = 'range'; range.min = '7'; range.max = '93'; range.step = '1'; range.value = '50'; /* SLIDER CLAMP: 7-93 */
       range.className = 'ba-range';
       range.setAttribute('aria-label', 'Before and after comparison slider');
       frame.appendChild(range);
@@ -10952,6 +10958,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       frame.addEventListener('pointercancel', end);
       frame.addEventListener('lostpointercapture', function () { dragging = false; activeId = null; });
       frame.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      /* === SLIDER CLAMP (start) === touches that start on a slider never reach the swipe-back handler === */
+      frame.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+      /* === SLIDER CLAMP (end) === */
     }
 
     function initBaSliders() {
