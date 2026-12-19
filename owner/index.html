@@ -239,7 +239,6 @@ a.ph:focus-visible,a.addr:focus-visible{outline:2px solid #8FD3FF;outline-offset
 </style>
 </head><body>
 <div id="confirmDlg" role="dialog" aria-modal="true" aria-labelledby="cdlgText"><div class="cdlg" id="cdlgBox"><h3 id="cdlgText"></h3><div id="cdlgBody"></div><div class="acts"><button class="btn ghost" id="cdlgCancel">Cancel</button><button class="btn" id="cdlgYes"></button></div></div></div>
-<div id="soundBanner" class="sound-banner" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Tap anywhere to turn on booking sounds</span></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
 
 <div class="wrap">
@@ -643,11 +642,10 @@ document.addEventListener("click",e=>{
 });
 
 // ---------- sound + wake lock (from /orders) ----------
-let ctx=null,wake=null,audioUnlocked=false,bannerTimer=null;
+let ctx=null,wake=null,audioUnlocked=false;
 function audioRunning(){return !!ctx&&ctx.state==="running"}
 function chime(){if(!SOUND_ENABLED||!audioRunning())return;const t0=ctx.currentTime;[0,0.18,0.36,0.9,1.08,1.26].forEach((d,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=[880,1175,1568][i%3];g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.5,t0+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.16);o.connect(g);g.connect(ctx.destination);o.start(t0+d);o.stop(t0+d+0.18)})}
 async function keepAwake(){try{if("wakeLock" in navigator)wake=await navigator.wakeLock.request("screen")}catch(e){}}
-function updateBanner(){if(!SOUND_ENABLED){$("#soundBanner").hidden=true;return}const locked=!audioRunning();$("#soundBanner").hidden=!(locked&&!$("#app").hidden)}
 async function unlockAudio(){
   if(!SOUND_ENABLED)return;
   try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
@@ -655,15 +653,15 @@ async function unlockAudio(){
     const buf=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start(0);
   }catch(e){}
   if(audioRunning()&&!audioUnlocked){audioUnlocked=true;keepAwake()}
-  updateBanner();
+  
 }
 if(SOUND_ENABLED){["pointerdown","touchend","mousedown","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
-$("#soundBanner").addEventListener("click",unlockAudio);bannerTimer=setInterval(updateBanner,2000)}else{$("#soundBanner").hidden=true}
+}
 const REPEAT_MS=10*60*1000;let lastChimeAt=Date.now();
 function chimeAndMark(){const played=audioRunning();chime();if(played)lastChimeAt=Date.now()}
 if(SOUND_ENABLED)setInterval(()=>{if(bookings.some(isNew)&&Date.now()-lastChimeAt>=REPEAT_MS&&audioRunning())chimeAndMark()},15000);
 function alertNew(){if(SOUND_ENABLED)chimeAndMark();if(navigator.vibrate)navigator.vibrate([200,100,200])}
-document.addEventListener("visibilitychange",async()=>{if(!document.hidden){if(SOUND_ENABLED&&ctx&&ctx.state!=="running"){try{await ctx.resume()}catch(e){}}updateBanner();if(audioRunning())keepAwake()}});
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden){if(SOUND_ENABLED&&ctx&&ctx.state!=="running"){try{await ctx.resume()}catch(e){}}if(audioRunning())keepAwake()}});
 
 // ---------- Schedule / Blocked Times ----------
 let schedOpen=false, blkMode="day";
@@ -744,7 +742,7 @@ async function boot(){
     $("#modePill").textContent="Demo mode · sample bookings";
     $("#app").hidden=false; $("#login").hidden=true;
     $("#outBtn").hidden=true;
-    await reload(); updateBanner();
+    await reload(); 
     return;
   }
   // Supabase mode
