@@ -1,0 +1,637 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A0A0B"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="AGT Bookings"><link rel="icon" href="data:,"><title>Bookings · AGT Detail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="agt.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ===== Base tokens/styles copied from /orders/agt.css so this page also works standalone over file:// ===== */
+:root{--bg:#0A0A0B;--card:#141418;--line:#23232a;--ice:#8FD3FF;--ice-d:#4fa6d9;--text:#F4F6F8;--muted:#9aa3ad;--red:#ff4d4d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ice)}
+.agt{font-family:"Pirata One",serif;letter-spacing:.5px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px calc(60px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(143,211,255,.45);background:rgba(143,211,255,.1);color:var(--ice);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+h1{font-size:40px;line-height:1.05;margin:22px 0 6px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+.btn{appearance:none;border:0;border-radius:14px;background:var(--ice);color:#06131c;font-weight:800;font-size:16px;padding:13px 18px;box-shadow:0 5px 0 var(--ice-d),0 8px 18px rgba(143,211,255,.18);transition:transform .06s,box-shadow .06s;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ice-d)}
+.btn[disabled]{opacity:.5}
+.btn.ghost{background:#1d1d23;color:var(--text);box-shadow:0 5px 0 #000}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input,textarea,select{width:100%;background:#0d0d10;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:16px;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ice)}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%239aa3ad' stroke-width='1.8'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+input[type=date],input[type=time]{min-height:48px;color-scheme:dark}
+.err{color:#ff8a8a;font-size:14px;min-height:18px;margin-top:10px}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+.foot .agt{font-size:16px;color:var(--ice)}
+.center{text-align:center}
+[hidden]{display:none!important}
+
+/* ===== Card + pulse: EXACT from /orders/index.html ===== */
+.ord{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.ord.unconfirmed{border-color:rgba(143,211,255,.55);animation:breathe 2.8s ease-in-out infinite;cursor:pointer;will-change:background-color,box-shadow,transform}
+@keyframes breathe{0%,100%{background-color:#141418;border-color:rgba(143,211,255,.30);box-shadow:0 0 0 0 rgba(143,211,255,0);transform:scale(1)}50%{background-color:#2f4a5c;border-color:#8FD3FF;box-shadow:0 0 0 2px rgba(143,211,255,.40),0 0 38px 8px rgba(143,211,255,.34);transform:scale(1.008)}}
+@media (prefers-reduced-motion: reduce){.ord.unconfirmed{animation:none;border-color:#8FD3FF;background-color:#2f4a5c}}
+.ord .tap{font-size:13px;color:var(--ice);margin-top:6px;opacity:.85}
+.sound-banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:85;box-sizing:border-box;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:13px 20px;border-radius:28px;background:#8FD3FF;color:#06131c;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 5px 0 #4fa6d9;cursor:pointer;animation:bannerIn .25s ease-out}
+.sound-banner svg{width:22px;height:22px;flex:none}.sound-banner span{text-wrap:balance;line-height:1.25}@media (max-width:480px){.sound-banner{width:max-content;max-width:calc(100% - 24px);font-size:15px;padding:11px 18px}}
+@keyframes bannerIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translateX(-50%)}}
+#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,calc(-50% + 12px));background:#8FD3FF;color:#06131c;font-weight:800;font-size:20px;padding:14px 26px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;z-index:80;white-space:nowrap;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px)}
+#toast.show{opacity:1;transform:translate(-50%,-50%)}
+#toast.action{pointer-events:auto}
+#toast span{white-space:normal;text-align:center;line-height:1.25}
+#toast button{appearance:none;border:0;background:#06131c;color:#8FD3FF;font:inherit;font-size:16px;font-weight:800;border-radius:999px;padding:8px 14px;cursor:pointer;flex:none}
+@media (max-width:480px){#toast{font-size:17px;padding:12px 20px}}
+.ord .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hd>div:first-child{min-width:0}.ord .tm{flex:none}
+.ord .who{font-size:24px;font-weight:800}
+.ord .ph{font-size:18px;color:var(--ice);text-decoration:none;font-weight:600}
+.ord .tm{color:var(--muted);font-size:15px;text-align:right}
+.ord .big{font-size:30px;font-weight:800;color:#fff}
+.ord ul{list-style:none;padding:0;margin:10px 0}
+.ord li{font-size:19px;padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.ord li b{color:var(--ice);min-width:34px}
+.ord .opts{font-size:16px;color:var(--ice);margin-top:3px;font-weight:600}
+.ord .inote{font-size:16px;color:#ffd38f;margin-top:3px}
+.ord .note{background:rgba(143,211,255,.08);border-left:3px solid var(--ice);padding:10px 12px;border-radius:8px;font-size:17px;margin-bottom:12px}
+.ord .act{display:flex;justify-content:space-between;align-items:center;gap:12px}
+details{margin-top:24px}
+summary{font-size:18px;font-weight:700;color:var(--muted);padding:10px 0;cursor:pointer}
+.done .ord{opacity:.6;padding:12px 16px}
+.done .ord .who{font-size:18px}.done .ord .big{font-size:20px}.done .ord li{font-size:15px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.live i{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block}
+.live.ok i{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.live.bad{color:#ff8a80;font-weight:700}.live.bad i{background:#ff4d4f;box-shadow:0 0 8px #ff4d4f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 18px}
+
+.glass{appearance:none;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(143,211,255,.32);background:rgba(143,211,255,.08);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);color:var(--ice);border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.35);transition:background .15s,transform .06s;text-decoration:none}
+.glass:active{transform:translateY(1px);background:rgba(143,211,255,.16)}
+.glass svg{width:17px;height:17px}
+.row .spacer{flex:1}
+#past,#sched{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column}
+#past.open,#sched.open{display:flex}
+.mm-hint{color:var(--muted);font-size:15px;margin:4px 0 14px;line-height:1.4}
+.mm-cat{margin:18px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ice)}
+.mm-row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.ph-top{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);background:rgba(10,10,11,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ph-in{max-width:860px;margin:0 auto}
+.ph-row{display:flex;align-items:center;gap:12px}
+.ph-row h2{flex:1;margin:0;font-size:26px;letter-spacing:-.3px}
+.ph-search{position:relative;margin-top:12px}
+.ph-search input{padding-left:42px;border-radius:14px;background:#111115}
+.ph-search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--muted)}
+.ph-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 16px calc(40px + env(safe-area-inset-bottom))}
+.ph-list{max-width:860px;margin:0 auto}
+.day{position:sticky;top:0;z-index:2;background:var(--bg);padding:18px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);display:flex;justify-content:space-between}
+.day small{color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none;font-size:13px}
+.po{border:1px solid var(--line);background:var(--card);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.po-h{display:grid;grid-template-columns:52px 74px 1fr auto auto;gap:10px;align-items:center;padding:13px 14px;cursor:pointer}
+.po-h .n{color:var(--ice);font-weight:800}
+.po-h .t{color:var(--muted);font-size:14px}
+.po-h .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-h .tot{font-weight:800;color:#fff}
+.st{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st.new{color:var(--ice);border-color:rgba(143,211,255,.45)}
+.st.done{color:#3ddc84;border-color:rgba(61,220,132,.45)}
+.st.canc{color:#ff8a80;border-color:rgba(255,77,79,.5)}
+.po-d{display:none;padding:4px 14px 14px;border-top:1px solid var(--line)}
+.po.open .po-d{display:block}
+.po-d .ph{font-size:17px;color:var(--ice);text-decoration:none;font-weight:600;display:inline-block;margin-top:10px}
+.po-d ul{list-style:none;padding:0;margin:8px 0}
+.po-d li{font-size:17px;padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.po-d li span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.po-d .opts{font-size:15px;color:var(--ice);margin-top:2px;font-weight:600}
+.po-d .note{background:rgba(143,211,255,.08);border-left:3px solid var(--ice);padding:8px 10px;border-radius:8px;margin-top:8px}
+.po-d .tot2{display:flex;justify-content:space-between;font-weight:800;font-size:19px;margin-top:10px;color:#fff}
+.ph-empty{color:var(--muted);text-align:center;padding:40px 0;font-size:17px}
+@media (max-width:520px){.po-h{grid-template-columns:44px 1fr auto;grid-template-areas:"n nm tot" "n t st";row-gap:3px}.po-h .n{grid-area:n}.po-h .nm{grid-area:nm}.po-h .tot{grid-area:tot}.po-h .t{grid-area:t}.po-h .st{grid-area:st;justify-self:end}}
+
+/* ===== Confirmation popup: EXACT from /orders/index.html (#confirmDlg) ===== */
+#confirmDlg{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#confirmDlg.open{display:flex}
+.cdlg{width:100%;max-width:420px;border-radius:24px;padding:28px 22px 22px;text-align:center;border:1px solid rgba(143,211,255,.28);background:rgba(22,22,27,.82);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.55);animation:cdlgIn .18s ease-out}
+@keyframes cdlgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.cdlg h3{margin:0 0 22px;font-size:24px;font-weight:800;letter-spacing:-.2px}
+.cdlg .acts{display:flex;gap:12px}
+.cdlg .acts .btn{flex:1;font-size:18px;padding:16px 12px;border-radius:16px}
+.cdlg.danger #cdlgYes{background:#ff5a5f;color:#fff;box-shadow:0 5px 0 #b3262b,0 8px 18px rgba(255,90,95,.18)}
+.cdlg.danger #cdlgYes:active{box-shadow:0 1px 0 #b3262b}
+
+/* ===== Booking card additions (detailer) ===== */
+.req-lbl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);margin-bottom:2px}
+.when{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#101014;color:inherit;text-decoration:none;cursor:pointer}
+.when .wt{font-size:17px;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.2px;white-space:nowrap}
+.when .wd{font-size:14px;color:var(--muted);margin-top:3px}
+.calbtn{justify-content:center;flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(143,211,255,.45);background:rgba(143,211,255,.1);color:var(--ice);border-radius:999px;padding:8px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.calbtn svg{width:15px;height:15px}
+.when:active{background:#16161b}
+.pills{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center}.pills .ph{width:100%}.pills .ph{margin-right:2px;white-space:nowrap;font-size:16px}.pills .mini{padding:5px 9px;font-size:13px}
+.mini{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#1a1a20;color:var(--text);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;text-decoration:none}
+.mini svg{width:15px;height:15px;color:var(--ice)}
+.addr{display:flex;align-items:flex-start;gap:8px;color:var(--ice);text-decoration:none;font-size:17px;font-weight:600;margin:0 0 12px;line-height:1.3}
+.addr svg{width:18px;height:18px;flex:none;margin-top:2px}
+.addr small{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:1px}
+.bst{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid rgba(61,220,132,.45);color:#3ddc84;display:inline-block;margin-bottom:4px}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.acts2 .btn{font-size:15px;padding:12px 16px}
+.btn.cancel{background:#1d1d23;color:#ff8a80;box-shadow:0 5px 0 #000}
+.ord li .pr{margin-left:auto;color:#fff;font-weight:700;white-space:nowrap}
+.ord li .veh{color:var(--muted);font-size:.75em;font-weight:600}
+.sec-h{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);margin:18px 2px 10px;display:flex;justify-content:space-between}
+.sec-h small{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:600}
+.demo-btn{padding:7px 12px;font-size:13px}
+
+/* ===== Schedule / Blocked Times drawer ===== */
+.blk{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:8px}.blk-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.blk-top .bt{min-width:0;line-height:1.3}.blk-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.blk-sub .bs{min-width:0;flex:1 1 auto}.blk .tag,.blk .rm{flex-shrink:0}
+.blk .bi{flex:1;min-width:0}
+.blk .bt{font-size:16px;font-weight:700;white-space:nowrap}.blk .tag,.blk .rm{flex:none}.blk .bi{min-width:0}
+.blk .bs{font-size:14px;color:var(--muted);margin-top:2px}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.bk{color:var(--ice);border-color:rgba(143,211,255,.45)}
+.tag.mn{color:#ffd38f;border-color:rgba(255,211,143,.45)}
+.rm{appearance:none;border:1px solid rgba(255,77,79,.5);background:rgba(255,77,79,.08);color:#ff8a80;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.mform{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px 16px;margin-bottom:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);padding:10px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--ice);color:#06131c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mform .btn{width:100%;margin-top:16px;font-size:17px}
+.wrap h1{font-size:34px;margin:14px 0 4px}.wrap .sub{margin-bottom:12px}.sec-h{margin:12px 2px 8px}.ord{padding:14px}.when{padding:10px 12px;margin:10px 0 2px}.when>div{min-width:0}.when .wd{font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.when .calbtn{padding:6px 10px}.ord .note{margin-bottom:10px;padding:8px 10px}.addr{margin-bottom:10px}
+</style>
+</head><body>
+<div id="confirmDlg" role="dialog" aria-modal="true" aria-labelledby="cdlgText"><div class="cdlg" id="cdlgBox"><h3 id="cdlgText"></h3><div id="cdlgBody"></div><div class="acts"><button class="btn ghost" id="cdlgCancel">Cancel</button><button class="btn" id="cdlgYes"></button></div></div></div>
+<div id="soundBanner" class="sound-banner" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Tap anywhere to turn on booking sounds</span></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
+
+<div class="wrap">
+  <div class="top"><span class="pill"><span class="dot"></span><span id="modePill">Demo mode · sample bookings</span></span>
+  <button class="glass demo-btn" id="testBtn" type="button">+ Test Booking</button></div>
+
+  <!-- Login screen: hidden in demo mode; shown by the Supabase data layer when DATA_MODE = "supabase" and there is no session -->
+  <div id="login" hidden>
+    <h1>Sign in</h1>
+    <p class="sub">AGT Detail · Owner bookings</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <button class="btn" id="lbtn" style="width:100%;font-size:18px;margin-top:6px">Sign in</button>
+  </div>
+
+  <div id="app" hidden>
+    <p class="sub" style="margin:22px 0 0;font-size:18px;color:var(--ice);font-weight:700">AGT Detail</p>
+    <h1 style="margin-top:4px">Live bookings</h1>
+    <div class="row">
+      <span class="live ok" id="live"><i></i><span>Live</span></span><span class="spacer"></span>
+      <button class="glass" id="schedBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Schedule</span></button>
+      <button class="glass" id="pastBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Past</span></button>
+    </div>
+    <div class="sec-h"><span>New requests</span><small id="newCnt"></small></div>
+    <div id="newList"></div>
+    <div class="sec-h"><span>Upcoming · confirmed</span><small id="upCnt"></small></div>
+    <div id="upList"></div>
+    <details class="done"><summary>Done today (<span id="doneCnt">0</span>)</summary><div id="doneList"></div></details>
+    <div class="center" style="margin-top:30px"><button class="btn ghost" id="outBtn">Sign out</button></div>
+    <div class="center" style="margin-top:14px" id="resetWrap"><button class="glass demo-btn" id="resetBtn" type="button">Reset demo data</button></div>
+  </div>
+  <div class="foot"><span class="agt">AGT</span> Sites</div>
+</div>
+
+<!-- Schedule / Blocked Times drawer (replaces the restaurant Menu Manager drawer) -->
+<div id="sched" role="dialog" aria-modal="true" aria-labelledby="schedTitle">
+  <div class="ph-top"><div class="ph-in">
+    <div class="ph-row"><button class="glass" id="schedBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Bookings</span></button><h2 id="schedTitle">Schedule</h2></div>
+  </div></div>
+  <div class="ph-body"><div class="ph-in">
+    <p class="mm-hint">Blocked times are hidden from customers on your booking calendar. Confirming a booking blocks its time automatically.</p>
+    <div class="mm-cat">Blocked times</div>
+    <div id="blkList"></div>
+    <div class="mm-cat">Block off time</div>
+    <div class="mform">
+      <div class="seg" role="tablist"><button type="button" class="on" data-mode="day" id="segDay">Full day</button><button type="button" data-mode="window" id="segWin">Time window</button></div>
+      <label for="blkDate">Date</label><input id="blkDate" type="date">
+      <div class="two" id="winRow" hidden><div><label for="blkStart">From</label><select id="blkStart"></select></div><div><label for="blkEnd">To</label><select id="blkEnd"></select></div></div>
+      <label for="blkNote">Reason</label><input id="blkNote" type="text" placeholder="e.g. Day off, dentist" maxlength="60">
+      <div class="err" id="blkErr"></div>
+      <button class="btn" id="blkAdd" type="button">Block this time</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- Past bookings drawer -->
+<div id="past" role="dialog" aria-modal="true" aria-labelledby="pastTitle">
+  <div class="ph-top"><div class="ph-in">
+    <div class="ph-row"><button class="glass" id="pastBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Bookings</span></button><h2 id="pastTitle">Past bookings</h2></div>
+    <div class="ph-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pastQ" type="search" autocomplete="off" placeholder="Search by #, name, phone or package"></div>
+  </div></div>
+  <div class="ph-body"><div class="ph-list" id="pastList"></div></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   AGT Detail · Owner bookings ("back door")  — modeled on /orders/index.html
+   DATA_MODE:
+     "demo"     -> sample bookings + blocks kept in localStorage (no login)
+     "supabase" -> real backend (hooks below; not wired until the UI is approved)
+   ===================================================================== */
+const DATA_MODE = (new URLSearchParams(location.search).get("mode") === "supabase") ? "supabase" : "demo";
+const SUPABASE_CFG = { url: "https://dyvzjxnlzhgqfxnsifrc.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5dnpqeG5semhncWZ4bnNpZnJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTQyNDEsImV4cCI6MjExMzE5MDI0MX0.-FIeyvhZYk2GoTSDvU2ROKHSK0yWxGCJaYDJfRqRTdo" };
+const TZ = "America/Los_Angeles";
+const STORE_KEY = "agt_detail_owner_demo_v1";
+const SOUND_ENABLED = true; // chime + "Tap to enable sound" banner (restaurant screen currently has this flag off)
+const $ = s => document.querySelector(s);
+const money = c => "$" + (c/100).toFixed(c % 100 ? 2 : 0);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- date helpers (all in LA time) ----------
+function dayKey(d){return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+function addDays(key,n){const [Y,M,D]=key.split("-").map(Number);const d=new Date(Date.UTC(Y,M-1,D+n,12));return d.toISOString().slice(0,10)}
+function keyDate(key){const [Y,M,D]=key.split("-").map(Number);return new Date(Date.UTC(Y,M-1,D,12))}
+function fmtDay(key,long){return keyDate(key).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})}
+function fmtDayLong(key){return keyDate(key).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"})}
+const TODAY = () => dayKey(new Date());
+function t2m(t){const m=String(t).match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return 0;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]}
+function m2t(m){let h=Math.floor(m/60),mm=m%60;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(mm).padStart(2,"0")+" "+ap}
+function h24(t){const m=Math.round(t2m(t));return String(Math.floor(m/60)).padStart(2,"0")+String(m%60).padStart(2,"0")+"00"}
+const TIMES=[];for(let m=7*60;m<=20*60;m+=30)TIMES.push(m2t(m));
+
+// ---------- AGT Detail catalog (same as agtdetail.com) ----------
+const PKG_HOURS = {"Silver":2,"Gold":3,"Platinum":4};
+
+// ---------- Seed data (demo) ----------
+function seed(){
+  const t=TODAY();
+  const B=(id,o)=>Object.assign({id,status:"new",confirmed_at:null,done_at:null,cancelled_at:null,addons:[],notes:"",address:""},o);
+  const bookings=[
+    B(104,{created_at:new Date(Date.now()-18*60000).toISOString(),customer_name:"Marcus R.",customer_phone:"(310) 555-0142",vehicle:"Compact SUV",vehicle_extra:2000,package_name:"Gold",package_price:7500,addons:[{name:"Pet Hair Removal",price:1500}],date:addDays(t,1),time:"10:00 AM",address:"1420 Cabrillo Ave, Torrance, CA 90501",notes:"Two dogs, lots of hair in the back seat. Gate code 4412.",total_cents:11000}),
+    B(103,{created_at:new Date(Date.now()-26*3600000).toISOString(),status:"confirmed",confirmed_at:new Date(Date.now()-25*3600000).toISOString(),customer_name:"Jasmine T.",customer_phone:"(424) 555-0198",vehicle:"Sedan",vehicle_extra:0,package_name:"Silver",package_price:5500,addons:[],date:addDays(t,2),time:"1:00 PM",address:"88 Pier Ave, Hermosa Beach, CA 90254",notes:"Park in the driveway.",total_cents:5500}),
+    B(102,{created_at:new Date(Date.now()-50*3600000).toISOString(),status:"confirmed",confirmed_at:new Date(Date.now()-49*3600000).toISOString(),customer_name:"David L.",customer_phone:"(213) 555-0173",vehicle:"Truck",vehicle_extra:6000,package_name:"Platinum",package_price:15000,addons:[{name:"Shampoo Mats",price:4000}],date:addDays(t,4),time:"9:00 AM",address:"2301 W 190th St, Torrance, CA 90504",notes:"",total_cents:25000}),
+    B(101,{created_at:new Date(Date.now()-3*86400000).toISOString(),status:"done",confirmed_at:new Date(Date.now()-3*86400000+3600000).toISOString(),done_at:new Date(Date.now()-2*86400000).toISOString(),customer_name:"Priya S.",customer_phone:"(562) 555-0116",vehicle:"Large SUV",vehicle_extra:4000,package_name:"Gold",package_price:7500,addons:[{name:"Baby Car Seat Cleaning",price:3000}],date:addDays(t,-2),time:"11:00 AM",address:"515 Avenue I, Redondo Beach, CA 90277",notes:"",total_cents:14500}),
+    B(100,{created_at:new Date(Date.now()-5*86400000).toISOString(),status:"done",confirmed_at:new Date(Date.now()-5*86400000+1800000).toISOString(),done_at:new Date(Date.now()-4*86400000).toISOString(),customer_name:"Tony M.",customer_phone:"(310) 555-0165",vehicle:"Sedan",vehicle_extra:0,package_name:"Silver",package_price:5500,addons:[],date:addDays(t,-4),time:"3:00 PM",address:"701 S Pacific Coast Hwy, Redondo Beach, CA 90277",notes:"",total_cents:5500})
+  ];
+  const blocks=[];let bid=1;
+  for(const b of bookings){if(b.status==="confirmed")blocks.push(bookingBlock(b,bid++))}
+  blocks.push({id:bid++,kind:"manual",date:addDays(t,6),full_day:true,start:null,end:null,note:"Day off",created_at:new Date().toISOString()});
+  return {v:1,nextId:105,nextBlockId:bid,bookings,blocks};
+}
+function bookingBlock(b,id){const s=t2m(b.time);return {id,kind:"booking",booking_id:b.id,date:b.date,full_day:false,start:b.time,end:m2t(s+60*(PKG_HOURS[b.package_name]||3)),customer_name:b.customer_name,created_at:new Date().toISOString()}}
+
+// =====================================================================
+// DATA LAYER — one interface, two backends
+// =====================================================================
+const DemoStore = {
+  data:null,
+  load(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY)||"null");if(s&&s.v===1){this.data=s;return}}catch(e){}this.data=seed();this.save()},
+  save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(this.data))}catch(e){}},
+  reset(){this.data=seed();this.save()},
+  async listBookings(){return this.data.bookings.slice()},
+  async listBlocks(){return this.data.blocks.slice()},
+  async updateBooking(id,patch){const b=this.data.bookings.find(x=>x.id===id);if(b)Object.assign(b,patch);this.save();return b},
+  async insertBooking(b){b.id=this.data.nextId++;this.data.bookings.unshift(b);this.save();return b},
+  async addBlock(bl){bl.id=this.data.nextBlockId++;this.data.blocks.push(bl);this.save();return bl},
+  async removeBlock(id){this.data.blocks=this.data.blocks.filter(x=>x.id!==id);this.save()},
+  async removeBlocksForBooking(bid){this.data.blocks=this.data.blocks.filter(x=>x.booking_id!==bid);this.save()},
+  subscribe(){ /* demo: no realtime; "+ Test Booking" simulates an incoming request */ }
+};
+/* Supabase layout (planned, mirrors the restaurant's orders/restaurant_owners + RLS):
+   tables: businesses, business_owners(user_id,business_id),
+           bookings(id,business_id,customer_name,customer_phone,vehicle,package_name,addons jsonb,date,time,address,notes,total_cents,status,confirmed_at,done_at,cancelled_at,created_at),
+           blocked_times(id,business_id,kind 'booking'|'manual',booking_id,date,full_day,start,end,note,customer_name)
+   RPCs (security definer, owner-checked): owner_confirm_booking(p_id)  -> sets confirmed + inserts booking block atomically
+                                           owner_cancel_booking(p_id)   -> sets cancelled + deletes its block
+   realtime: postgres_changes INSERT/UPDATE on bookings filtered by business_id  */
+const SupabaseStore = {
+  sb:null,
+  async init(){ if(!SUPABASE_CFG.url) throw new Error("Supabase not configured yet"); this.sb=window.supabase.createClient(SUPABASE_CFG.url,SUPABASE_CFG.anonKey); },
+  async session(){ const {data}=await this.sb.auth.getSession(); return data.session },
+  async signIn(email,pw){ return this.sb.auth.signInWithPassword({email,password:pw}) },
+  async signOut(){ await this.sb.auth.signOut() },
+  async listBookings(){
+    const {data,error}=await this.sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(200);
+    if(error)throw error;
+    return (data||[]).map(r=>{
+      const totMatch=String(r.estimated_total||"").replace(/,/g,"").match(/(\d+(?:\.\d+)?)/);
+      const totCents=r.total_cents!=null?r.total_cents:(totMatch?Math.round(Number(totMatch[1])*100):0);
+      const addons=Array.isArray(r.addons)?r.addons.map(a=>typeof a==="string"?{name:a,price:0}:a):[];
+      return {
+        ...r,
+        customer_phone: r.customer_phone || r.phone || "",
+        package_name: r.package_name || String(r.package||"").split("|")[0].trim() || "Detail",
+        package_price: r.package_price != null ? r.package_price : totCents,
+        date: r.date || r.preferred_date || TODAY(),
+        time: r.time || r.preferred_time || "9:00 AM",
+        total_cents: totCents,
+        addons
+      };
+    });
+  },
+  async listBlocks(){ const {data,error}=await this.sb.from("blocked_times").select("*").order("date"); if(error)throw error; return (data||[]).map(b=>({...b, start:b.start||b.start_time||"", end:b.end||b.end_time||""})) },
+  async updateBooking(id,patch){ const {data,error}=await this.sb.from("bookings").update(patch).eq("id",id).select().single(); if(error)throw error; return data },
+  async addBlock(bl){ const row={client_slug:"agtdetail",kind:bl.kind||"manual",booking_id:bl.booking_id||null,date:bl.date,full_day:!!bl.full_day,start_time:bl.start||"",end_time:bl.end||"",note:bl.note||"",customer_name:bl.customer_name||""}; const {data,error}=await this.sb.from("blocked_times").insert(row).select().single(); if(error)throw error; return {...data,start:data.start_time,end:data.end_time} },
+  async removeBlock(id){ const {error}=await this.sb.from("blocked_times").delete().eq("id",id); if(error)throw error },
+  async removeBlocksForBooking(bid){ const {error}=await this.sb.from("blocked_times").delete().eq("booking_id",bid); if(error)throw error },
+  subscribe(onChange){ this.sb.channel("bookings-live").on("postgres_changes",{event:"*",schema:"public",table:"bookings"},onChange).subscribe() }
+};
+const DB = DATA_MODE === "supabase" ? SupabaseStore : DemoStore;
+
+// ---------- state ----------
+let bookings=[], blocks=[];
+const isNew = b => (b.status==="new" || b.status==="Pending" || b.status==="pending") && !b.confirmed_at;
+async function reload(){ bookings=await DB.listBookings(); blocks=await DB.listBlocks(); bookings.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)); render(); if(schedOpen)renderSched(); if(pastOpen)renderPast(); }
+const find = id => bookings.find(b=>b.id===id);
+
+// ---------- Add to Calendar (.ics, RFC 5545) ----------
+function icsEsc(s){return String(s??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function icsFold(line){ // fold at 75 octets
+  const enc=new TextEncoder(); let out="",cur="",len=0;
+  for(const ch of line){const n=enc.encode(ch).length; if(len+n>74){out+=cur+"\r\n ";cur="";len=1} cur+=ch; len+=n}
+  return out+cur;
+}
+function buildICS(b){
+  const hours=PKG_HOURS[b.package_name]||3, s=t2m(b.time), e=s+hours*60;
+  const d=b.date.replace(/-/g,"");
+  const endDay = e>=1440 ? addDays(b.date,1).replace(/-/g,"") : d;
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")
+  const addonTxt=(b.addons||[]).length ? b.addons.map(a=>a.name+" +"+money(a.price)).join(", ") : "None";
+  const desc=["Customer: "+b.customer_name,"Phone: "+b.customer_phone,"Vehicle: "+b.vehicle,"Package: "+b.package_name+" Detail — "+money(b.package_price),"Add-ons: "+addonTxt,"Estimated total: "+money(b.total_cents),b.notes?"Notes: "+b.notes:"",  "Booking #"+b.id+" · AGT Detail"].filter(Boolean).join("\n");
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AGT Sites//AGT Detail Bookings//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+    "UID:agt-detail-booking-"+b.id+"@agtdetail.com","DTSTAMP:"+stamp,
+    "DTSTART:"+d+"T"+h24(b.time),"DTEND:"+endDay+"T"+h24(m2t(e%1440)),
+    "SUMMARY:"+icsEsc(b.package_name+" Detail — "+b.customer_name+" ("+b.vehicle+")"),
+    "LOCATION:"+icsEsc(b.address||""),"DESCRIPTION:"+icsEsc(desc),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Upcoming detail: "+b.customer_name),"TRIGGER:-PT1H","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"];
+  return lines.map(icsFold).join("\r\n")+"\r\n";
+}
+function addToCalendar(b){
+  const ics=buildICS(b);
+  const name="AGT-Detail-"+b.date+"-"+b.customer_name.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".ics";
+  const ua=navigator.userAgent||""; const iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  window.__lastICS={name,ics}; // for testing
+  if(iOS){ // Safari opens the native "Add to Calendar" sheet from a text/calendar data URI
+    location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics); return;
+  }
+  const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"}); const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+
+// ---------- cards ----------
+const I={phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+ msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v4M10 16h4"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>'};
+const telHref = p => "tel:"+String(p).replace(/[^\d+]/g,"");
+const smsHref = p => "sms:"+String(p).replace(/[^\d+]/g,"");
+const mapHref = a => "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a);
+function slotLabel(b){return fmtDay(b.date)+" · "+b.time}
+function digits(p){return String(p||"").replace(/\D/g,"")}
+
+function card(b){
+  const unconf=isNew(b);
+  const req=new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:TZ});
+  const hours=PKG_HOURS[b.package_name]||3;
+  let h='<div class="ord'+(unconf?' unconfirmed':'')+'" data-id="'+b.id+'">';
+  h+='<div class="hd"><div><div class="who">'+esc(b.customer_name)+'</div><div class="pills"><a class="ph" href="'+telHref(b.customer_phone)+'">'+esc(b.customer_phone)+'</a>'+'<a class="mini" href="'+telHref(b.customer_phone)+'">'+I.phone+'Call</a><a class="mini" href="'+smsHref(b.customer_phone)+'">'+I.msg+'Text</a></div></div>'+
+     '<div class="tm">'+(b.status==="confirmed"?'<span class="bst">Confirmed</span><br>':'')+'#'+b.id+'<br><span style="font-size:12.5px">'+esc(new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",timeZone:TZ}))+'</span>'+(unconf?'<div class="tap">Tap to confirm</div>':'')+'</div></div>';
+  h+='<a class="when" href="#" data-cal="'+b.id+'" aria-label="Add '+esc(slotLabel(b))+' to calendar"><div><div class="wt">'+esc(slotLabel(b))+'</div><div class="wd"><span>'+fmtDayLong(b.date)+'</span><span class="calbtn">'+I.cal+'Add to Calendar</span></div></div></a>';
+  h+='<ul><li><span>'+esc(b.package_name)+' Detail</span><span class="pr">'+money(b.package_price)+'</span></li>'+
+     '<li><span>'+esc(b.vehicle)+(b.vehicle_extra?' <span class="veh">vehicle size</span>':'')+'</span>'+(b.vehicle_extra?'<span class="pr">+'+money(b.vehicle_extra)+'</span>':'')+'</li>'+
+     (b.addons||[]).map(a=>'<li><span>'+esc(a.name)+' <span class="veh">add-on</span></span><span class="pr">+'+money(a.price)+'</span></li>').join("")+'</ul>';
+  if(b.address)h+='<a class="addr" href="'+mapHref(b.address)+'" target="_blank" rel="noopener">'+I.pin+'<span>'+esc(b.address)+'<small>Tap for directions</small></span></a>';
+  if(b.notes)h+='<div class="note"><b>Notes:</b> '+esc(b.notes)+'</div>';
+  h+='<div class="act"><div class="big">'+money(b.total_cents)+'</div><div class="acts2">';
+  if(unconf) h+='<button class="btn ghost" data-cancel="'+b.id+'">Decline</button><button class="btn" data-confirm="'+b.id+'">Confirm</button>';
+  else if(b.status==="confirmed") h+='<button class="btn cancel" data-cancel="'+b.id+'">Cancel</button><button class="btn" data-done="'+b.id+'">Mark Done</button>';
+  else if(b.status==="done") h+='<button class="btn ghost" data-undo="'+b.id+'">Undo</button>';
+  h+='</div></div></div>';
+  return h;
+}
+function render(){
+  const nw=bookings.filter(isNew), up=bookings.filter(b=>b.status==="confirmed"), dn=bookings.filter(b=>b.status==="done"&&dayKey(new Date(b.done_at||b.created_at))===TODAY());
+  $("#newList").innerHTML=nw.length?nw.map(card).join(""):'<p class="sub" style="font-size:17px">No new requests right now</p>';
+  $("#upList").innerHTML=up.length?up.map(card).join(""):'<p class="sub" style="font-size:17px">No confirmed appointments yet</p>';
+  $("#newCnt").textContent=nw.length?nw.length+" waiting":""; $("#upCnt").textContent=up.length?up.length:"";
+  $("#doneList").innerHTML=dn.map(card).join(""); $("#doneCnt").textContent=dn.length;
+}
+
+// ---------- toast (restaurant style, optional Undo action) ----------
+let toastT=null, toastUndoFn=null;
+function toast(msg,undoFn,ms){const t=$("#toast");$("#toastMsg").textContent=msg;toastUndoFn=undoFn||null;$("#toastUndo").hidden=!undoFn;t.classList.toggle("action",!!undoFn);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove("show");toastUndoFn=null},ms||(undoFn?6000:2600))}
+$("#toastUndo").onclick=()=>{const f=toastUndoFn;$("#toast").classList.remove("show");toastUndoFn=null;if(f)f()};
+
+// ---------- confirmation popup (same #confirmDlg as restaurant) ----------
+let pending=null;
+function ask(kind,id,btn){
+  const b=find(id); if(!b&&kind!=="unblock")return; pending={kind,id,btn};
+  const box=$("#cdlgBox"); box.classList.toggle("danger",kind==="cancel"||kind==="unblock");
+  const t=$("#cdlgText"), body=$("#cdlgBody"); body.innerHTML=""; body.style.cssText="";
+  if(kind==="confirm"){
+    t.textContent="Confirm "+b.customer_name+"'s appointment?"; t.style.marginBottom="10px";
+    body.style.cssText="margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.45";
+    body.innerHTML='<div style="color:#fff;font-weight:700;font-size:18px;margin-bottom:6px">'+esc(b.package_name)+' Detail · '+esc(b.vehicle)+'</div><div style="color:var(--ice);font-weight:800;font-size:20px;margin-bottom:10px">'+esc(slotLabel(b))+'</div><div>Confirming will block out <b style="color:#fff">'+esc(slotLabel(b))+'</b> on your booking calendar.</div>';
+    $("#cdlgYes").textContent="Confirm";
+  }else if(kind==="done"){
+    t.textContent="Mark booking #"+id+" as done?"; t.style.marginBottom="22px"; $("#cdlgYes").textContent="Yes, done";
+  }else if(kind==="cancel"){
+    const wasNew=isNew(b);
+    t.textContent=(wasNew?"Decline ":"Cancel ")+b.customer_name+"'s appointment?"; t.style.marginBottom="10px";
+    body.style.cssText="margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.45";
+    body.innerHTML='<div style="color:var(--ice);font-weight:800;font-size:20px;margin-bottom:8px">'+esc(slotLabel(b))+'</div><div>'+(b.status==="confirmed"?'This removes the block on <b style="color:#fff">'+esc(slotLabel(b))+'</b> so the time opens back up on your booking calendar.':'The request will be moved to Past bookings.')+'</div>';
+    $("#cdlgYes").textContent=wasNew?"Yes, decline":"Yes, cancel";
+  }else if(kind==="unblock"){
+    const bl=blocks.find(x=>x.id===id);
+    t.textContent="Remove this block?"; t.style.marginBottom="10px";
+    body.style.cssText="margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.45";
+    body.innerHTML='<div style="color:var(--ice);font-weight:800;font-size:20px">'+esc(blockLabel(bl))+'</div>';
+    $("#cdlgYes").textContent="Remove";
+  }
+  $("#cdlgCancel").textContent="Cancel"; if(kind==="cancel"&&isNew(b))$("#cdlgCancel").textContent="Keep";
+  $("#confirmDlg").classList.add("open"); $("#cdlgYes").focus();
+}
+function closeAsk(){pending=null;$("#confirmDlg").classList.remove("open");$("#cdlgText").style.marginBottom=""}
+$("#cdlgCancel").onclick=closeAsk;
+$("#confirmDlg").addEventListener("click",e=>{if(e.target.id==="confirmDlg")closeAsk()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pending)closeAsk()});
+$("#cdlgYes").onclick=async()=>{const p=pending;closeAsk();if(!p)return;
+  if(p.kind==="confirm")await confirmBooking(p.id);
+  else if(p.kind==="done")await markDone(p.id,p.btn);
+  else if(p.kind==="cancel")await cancelBooking(p.id);
+  else if(p.kind==="unblock"){await DB.removeBlock(p.id);await reload();toast("Block removed")}};
+
+// ---------- actions ----------
+async function confirmBooking(id){
+  const b=find(id); if(!b||!isNew(b))return;
+  const now=new Date().toISOString();
+  await DB.updateBooking(id,{status:"confirmed",confirmed_at:now});
+  if(!blocks.some(x=>x.booking_id===id)) await DB.addBlock(bookingBlock(b,0));
+  await reload();
+  toast("Confirmed — "+slotLabel(b)+" blocked",null,3200);
+}
+async function cancelBooking(id){
+  const b=find(id); if(!b)return;
+  const wasConfirmed=b.status==="confirmed"; const prev={status:b.status,confirmed_at:b.confirmed_at};
+  await DB.updateBooking(id,{status:"cancelled",cancelled_at:new Date().toISOString()});
+  await DB.removeBlocksForBooking(id);
+  await reload();
+  toast(wasConfirmed?"Cancelled — "+slotLabel(b)+" unblocked":"Request declined", async()=>{
+    await DB.updateBooking(id,{status:prev.status,confirmed_at:prev.confirmed_at,cancelled_at:null});
+    if(wasConfirmed)await DB.addBlock(bookingBlock(b,0));
+    await reload();
+  });
+}
+async function markDone(id,btn){
+  const b=find(id); if(!b)return;
+  await DB.updateBooking(id,{status:"done",done_at:new Date().toISOString()});
+  await reload();
+  toast("Booking #"+id+" done ✓", async()=>{await DB.updateBooking(id,{status:"confirmed",done_at:null});await reload()});
+}
+
+// button clicks
+document.addEventListener("click",e=>{
+  const cal=e.target.closest("[data-cal]");
+  if(cal){e.preventDefault();e.stopPropagation();const b=find(+cal.dataset.cal);if(b)addToCalendar(b);return}
+  const cf=e.target.closest("[data-confirm]"), dn=e.target.closest("[data-done]"), un=e.target.closest("[data-undo]"), cn=e.target.closest("[data-cancel]");
+  if(cf){ask("confirm",+cf.dataset.confirm,cf);return}
+  if(dn){ask("done",+dn.dataset.done,dn);return}
+  if(cn){ask("cancel",+cn.dataset.cancel,cn);return}
+  if(un){const id=+un.dataset.undo;DB.updateBooking(id,{status:"confirmed",done_at:null}).then(reload);return}
+});
+// links (Call / Text / phone / address) must never trigger the card's confirm popup
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("a"))e.stopPropagation()},true);
+
+// confirm only on a deliberate tap: little movement, short press, no scrolling in between (EXACT guard from /orders)
+let tapStart=null,lastScrollAt=0;
+document.addEventListener("scroll",()=>{lastScrollAt=Date.now()},{passive:true,capture:true});
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".ord.unconfirmed");tapStart=(c&&!e.target.closest("button,a,summary"))?{id:c.dataset.id,x:e.clientX,y:e.clientY,t:Date.now(),sy:window.scrollY,scrolled:false}:null},{passive:true});
+document.addEventListener("pointermove",e=>{if(tapStart&&(Math.abs(e.clientX-tapStart.x)>10||Math.abs(e.clientY-tapStart.y)>10))tapStart.moved=true},{passive:true});
+document.addEventListener("pointercancel",()=>{tapStart=null},{passive:true});
+document.addEventListener("touchmove",()=>{if(tapStart)tapStart.touchMoved=true},{passive:true});
+document.addEventListener("click",e=>{
+ const st=tapStart;tapStart=null;
+ if(e.target.closest("button,a,summary,details.done"))return;const c=e.target.closest(".ord.unconfirmed");if(!c)return;
+ if(!st||st.id!==c.dataset.id)return;
+ if(st.moved||Math.abs(e.clientX-st.x)>10||Math.abs(e.clientY-st.y)>10)return;
+ if(Date.now()-st.t>500)return;
+ if(Math.abs(window.scrollY-st.sy)>2||lastScrollAt>st.t)return;
+ ask("confirm",+c.dataset.id,null); // detailer: open the confirmation popup instead of confirming instantly
+});
+
+// ---------- sound + wake lock (from /orders) ----------
+let ctx=null,wake=null,audioUnlocked=false,bannerTimer=null;
+function audioRunning(){return !!ctx&&ctx.state==="running"}
+function chime(){if(!SOUND_ENABLED||!audioRunning())return;const t0=ctx.currentTime;[0,0.18,0.36,0.9,1.08,1.26].forEach((d,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=[880,1175,1568][i%3];g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.5,t0+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.16);o.connect(g);g.connect(ctx.destination);o.start(t0+d);o.stop(t0+d+0.18)})}
+async function keepAwake(){try{if("wakeLock" in navigator)wake=await navigator.wakeLock.request("screen")}catch(e){}}
+function updateBanner(){if(!SOUND_ENABLED){$("#soundBanner").hidden=true;return}const locked=!audioRunning();$("#soundBanner").hidden=!(locked&&!$("#app").hidden)}
+async function unlockAudio(){
+  if(!SOUND_ENABLED)return;
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state!=="running"){try{await ctx.resume()}catch(e){}}
+    const buf=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start(0);
+  }catch(e){}
+  if(audioRunning()&&!audioUnlocked){audioUnlocked=true;keepAwake()}
+  updateBanner();
+}
+if(SOUND_ENABLED){["pointerdown","touchend","mousedown","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
+$("#soundBanner").addEventListener("click",unlockAudio);bannerTimer=setInterval(updateBanner,2000)}else{$("#soundBanner").hidden=true}
+const REPEAT_MS=10*60*1000;let lastChimeAt=Date.now();
+function chimeAndMark(){const played=audioRunning();chime();if(played)lastChimeAt=Date.now()}
+if(SOUND_ENABLED)setInterval(()=>{if(bookings.some(isNew)&&Date.now()-lastChimeAt>=REPEAT_MS&&audioRunning())chimeAndMark()},15000);
+function alertNew(){if(SOUND_ENABLED)chimeAndMark();if(navigator.vibrate)navigator.vibrate([200,100,200])}
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden){if(SOUND_ENABLED&&ctx&&ctx.state!=="running"){try{await ctx.resume()}catch(e){}}updateBanner();if(audioRunning())keepAwake()}});
+
+// ---------- Schedule / Blocked Times ----------
+let schedOpen=false, blkMode="day";
+function blockLabel(bl){if(!bl)return"";return fmtDay(bl.date)+" · "+(bl.full_day?"All day":bl.start+" – "+bl.end)}
+function renderSched(){
+  const t=TODAY();
+  const list=blocks.filter(b=>b.date>=t).sort((a,b)=>a.date===b.date?(a.full_day?-1:b.full_day?1:t2m(a.start)-t2m(b.start)):a.date<b.date?-1:1);
+  $("#blkList").innerHTML=list.length?list.map(bl=>{
+    const bk=bl.kind==="booking";
+    return '<div class="blk" data-blk="'+bl.id+'"><div class="blk-top"><div class="bt">'+esc(blockLabel(bl))+'</div>'+(bk?'':'<button class="rm" type="button" data-rm="'+bl.id+'">Remove</button>')+'</div><div class="blk-sub"><div class="bs">'+(bk?esc(bl.customer_name||"Confirmed booking"):(esc(bl.note||"Blocked by you")))+'</div><span class="tag '+(bk?'bk':'mn')+'">'+(bk?'Confirmed booking':'Manual block')+'</span></div></div>'}).join(""):'<p class="ph-empty">No blocked times coming up</p>';
+}
+function openSched(){schedOpen=true;$("#sched").classList.add("open");document.body.style.overflow="hidden";$("#blkDate").value=$("#blkDate").value||TODAY();$("#blkDate").min=TODAY();renderSched()}
+function closeSched(){schedOpen=false;$("#sched").classList.remove("open");document.body.style.overflow=""}
+$("#schedBtn").onclick=openSched;$("#schedBack").onclick=closeSched;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&schedOpen&&!pending)closeSched()});
+$("#blkList").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r)ask("unblock",+r.dataset.rm,r)});
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{blkMode=b.dataset.mode;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));$("#winRow").hidden=blkMode!=="window"});
+$("#blkStart").innerHTML=TIMES.map(t=>'<option>'+t+'</option>').join("");
+$("#blkEnd").innerHTML=TIMES.map(t=>'<option>'+t+'</option>').join("");
+$("#blkStart").value="9:00 AM";$("#blkEnd").value="12:00 PM";
+$("#blkAdd").onclick=async()=>{
+  const date=$("#blkDate").value, err=$("#blkErr"); err.textContent="";
+  if(!date){err.textContent="Pick a date";return}
+  let bl={kind:"manual",date,full_day:blkMode==="day",start:null,end:null,note:$("#blkNote").value.trim(),created_at:new Date().toISOString()};
+  if(blkMode==="window"){bl.start=$("#blkStart").value;bl.end=$("#blkEnd").value;if(t2m(bl.end)<=t2m(bl.start)){err.textContent="End time must be after the start time";return}}
+  await DB.addBlock(bl); $("#blkNote").value=""; await reload();
+  toast("Blocked — "+blockLabel(bl));
+};
+
+// ---------- Past bookings ----------
+let pastOpen=false,pastQ="";const expanded=new Set();
+function pastRows(){
+  const t=TODAY();
+  let rows=bookings.filter(b=>b.status==="done"||b.status==="cancelled"||((b.status==="confirmed")&&b.date<t));
+  const q=pastQ.trim().toLowerCase();
+  if(q){const dg=q.replace(/\D/g,"");rows=rows.filter(b=>("#"+b.id).includes(q)||b.customer_name.toLowerCase().includes(q)||(b.package_name+" detail").toLowerCase().includes(q)||b.vehicle.toLowerCase().includes(q)||(dg.length>=3&&digits(b.customer_phone).includes(dg)))}
+  return rows.sort((a,b)=>a.date===b.date?t2m(b.time)-t2m(a.time):(a.date<b.date?1:-1));
+}
+function pStatus(b){return b.status==="done"?["done","Done"]:b.status==="cancelled"?["canc","Cancelled"]:["conf","Confirmed"]}
+function pDetail(b){return '<a class="ph" href="'+telHref(b.customer_phone)+'">'+esc(b.customer_phone)+'</a><ul><li><span><b style="color:#fff">'+esc(slotLabel(b))+'</b></span></li><li><span>'+esc(b.package_name)+' Detail</span></li><li><span>'+esc(b.vehicle)+'</span></li>'+(b.addons||[]).map(a=>'<li><span class="opts">+ '+esc(a.name)+'</span></li>').join("")+'</ul>'+(b.address?'<a class="addr" href="'+mapHref(b.address)+'" target="_blank" rel="noopener">'+I.pin+'<span>'+esc(b.address)+'</span></a>':'')+(b.notes?'<div class="note"><b>Notes:</b> '+esc(b.notes)+'</div>':'')+'<div class="tot2"><span>Estimated total</span><span>'+money(b.total_cents)+'</span></div>'}
+function renderPast(){
+  const rows=pastRows(), list=$("#pastList");
+  if(!rows.length){list.innerHTML='<p class="ph-empty">No bookings found</p>';return}
+  const groups=[];for(const b of rows){let g=groups[groups.length-1];if(!g||g.k!==b.date){g={k:b.date,rows:[]};groups.push(g)}g.rows.push(b)}
+  const t=TODAY();
+  list.innerHTML=groups.map(g=>{const lbl=g.k===t?"Today":g.k===addDays(t,-1)?"Yesterday":fmtDay(g.k);
+    return '<div class="day"><span>'+esc(lbl)+'</span><small>'+g.rows.length+' booking'+(g.rows.length===1?'':'s')+' · '+money(g.rows.filter(b=>b.status!=="cancelled").reduce((a,b)=>a+b.total_cents,0))+'</small></div>'+
+    g.rows.map(b=>{const [sc,sl]=pStatus(b);return '<div class="po'+(expanded.has(b.id)?' open':'')+'" data-po="'+b.id+'"><div class="po-h" role="button" tabindex="0" aria-expanded="'+expanded.has(b.id)+'"><span class="n">#'+b.id+'</span><span class="t">'+esc(b.time)+' · '+esc(b.package_name)+'</span><span class="nm">'+esc(b.customer_name)+'</span><span class="tot">'+money(b.total_cents)+'</span><span class="st '+sc+'">'+sl+'</span></div><div class="po-d">'+(expanded.has(b.id)?pDetail(b):'')+'</div></div>'}).join("")}).join("");
+}
+function openPast(){pastOpen=true;pastQ="";$("#pastQ").value="";expanded.clear();$("#past").classList.add("open");document.body.style.overflow="hidden";renderPast()}
+function closePast(){pastOpen=false;$("#past").classList.remove("open");document.body.style.overflow=""}
+$("#pastBtn").onclick=openPast;$("#pastBack").onclick=closePast;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pastOpen)closePast()});
+let pastTimer=null;$("#pastQ").addEventListener("input",e=>{pastQ=e.target.value;clearTimeout(pastTimer);pastTimer=setTimeout(renderPast,200)});
+$("#pastList").addEventListener("click",e=>{if(e.target.closest("a"))return;const p=e.target.closest("[data-po]");if(!p)return;const id=+p.dataset.po;if(expanded.has(id))expanded.delete(id);else expanded.add(id);renderPast()});
+
+// ---------- Demo: + Test Booking ----------
+const TEST_POOL=[
+ {customer_name:"Sofia G.",customer_phone:"(310) 555-0187",vehicle:"Sedan",vehicle_extra:0,package_name:"Silver",package_price:5500,addons:[{name:"Shampoo Mats",price:4000}],time:"2:30 PM",off:3,address:"210 Palos Verdes Blvd, Redondo Beach, CA 90277",notes:"Please text when you're on the way."},
+ {customer_name:"Andre W.",customer_phone:"(424) 555-0124",vehicle:"Van",vehicle_extra:8000,package_name:"Gold",package_price:7500,addons:[],time:"9:30 AM",off:5,address:"3635 Torrance Blvd, Torrance, CA 90503",notes:"Work van, lots of tools in the back."},
+ {customer_name:"Nina P.",customer_phone:"(213) 555-0159",vehicle:"Large SUV",vehicle_extra:4000,package_name:"Platinum",package_price:15000,addons:[{name:"Pet Hair Removal",price:1500}],time:"11:30 AM",off:2,address:"900 N Pacific Coast Hwy, El Segundo, CA 90245",notes:""}
+];
+let testN=0;
+$("#testBtn").onclick=async()=>{
+  if(DATA_MODE!=="demo")return;
+  const p=TEST_POOL[testN++%TEST_POOL.length];
+  const total=p.package_price+p.vehicle_extra+p.addons.reduce((a,x)=>a+x.price,0);
+  await DB.insertBooking(Object.assign({created_at:new Date().toISOString(),status:"new",confirmed_at:null,done_at:null,cancelled_at:null,date:addDays(TODAY(),p.off),total_cents:total},p));
+  await reload(); alertNew();
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+$("#resetBtn").onclick=()=>{DemoStore.reset();location.reload()};
+
+// ---------- boot ----------
+async function boot(){
+  if(DATA_MODE==="demo"){
+    DemoStore.load();
+    $("#modePill").textContent="Demo mode · sample bookings";
+    $("#app").hidden=false; $("#login").hidden=true;
+    $("#outBtn").hidden=true;
+    await reload(); updateBanner();
+    return;
+  }
+  // Supabase mode
+  $("#modePill").textContent="Owner bookings"; $("#testBtn").hidden=true; $("#resetWrap").hidden=true;
+  try{ await SupabaseStore.init(); const s=await SupabaseStore.session(); if(!s){$("#login").hidden=false;return} $("#app").hidden=false; await reload(); SupabaseStore.subscribe(()=>reload()); }
+  catch(e){ $("#login").hidden=false; $("#lerr").textContent="Supabase isn't connected yet."; }
+}
+$("#lbtn").onclick=async()=>{ $("#lerr").textContent=""; try{const {error}=await SupabaseStore.signIn($("#em").value.trim(),$("#pw").value); if(error){$("#lerr").textContent="Wrong email or password";return} location.reload()}catch(e){$("#lerr").textContent="Supabase isn't connected yet."} };
+$("#outBtn").onclick=async()=>{ if(DATA_MODE==="supabase"){await SupabaseStore.signOut();location.reload()} };
+boot();
+</script>
+</body></html>

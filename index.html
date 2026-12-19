@@ -8555,7 +8555,44 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
      Paste the deployed Web app URL (ends in /exec) between the quotes.
      There is no backup sender: if the script fails or does not answer within
      the timeout, the customer sees the error card (Send again / Call / Text). */
-  var BOOKING_SCRIPT_URL = 'https://agt-booking.5csw8mhymb.workers.dev/b/agtdetail';
+  var SUPABASE_BOOKINGS_URL = 'https://dyvzjxnlzhgqfxnsifrc.supabase.co/rest/v1/bookings';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5dnpqeG5semhncWZ4bnNpZnJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTQyNDEsImV4cCI6MjExMzE5MDI0MX0.-FIeyvhZYk2GoTSDvU2ROKHSK0yWxGCJaYDJfRqRTdo';
+  var BOOKING_SCRIPT_URL = SUPABASE_BOOKINGS_URL;
+
+  function buildSupabaseBookingRow(form, payloadObj) {
+    var p = payloadObj || {};
+    var street = String(p['Service Address'] || '').replace(/[\s,]+$/, '').trim();
+    var city = String(p['City'] || '').replace(/[\s,]+$/, '').trim();
+    var stateZip = [String(p['State'] || '').trim(), String(p['ZIP'] || '').trim()].filter(Boolean).join(' ');
+    var fullAddr = [street, city, stateZip].filter(Boolean).join(', ');
+    var rawAddons = p['Add-ons'];
+    var addonsArr = [];
+    if (Array.isArray(rawAddons)) {
+      addonsArr = rawAddons.map(function (x) { return String(x || '').trim(); }).filter(function (x) { return x && x.toLowerCase() !== 'none'; });
+    } else if (typeof rawAddons === 'string' && rawAddons.trim() && rawAddons.trim().toLowerCase() !== 'none') {
+      addonsArr = rawAddons.split(/,\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.toLowerCase() !== 'none'; });
+    }
+    var srcEl = form ? form.querySelector('input[name="source"], select[name="source"]') : null;
+    var srcTag = (srcEl && srcEl.value) ? String(srcEl.value).trim().toLowerCase() : (form && form.getAttribute('data-source')) || '';
+    if (!srcTag) srcTag = /tint/i.test(String(p.Package || '')) ? 'tint' : 'detail';
+    return {
+      client_slug: 'agtdetail',
+      customer_name: String(p.Name || '').trim(),
+      phone: String(p.Phone || '').trim(),
+      email: String(p.Email || '').trim(),
+      vehicle: String(p['Vehicle / Size'] || '').trim(),
+      package: String(p.Package || '').trim(),
+      addons: addonsArr,
+      preferred_date: String(p['Preferred Date'] || '').trim(),
+      preferred_time: String(p['Preferred Time'] || '').trim(),
+      address: fullAddr,
+      notes: String(p.Notes || '').trim(),
+      estimated_total: String(p['Estimated Total'] || '').trim(),
+      source: srcTag,
+      status: 'Pending',
+      raw_payload: p
+    };
+  }
 
   function bookingPayload(form) {
     var name = formValue(form, 'input[name="name"]');
@@ -9016,6 +9053,7 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
             return 'failed';
           }
           if (!status || status === 0) return 'failed';
+          if (result.ok && (status === 201 || status === 204)) return 'success';
           var successVal = data.success;
           var flag = successVal == null ? '' : String(successVal).trim().toLowerCase();
           var activation = /activat|confirm your email|check your email|verify your email/i.test(msg);
@@ -9058,10 +9096,14 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
           // script.googleusercontent.com; redirect:'follow' handles that.
           fetch(scriptUrl, {
             method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
             credentials: 'omit',
-            body: JSON.stringify(payloadObj)
+            body: JSON.stringify(buildSupabaseBookingRow(form, payloadObj))
           })
             .then(readResult)
             .then(function (result) {
