@@ -97,12 +97,10 @@
 
   <script>
     // Owner Confirm/Decline page on agtdetail.com/c/?CODE
-    // Reads the 8-character code and asks the booking script for JSON in the background
-    // (simple GET, no custom headers), so the owner never lands on script.google.com.
-    // Opening the link only LOOKS UP the booking (a=info). Only the button acts (a=do).
+    // Talks to the Supabase Edge Function booking-action (project dyvzjxnlzhgqfxnsifrc).
+    // Opening the link only LOOKS UP the booking (GET a=info). Only the button acts (POST a=do),
+    // so link previews / prefetchers can never confirm or decline a booking.
     (function () {
-      var SCRIPT_URL = 'https://agt-booking.5csw8mhymb.workers.dev/b/agtdetail';       // new booking Worker (all bookings from cutover on)
-      var OLD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwREI-AqleZBc52_gskN8slV3QTx7l942ZsDc9-JyZSNUV-KlXN4XQ9VPH8oQUXrBLn/exec';  // old Apps Script: only asked for codes the Worker doesn't know (bookings made before cutover)
       var CODE_RE = /^[2-9A-HJKMNP-Z]{8}$/;
       var TIMEOUT_MS = 25000;
 
@@ -165,31 +163,31 @@
         return '';
       }
 
-      function callOne(base, action, code) {
-        var url = base + '?a=' + action + '&k=' + encodeURIComponent(code);
+      var ACTION_URL = 'https://dyvzjxnlzhgqfxnsifrc.supabase.co/functions/v1/booking-action';
+
+      // info -> GET (read-only). do -> POST with JSON body { code }.
+      function callAction(action, code) {
+        var isDo = action === 'do';
+        var url = ACTION_URL + '?a=' + action + (isDo ? '' : '&code=' + encodeURIComponent(code));
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
-        return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+        var opts = { method: isDo ? 'POST' : 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined };
+        if (isDo) {
+          opts.headers = { 'Content-Type': 'application/json' };
+          opts.body = JSON.stringify({ code: code });
+        }
+        return fetch(url, opts)
           .then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.text();
-          })
-          .then(function (t) {
-            clearTimeout(timer);
-            var j = JSON.parse(t);
-            if (!j || typeof j !== 'object') throw new Error('Bad reply');
-            return j;
+            // 4xx replies with the JSON contract (e.g. invalid code) are still readable.
+            return r.text().then(function (t) {
+              clearTimeout(timer);
+              var j;
+              try { j = JSON.parse(t); } catch (e) { throw new Error('Bad reply'); }
+              if (!j || typeof j !== 'object') throw new Error('Bad reply');
+              if (!r.ok && j.state !== 'invalid') throw new Error('HTTP ' + r.status);
+              return j;
+            });
           }, function (err) { clearTimeout(timer); throw err; });
-      }
-
-      // Ask the Worker first. Only when it clearly says the code is unknown (state 'invalid')
-      // do we ask the old Apps Script, for bookings made before the switch. A Worker outage or
-      // timeout is NOT treated as "unknown", so a code is never sent to both systems.
-      function callScript(action, code) {
-        return callOne(SCRIPT_URL, action, code).then(function (j) {
-          if (j && j.ok === false && j.state === 'invalid') return callOne(OLD_SCRIPT_URL, action, code);
-          return j;
-        });
       }
 
       var code = pickCode();
@@ -229,7 +227,7 @@
         }
         if (j.state === 'missing') {
           return show({ icon: 'warn', tone: '', title: 'Not on the schedule',
-            details: j.booking, msg: 'This booking is no longer on your Scheduling tab. Nothing changed.' });
+            details: j.booking, msg: 'This booking is no longer available. Nothing changed.' });
         }
         networkError(loadInfo);
       }
@@ -242,8 +240,11 @@
           var confirmed = j.status === 'Confirmed';
           return show({ icon: confirmed ? 'check' : 'x', tone: confirmed ? 'ok' : 'no',
             title: j.status, details: b,
-            msg: (b.name || 'This booking') + ' is ' + lower(j.status) + '.' +
-              (j.customer_note ? ' ' + j.customer_note + '.' : '') });
+            msg: j.status === 'Confirmed'
+                ? 'Confirmed \u2014 synced to your Back Office, calendar blocked' +
+                  (j.calendar_blocked === false ? ' (calendar block needs a check in your Back Office)' : '') +
+                  ', and confirmation text sent to the customer.'
+                : 'Declined \u2014 cleared from New requests. The time stays open on your calendar.' });
         }
         if (j.state === 'already') {
           return show({ icon: 'clock', tone: '', title: 'Already ' + lower(j.status),
@@ -251,14 +252,14 @@
         }
         if (j.state === 'missing') {
           return show({ icon: 'warn', tone: '', title: 'Not on the schedule',
-            details: b, msg: 'This booking is no longer on your Scheduling tab. Nothing changed.' });
+            details: b, msg: 'This booking is no longer available. Nothing changed.' });
         }
         networkError(loadInfo);
       }
 
       function loadInfo() {
         loading('Loading booking…');
-        callScript('info', code).then(renderInfo, function () { networkError(loadInfo); });
+        callAction('info', code).then(renderInfo, function () { networkError(loadInfo); });
       }
 
       function doAction() {
@@ -267,7 +268,7 @@
         actionBtn.disabled = true;
         var decline = current.action === 'decline';
         loading(decline ? 'Declining…' : 'Confirming…');
-        callScript('do', code).then(function (j) { busy = false; renderDone(j); }, function () {
+        callAction('do', code).then(function (j) { busy = false; renderDone(j); }, function () {
           busy = false;
           // The request may have reached the script even if the reply was lost:
           // re-check with info (read-only) instead of sending a=do again.
