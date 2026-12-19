@@ -35,6 +35,7 @@ input[type=date],input[type=time]{min-height:48px;color-scheme:dark}
 .ord.unconfirmed{border-color:rgba(143,211,255,.55);animation:breathe 2.8s ease-in-out infinite;cursor:pointer;will-change:background-color,box-shadow,transform}
 @keyframes breathe{0%,100%{background-color:#141418;border-color:rgba(143,211,255,.30);box-shadow:0 0 0 0 rgba(143,211,255,0);transform:scale(1)}50%{background-color:#2f4a5c;border-color:#8FD3FF;box-shadow:0 0 0 2px rgba(143,211,255,.40),0 0 38px 8px rgba(143,211,255,.34);transform:scale(1.008)}}
 @media (prefers-reduced-motion: reduce){.ord.unconfirmed{animation:none;border-color:#8FD3FF;background-color:#2f4a5c}}
+.ord.pending.seen, .ord.pending:not(.unconfirmed){cursor:pointer}
 .ord .tap{font-size:13px;color:var(--ice);margin-top:6px;opacity:.85}
 .sound-banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:85;box-sizing:border-box;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:13px 20px;border-radius:28px;background:#8FD3FF;color:#06131c;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 5px 0 #4fa6d9;cursor:pointer;animation:bannerIn .25s ease-out}
 .sound-banner svg{width:22px;height:22px;flex:none}.sound-banner span{text-wrap:balance;line-height:1.25}@media (max-width:480px){.sound-banner{width:max-content;max-width:calc(100% - 24px);font-size:15px;padding:11px 18px}}
@@ -277,7 +278,7 @@ function seed(){
   blocks.push({id:bid++,kind:"manual",date:addDays(t,6),full_day:true,start:null,end:null,note:"Day off",created_at:new Date().toISOString()});
   return {v:1,nextId:105,nextBlockId:bid,bookings,blocks};
 }
-function bookingBlock(b,id){const s=t2m(b.time);return {id,kind:"booking",booking_id:b.id,date:b.date,full_day:false,start:b.time,end:m2t(s+60*(PKG_HOURS[b.package_name]||3)),customer_name:b.customer_name,created_at:new Date().toISOString()}}
+function bookingBlock(b,id){const s=t2m(b.time);return {id,kind:"booking",booking_id:b.id,date:b.date,full_day:false,start:m2t(Math.max(0,s-90)),end:m2t(Math.min(1439,s+90)),customer_name:b.customer_name,created_at:new Date().toISOString()}}
 
 // =====================================================================
 // DATA LAYER — one interface, two backends
@@ -315,15 +316,23 @@ const SupabaseStore = {
     return (data||[]).map(r=>{
       const totMatch=String(r.estimated_total||"").replace(/,/g,"").match(/(\d+(?:\.\d+)?)/);
       const totCents=r.total_cents!=null?r.total_cents:(totMatch?Math.round(Number(totMatch[1])*100):0);
-      const addons=Array.isArray(r.addons)?r.addons.map(a=>typeof a==="string"?{name:a,price:0}:a):[];
+      const addons=Array.isArray(r.addons)?r.addons.map(a=>{
+        if(typeof a!=="string")return a;
+        const parts=a.split("|");
+        const pm=String(parts[1]||a).replace(/,/g,"").match(/\$\s*(\d+(?:\.\d+)?)/);
+        const name=parts[0].replace(/\s*\(?\+?\$\s*\d+(?:\.\d+)?\)?\s*$/,"").trim();
+        return {name:name||a.trim(), price:pm?Math.round(Number(pm[1])*100):0};
+      }):[];
+      const addonsCents=addons.reduce((sum,a)=>sum+(a.price||0),0);
+      const pkgCents=r.package_price!=null?r.package_price:(totCents>=addonsCents?totCents-addonsCents:totCents);
       return {
         ...r,
         customer_phone: r.customer_phone || r.phone || "",
         package_name: r.package_name || String(r.package||"").split("|")[0].trim() || "Detail",
-        package_price: r.package_price != null ? r.package_price : totCents,
+        package_price: pkgCents,
         date: r.date || r.preferred_date || TODAY(),
         time: r.time || r.preferred_time || "9:00 AM",
-        total_cents: totCents,
+        total_cents: totCents || (pkgCents + addonsCents),
         addons
       };
     });
@@ -356,7 +365,7 @@ function buildICS(b){
   const endDay = e>=1440 ? addDays(b.date,1).replace(/-/g,"") : d;
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")
   const addonTxt=(b.addons||[]).length ? b.addons.map(a=>a.name+" +"+money(a.price)).join(", ") : "None";
-  const desc=["Customer: "+b.customer_name,"Phone: "+b.customer_phone,"Vehicle: "+b.vehicle,"Package: "+b.package_name+" Detail — "+money(b.package_price),"Add-ons: "+addonTxt,"Estimated total: "+money(b.total_cents),b.notes?"Notes: "+b.notes:"",  "Booking #"+b.id+" · AGT Detail"].filter(Boolean).join("\n");
+  const desc=["Customer: "+b.customer_name,"Phone: "+b.customer_phone,"Vehicle: "+b.vehicle,"Package: "+b.package_name+" Detail — "+money(b.package_price),"Add-ons: "+addonTxt,"Estimated total: "+money(b.total_cents),b.notes?"Notes: "+b.notes:"",  "Booking #"+shortId(b.id)+" · AGT Detail"].filter(Boolean).join("\n");
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AGT Sites//AGT Detail Bookings//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
     "UID:agt-detail-booking-"+b.id+"@agtdetail.com","DTSTAMP:"+stamp,
     "DTSTART:"+d+"T"+h24(b.time),"DTEND:"+endDay+"T"+h24(m2t(e%1440)),
@@ -388,15 +397,21 @@ const telHref = p => "tel:"+String(p).replace(/[^\d+]/g,"");
 const smsHref = p => "sms:"+String(p).replace(/[^\d+]/g,"");
 const mapHref = a => "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a);
 function slotLabel(b){return fmtDay(b.date)+" · "+b.time}
+function shortId(id){const s=String(id||"");return s.length>8?s.slice(-4).toUpperCase():s}
 function digits(p){return String(p||"").replace(/\D/g,"")}
 
+// Seen/acknowledged pending cards stop pulsing (persisted per device); they stay Pending until confirmed/declined.
+const SEEN_KEY="agt_seen_bookings";
+function seenSet(){try{const a=JSON.parse(localStorage.getItem(SEEN_KEY)||"[]");return new Set(Array.isArray(a)?a.map(String):[])}catch(e){return new Set()}}
+function isSeen(id){return seenSet().has(String(id))}
+function markSeen(id){const s=seenSet();if(s.has(String(id)))return;s.add(String(id));try{localStorage.setItem(SEEN_KEY,JSON.stringify([...s].slice(-500)))}catch(e){}}
 function card(b){
   const unconf=isNew(b);
   const req=new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:TZ});
   const hours=PKG_HOURS[b.package_name]||3;
-  let h='<div class="ord'+(unconf?' unconfirmed':'')+'" data-id="'+b.id+'">';
+  let h='<div class="ord'+(unconf?' pending':'')+(unconf&&!isSeen(b.id)?' unconfirmed':'')+'" data-id="'+b.id+'">';
   h+='<div class="hd"><div><div class="who">'+esc(b.customer_name)+'</div><div class="pills"><a class="ph" href="'+telHref(b.customer_phone)+'">'+esc(b.customer_phone)+'</a>'+'<a class="mini" href="'+telHref(b.customer_phone)+'">'+I.phone+'Call</a><a class="mini" href="'+smsHref(b.customer_phone)+'">'+I.msg+'Text</a></div></div>'+
-     '<div class="tm">'+(b.status==="confirmed"?'<span class="bst">Confirmed</span><br>':'')+'#'+b.id+'<br><span style="font-size:12.5px">'+esc(new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",timeZone:TZ}))+'</span>'+(unconf?'<div class="tap">Tap to confirm</div>':'')+'</div></div>';
+     '<div class="tm">'+(b.status==="confirmed"?'<span class="bst">Confirmed</span><br>':'')+'#'+shortId(b.id)+'<br><span style="font-size:12.5px">'+esc(new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",timeZone:TZ}))+'</span>'+(unconf?'<div class="tap">Tap to confirm</div>':'')+'</div></div>';
   h+='<a class="when" href="#" data-cal="'+b.id+'" aria-label="Add '+esc(slotLabel(b))+' to calendar"><div><div class="wt">'+esc(slotLabel(b))+'</div><div class="wd"><span>'+fmtDayLong(b.date)+'</span><span class="calbtn">'+I.cal+'Add to Calendar</span></div></div></a>';
   h+='<ul><li><span>'+esc(b.package_name)+' Detail</span><span class="pr">'+money(b.package_price)+'</span></li>'+
      '<li><span>'+esc(b.vehicle)+(b.vehicle_extra?' <span class="veh">vehicle size</span>':'')+'</span>'+(b.vehicle_extra?'<span class="pr">+'+money(b.vehicle_extra)+'</span>':'')+'</li>'+
@@ -432,10 +447,10 @@ function ask(kind,id,btn){
   if(kind==="confirm"){
     t.textContent="Confirm "+b.customer_name+"'s appointment?"; t.style.marginBottom="10px";
     body.style.cssText="margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.45";
-    body.innerHTML='<div style="color:#fff;font-weight:700;font-size:18px;margin-bottom:6px">'+esc(b.package_name)+' Detail · '+esc(b.vehicle)+'</div><div style="color:var(--ice);font-weight:800;font-size:20px;margin-bottom:10px">'+esc(slotLabel(b))+'</div><div>Confirming will block out <b style="color:#fff">'+esc(slotLabel(b))+'</b> on your booking calendar.</div>';
+    body.innerHTML='<div style="color:#fff;font-weight:700;font-size:18px;margin-bottom:6px">'+esc(b.package_name)+' Detail · '+esc(b.vehicle)+'</div><div style="color:var(--ice);font-weight:800;font-size:20px;margin-bottom:10px">'+esc(slotLabel(b))+'</div><div>Confirming will block <b style="color:#fff">90 minutes before and 90 minutes after '+esc(b.time)+'</b> on '+esc(fmtDay(b.date))+' on your booking calendar.</div>';
     $("#cdlgYes").textContent="Confirm";
   }else if(kind==="done"){
-    t.textContent="Mark booking #"+id+" as done?"; t.style.marginBottom="22px"; $("#cdlgYes").textContent="Yes, done";
+    t.textContent="Mark booking #"+shortId(id)+" as done?"; t.style.marginBottom="22px"; $("#cdlgYes").textContent="Yes, done";
   }else if(kind==="cancel"){
     const wasNew=isNew(b);
     t.textContent=(wasNew?"Decline ":"Cancel ")+b.customer_name+"'s appointment?"; t.style.marginBottom="10px";
@@ -506,13 +521,14 @@ document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closes
 // confirm only on a deliberate tap: little movement, short press, no scrolling in between (EXACT guard from /orders)
 let tapStart=null,lastScrollAt=0;
 document.addEventListener("scroll",()=>{lastScrollAt=Date.now()},{passive:true,capture:true});
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".ord.unconfirmed");tapStart=(c&&!e.target.closest("button,a,summary"))?{id:c.dataset.id,x:e.clientX,y:e.clientY,t:Date.now(),sy:window.scrollY,scrolled:false}:null},{passive:true});
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".ord.pending");tapStart=(c&&!e.target.closest("button,a,summary"))?{id:c.dataset.id,x:e.clientX,y:e.clientY,t:Date.now(),sy:window.scrollY,scrolled:false}:null},{passive:true});
 document.addEventListener("pointermove",e=>{if(tapStart&&(Math.abs(e.clientX-tapStart.x)>10||Math.abs(e.clientY-tapStart.y)>10))tapStart.moved=true},{passive:true});
 document.addEventListener("pointercancel",()=>{tapStart=null},{passive:true});
 document.addEventListener("touchmove",()=>{if(tapStart)tapStart.touchMoved=true},{passive:true});
 document.addEventListener("click",e=>{
  const st=tapStart;tapStart=null;
- if(e.target.closest("button,a,summary,details.done"))return;const c=e.target.closest(".ord.unconfirmed");if(!c)return;
+ if(e.target.closest("button,a,summary,details.done"))return;const c=e.target.closest(".ord.pending");if(!c)return;
+ if(c.classList.contains("unconfirmed")){markSeen(c.dataset.id);c.classList.remove("unconfirmed")}
  if(!st||st.id!==c.dataset.id)return;
  if(st.moved||Math.abs(e.clientX-st.x)>10||Math.abs(e.clientY-st.y)>10)return;
  if(Date.now()-st.t>500)return;
@@ -577,7 +593,7 @@ function pastRows(){
   const t=TODAY();
   let rows=bookings.filter(b=>b.status==="done"||b.status==="cancelled"||((b.status==="confirmed")&&b.date<t));
   const q=pastQ.trim().toLowerCase();
-  if(q){const dg=q.replace(/\D/g,"");rows=rows.filter(b=>("#"+b.id).includes(q)||b.customer_name.toLowerCase().includes(q)||(b.package_name+" detail").toLowerCase().includes(q)||b.vehicle.toLowerCase().includes(q)||(dg.length>=3&&digits(b.customer_phone).includes(dg)))}
+  if(q){const dg=q.replace(/\D/g,"");rows=rows.filter(b=>("#"+shortId(b.id).toLowerCase()).includes(q)||b.customer_name.toLowerCase().includes(q)||(b.package_name+" detail").toLowerCase().includes(q)||b.vehicle.toLowerCase().includes(q)||(dg.length>=3&&digits(b.customer_phone).includes(dg)))}
   return rows.sort((a,b)=>a.date===b.date?t2m(b.time)-t2m(a.time):(a.date<b.date?1:-1));
 }
 function pStatus(b){return b.status==="done"?["done","Done"]:b.status==="cancelled"?["canc","Cancelled"]:["conf","Confirmed"]}
@@ -589,7 +605,7 @@ function renderPast(){
   const t=TODAY();
   list.innerHTML=groups.map(g=>{const lbl=g.k===t?"Today":g.k===addDays(t,-1)?"Yesterday":fmtDay(g.k);
     return '<div class="day"><span>'+esc(lbl)+'</span><small>'+g.rows.length+' booking'+(g.rows.length===1?'':'s')+' · '+money(g.rows.filter(b=>b.status!=="cancelled").reduce((a,b)=>a+b.total_cents,0))+'</small></div>'+
-    g.rows.map(b=>{const [sc,sl]=pStatus(b);return '<div class="po'+(expanded.has(b.id)?' open':'')+'" data-po="'+b.id+'"><div class="po-h" role="button" tabindex="0" aria-expanded="'+expanded.has(b.id)+'"><span class="n">#'+b.id+'</span><span class="t">'+esc(b.time)+' · '+esc(b.package_name)+'</span><span class="nm">'+esc(b.customer_name)+'</span><span class="tot">'+money(b.total_cents)+'</span><span class="st '+sc+'">'+sl+'</span></div><div class="po-d">'+(expanded.has(b.id)?pDetail(b):'')+'</div></div>'}).join("")}).join("");
+    g.rows.map(b=>{const [sc,sl]=pStatus(b);return '<div class="po'+(expanded.has(b.id)?' open':'')+'" data-po="'+b.id+'"><div class="po-h" role="button" tabindex="0" aria-expanded="'+expanded.has(b.id)+'"><span class="n">#'+shortId(b.id)+'</span><span class="t">'+esc(b.time)+' · '+esc(b.package_name)+'</span><span class="nm">'+esc(b.customer_name)+'</span><span class="tot">'+money(b.total_cents)+'</span><span class="st '+sc+'">'+sl+'</span></div><div class="po-d">'+(expanded.has(b.id)?pDetail(b):'')+'</div></div>'}).join("")}).join("");
 }
 function openPast(){pastOpen=true;pastQ="";$("#pastQ").value="";expanded.clear();$("#past").classList.add("open");document.body.style.overflow="hidden";renderPast()}
 function closePast(){pastOpen=false;$("#past").classList.remove("open");document.body.style.overflow=""}
