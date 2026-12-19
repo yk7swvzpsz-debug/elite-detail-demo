@@ -70,6 +70,13 @@
     .btn.confirm { background: var(--accent); color: #000; }
     .btn.decline { background: transparent; color: var(--text); border-color: #555; }
     .btn.secondary { background: transparent; color: var(--accent); border-color: var(--accent); font-size: 16px; padding: 13px 24px; }
+    /* Undo (Dec 19 2026): subtle ghost button, no glow. */
+    .btn.undo { background: transparent; color: var(--text-muted); border-color: #444; font-size: 16px; font-weight: 600; padding: 13px 24px; margin-top: 18px; box-shadow: none; }
+    .btn.undo:active { color: var(--text); border-color: var(--accent); }
+    .note { font-size: 14px; line-height: 1.5; color: var(--accent-light); margin: 16px 0 0; }
+    .note + .btn { margin-top: 16px; }
+    /* After Undo (Dec 19 2026): both choices on one card, no glow. */
+    .btn.both-decline { margin-top: 12px; }
     .home { display: inline-block; margin-top: 18px; color: var(--text-muted); font-size: 14px; }
     [hidden] { display: none !important; }
   </style>
@@ -89,7 +96,11 @@
       <p class="line" id="d-pkg"></p>
     </div>
     <p class="msg" id="msg">One moment.</p>
+    <p class="note" id="note" hidden></p>
     <button class="btn" id="action" type="button" hidden></button>
+    <button class="btn confirm" id="both-confirm" type="button" hidden>Confirm booking</button>
+    <button class="btn decline both-decline" id="both-decline" type="button" hidden>Decline</button>
+    <button class="btn undo" id="undo" type="button" hidden>Undo</button>
     <button class="btn secondary" id="retry" type="button" hidden>Try again</button>
     <a class="home" href="/">Back to agtdetail.com</a>
   </main>
@@ -106,7 +117,8 @@
 
       var $ = function (id) { return document.getElementById(id); };
       var icon = $('icon'), title = $('title'), details = $('details'), msg = $('msg');
-      var actionBtn = $('action'), retryBtn = $('retry');
+      var actionBtn = $('action'), retryBtn = $('retry'), undoBtn = $('undo'), note = $('note');
+      var bothConfirmBtn = $('both-confirm'), bothDeclineBtn = $('both-decline');
 
       var ICONS = {
         check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -143,6 +155,12 @@
           actionBtn.className = 'btn ' + (opts.buttonKind || 'confirm');
         }
         retryBtn.hidden = !opts.retry;
+        undoBtn.hidden = !opts.undo;
+        bothConfirmBtn.hidden = !opts.both;
+        bothDeclineBtn.hidden = !opts.both;
+        bothConfirmBtn.disabled = false;
+        bothDeclineBtn.disabled = false;
+        undoBtn.disabled = false;
       }
 
       function pickCode() {
@@ -165,16 +183,17 @@
 
       var ACTION_URL = 'https://dyvzjxnlzhgqfxnsifrc.supabase.co/functions/v1/booking-action';
 
-      // info -> GET (read-only). do -> POST with JSON body { code }.
+      // info -> GET (read-only). do -> POST { code }. undo -> POST { code, action: "undo" }.
+      // confirm / decline -> POST { code, action: "confirm" | "decline" } (both-buttons card after Undo).
       function callAction(action, code) {
-        var isDo = action === 'do';
-        var url = ACTION_URL + '?a=' + action + (isDo ? '' : '&code=' + encodeURIComponent(code));
+        var isPost = action !== 'info';
+        var url = ACTION_URL + '?a=' + (isPost ? 'do' : 'info') + (isPost ? '' : '&code=' + encodeURIComponent(code));
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
-        var opts = { method: isDo ? 'POST' : 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined };
-        if (isDo) {
+        var opts = { method: isPost ? 'POST' : 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined };
+        if (isPost) {
           opts.headers = { 'Content-Type': 'application/json' };
-          opts.body = JSON.stringify({ code: code });
+          opts.body = JSON.stringify(action === 'do' ? { code: code } : { code: code, action: action });
         }
         return fetch(url, opts)
           .then(function (r) {
@@ -193,6 +212,17 @@
       var code = pickCode();
       var current = null;   // last info reply
       var busy = false;
+      var pendingNote = ''; // shown once on the ready card after an Undo
+
+      // Undo is offered for confirmed / declined (cancelled) bookings, never once the job is done.
+      function canUndo(status) {
+        var s = lower(status);
+        return s === 'confirmed' || s === 'declined' || s === 'cancelled' || s === 'canceled';
+      }
+      function setNote(text) {
+        note.textContent = text || '';
+        note.hidden = !text;
+      }
 
       function invalid() {
         show({ icon: 'warn', tone: 'no', title: 'Link not valid',
@@ -214,16 +244,20 @@
         if (!j.ok) return networkError(loadInfo, 'The booking system didn’t answer. Try again in a moment.');
         current = j;
         var decline = j.action === 'decline';
+        setNote('');
         if (j.state === 'ready') {
-          return show({ icon: decline ? 'x' : 'check', tone: 'gold',
+          show({ icon: decline ? 'x' : 'check', tone: 'gold',
             title: decline ? 'Decline booking?' : 'Confirm booking?',
             details: j.booking,
             button: decline ? 'Yes, decline' : 'Yes, confirm',
             buttonKind: decline ? 'decline' : 'confirm' });
+          if (pendingNote) { setNote(pendingNote); pendingNote = ''; }
+          return;
         }
         if (j.state === 'already') {
           return show({ icon: 'clock', tone: '', title: 'Already ' + lower(j.status),
-            details: j.booking, msg: 'This booking is already marked ' + j.status + '. Nothing changed.' });
+            details: j.booking, msg: 'This booking is already marked ' + j.status + '. Nothing changed.',
+            undo: canUndo(j.status) });
         }
         if (j.state === 'missing') {
           return show({ icon: 'warn', tone: '', title: 'Not on the schedule',
@@ -236,19 +270,22 @@
         if (!j.ok && j.state === 'invalid') return invalid();
         if (!j.ok) return networkError(loadInfo, 'The booking system didn’t answer. Tap Try again to see whether it went through.');
         var b = j.booking;
+        setNote('');
         if (j.state === 'done') {
           var confirmed = j.status === 'Confirmed';
+          current = j;
           return show({ icon: confirmed ? 'check' : 'x', tone: confirmed ? 'ok' : 'no',
             title: j.status, details: b,
             msg: j.status === 'Confirmed'
                 ? 'Confirmed \u2014 synced to your Back Office, calendar blocked' +
                   (j.calendar_blocked === false ? ' (calendar block needs a check in your Back Office)' : '') +
                   ', and confirmation text sent to the customer.'
-                : 'Declined \u2014 cleared from New requests. The time stays open on your calendar.' });
+                : 'Declined \u2014 cleared from New requests. The time stays open on your calendar.',
+            undo: true });
         }
         if (j.state === 'already') {
           return show({ icon: 'clock', tone: '', title: 'Already ' + lower(j.status),
-            details: b, msg: 'Nothing changed.' });
+            details: b, msg: 'Nothing changed.', undo: canUndo(j.status) });
         }
         if (j.state === 'missing') {
           return show({ icon: 'warn', tone: '', title: 'Not on the schedule',
@@ -277,6 +314,77 @@
       }
 
       actionBtn.addEventListener('click', doAction);
+
+      function renderUndo(j) {
+        if (!j.ok && j.state === 'invalid') return invalid();
+        if (!j.ok) return networkError(loadInfo, 'The booking system didn’t answer. Tap Try again to see whether the undo went through.');
+        if (j.state === 'undone') {
+          var wasConfirm = j.action !== 'decline';
+          if (!wasConfirm) {
+            pendingNote = 'Undone \u2014 back to Pending in your Back Office.';
+          } else if (j.sms_already_sent) {
+            pendingNote = 'Undone \u2014 back to Pending and calendar unblocked. The customer\u2019s confirmation text already went out, so reach out if needed.';
+          } else {
+            pendingNote = 'Undone \u2014 back to Pending in your Back Office and calendar unblocked.';
+          }
+          if (j.calendar_unblocked === false && wasConfirm) {
+            pendingNote += ' (The calendar block needs a check in your Back Office.)';
+          }
+          current = { ok: true, state: 'ready', action: j.action, status: 'Pending', booking: j.booking };
+          showBoth(j.booking, pendingNote);
+          pendingNote = '';
+          return;
+        }
+        if (j.state === 'ready') {
+          // Already back to Pending (e.g. double tap, or undone in the Back Office).
+          return renderInfo(j);
+        }
+        if (j.state === 'already') {
+          setNote('');
+          return show({ icon: 'clock', tone: '', title: 'Already ' + lower(j.status),
+            details: j.booking,
+            msg: lower(j.status) === 'completed'
+              ? 'This job is already marked done, so it can’t be undone here. Nothing changed.'
+              : 'This booking is already marked ' + j.status + '. Nothing changed.' });
+        }
+        networkError(loadInfo);
+      }
+
+      // After Undo: Pending again, with both Confirm booking and Decline on the same card.
+      function showBoth(booking, noteText) {
+        show({ icon: 'clock', tone: 'gold', title: 'Back to Pending',
+          details: booking, both: true });
+        setNote(noteText || '');
+      }
+
+      function doChoice(choice) {
+        if (busy) return;
+        busy = true;
+        bothConfirmBtn.disabled = true;
+        bothDeclineBtn.disabled = true;
+        loading(choice === 'decline' ? 'Declining…' : 'Confirming…');
+        callAction(choice, code).then(function (j) { busy = false; renderDone(j); }, function () {
+          busy = false;
+          networkError(loadInfo, 'The connection dropped. Tap Try again to check whether it went through.');
+        });
+      }
+
+      bothConfirmBtn.addEventListener('click', function () { doChoice('confirm'); });
+      bothDeclineBtn.addEventListener('click', function () { doChoice('decline'); });
+
+      function doUndo() {
+        if (busy) return;
+        busy = true;
+        undoBtn.disabled = true;
+        loading('Undoing…');
+        callAction('undo', code).then(function (j) { busy = false; renderUndo(j); }, function () {
+          busy = false;
+          // The undo may have reached the server even if the reply was lost: re-check read-only.
+          networkError(loadInfo, 'The connection dropped. Tap Try again to check whether the undo went through.');
+        });
+      }
+
+      undoBtn.addEventListener('click', doUndo);
 
       if (!code) invalid();
       else loadInfo();
