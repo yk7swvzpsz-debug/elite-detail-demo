@@ -35,7 +35,6 @@ input[type=date],input[type=time]{min-height:48px;color-scheme:dark}
 .ord.unconfirmed{border-color:rgba(143,211,255,.55);animation:breathe 2.8s ease-in-out infinite;cursor:pointer;will-change:background-color,box-shadow,transform}
 @keyframes breathe{0%,100%{background-color:#141418;border-color:rgba(143,211,255,.30);box-shadow:0 0 0 0 rgba(143,211,255,0);transform:scale(1)}50%{background-color:#2f4a5c;border-color:#8FD3FF;box-shadow:0 0 0 2px rgba(143,211,255,.40),0 0 38px 8px rgba(143,211,255,.34);transform:scale(1.008)}}
 @media (prefers-reduced-motion: reduce){.ord.unconfirmed{animation:none;border-color:#8FD3FF;background-color:#2f4a5c}}
-.ord.pending.seen, .ord.pending:not(.unconfirmed){cursor:pointer}
 .ord .tap{font-size:13px;color:var(--ice);margin-top:6px;opacity:.85}
 .sound-banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:85;box-sizing:border-box;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:13px 20px;border-radius:28px;background:#8FD3FF;color:#06131c;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 5px 0 #4fa6d9;cursor:pointer;animation:bannerIn .25s ease-out}
 .sound-banner svg{width:22px;height:22px;flex:none}.sound-banner span{text-wrap:balance;line-height:1.25}@media (max-width:480px){.sound-banner{width:max-content;max-width:calc(100% - 24px);font-size:15px;padding:11px 18px}}
@@ -141,6 +140,8 @@ summary{font-size:18px;font-weight:700;color:var(--muted);padding:10px 0;cursor:
 .btn.cancel{background:#1d1d23;color:#ff8a80;box-shadow:0 5px 0 #000}
 .ord li .pr{margin-left:auto;color:#fff;font-weight:700;white-space:nowrap}
 .ord li .veh{color:var(--muted);font-size:.75em;font-weight:600}
+.ord ul li.totrow{border-top:1px solid rgba(255,255,255,.16);border-bottom:none;margin-top:4px;padding-top:10px;font-weight:800;color:#fff}
+.ord ul li.totrow .pr{color:#8FD3FF;font-size:1.08em}
 .sec-h{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);margin:18px 2px 10px;display:flex;justify-content:space-between}
 .sec-h small{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:600}
 .demo-btn{padding:7px 12px;font-size:13px}
@@ -196,6 +197,45 @@ summary{font-size:18px;font-weight:700;color:var(--muted);padding:10px 0;cursor:
   .date-picker-pop.is-sheet{top:50%;left:50%;right:auto;width:min(360px,calc(100vw - 32px));transform:translate(-50%,-50%)}
 }
 /* ===== END icy-blue custom calendar ===== */
+
+/* ===== BEGIN desktop hover feedback (crisp, no glow) ===== */
+a.mini,a.ph,a.addr,a.when,.calbtn,.glass,.btn,.rm,.seg button,summary,.po-h,.blk-date-trigger{cursor:pointer}
+a.mini,.calbtn,a.when,.glass,.rm,.seg button,.po-h,summary,.blk-date-trigger,a.ph,a.addr{transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,transform 140ms ease}
+@media (hover:hover) and (pointer:fine){
+  /* Call / Text icon pills */
+  a.mini:hover{border-color:#8FD3FF;background:rgba(143,211,255,.14);color:#fff;transform:translateY(-1px)}
+  a.mini:hover svg{color:#8FD3FF;stroke:#8FD3FF}
+  /* Phone numbers + address / directions links */
+  a.ph:hover,.po-d a.ph:hover,a.addr:hover{color:#B9E4FF;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+  a.addr:hover small{color:#B9E4FF}
+  /* Add to Calendar row + pill */
+  a.when:hover{border-color:rgba(143,211,255,.7);background:#151a20}
+  a.when:hover .calbtn{border-color:#8FD3FF;background:rgba(143,211,255,.18);color:#fff}
+  a.when:hover .calbtn svg{stroke:#8FD3FF}
+  /* Glass pills: Schedule, Past, Back, + Test Booking, Reset demo */
+  .glass:hover{border-color:#8FD3FF;background:rgba(143,211,255,.18);color:#fff}
+  /* Primary icy buttons: Confirm, Mark Done, Block this time, Sign in, dialog OK */
+  .btn:not(.ghost):not(.cancel):hover{background:#B4E2FF}
+  /* Decline / Undo / Sign out / dialog Cancel */
+  .btn.ghost:hover{background:#2a2a33;color:#fff}
+  .btn.ghost[data-cancel]:hover{background:rgba(255,77,79,.16);color:#ffb3ad;box-shadow:0 5px 0 #000,inset 0 0 0 1px rgba(255,90,95,.75)}
+  /* Cancel (confirmed booking) + destructive dialog OK */
+  .btn.cancel:hover{background:rgba(255,77,79,.16);color:#ffb3ad}
+  .cdlg.danger #cdlgYes:hover{background:#ff7478}
+  /* Remove block */
+  .rm:hover{border-color:#ff5a5f;background:rgba(255,77,79,.18);color:#ffb3ad}
+  /* Full day / Time window tabs */
+  .seg button:not(.on):hover{background:rgba(143,211,255,.12);color:#8FD3FF}
+  .seg button.on:hover{background:#B4E2FF}
+  /* Done today, Past booking rows, date field, toast Undo */
+  details.done>summary:hover{color:#8FD3FF}
+  .po-h:hover{background:rgba(143,211,255,.07)}
+  .blk-date-trigger:hover{border-color:#8FD3FF}
+  #toast button:hover{background:#12303f;color:#B9E4FF}
+}
+a.mini:focus-visible,.calbtn:focus-visible,a.when:focus-visible,.glass:focus-visible,.btn:focus-visible,.rm:focus-visible,.seg button:focus-visible,summary:focus-visible,.po-h:focus-visible,.blk-date-trigger:focus-visible,#toast button:focus-visible{outline:2px solid #8FD3FF;outline-offset:2px}
+a.ph:focus-visible,a.addr:focus-visible{outline:2px solid #8FD3FF;outline-offset:2px;border-radius:4px;text-decoration:underline;text-underline-offset:3px}
+/* ===== END desktop hover feedback ===== */
 </style>
 </head><body>
 <div id="confirmDlg" role="dialog" aria-modal="true" aria-labelledby="cdlgText"><div class="cdlg" id="cdlgBox"><h3 id="cdlgText"></h3><div id="cdlgBody"></div><div class="acts"><button class="btn ghost" id="cdlgCancel">Cancel</button><button class="btn" id="cdlgYes"></button></div></div></div>
@@ -301,6 +341,26 @@ function fmtDayLong(key){return keyDate(key).toLocaleDateString("en-US",{weekday
 const TODAY = () => dayKey(new Date());
 function t2m(t){const m=String(t).match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return 0;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]}
 function m2t(m){let h=Math.floor(m/60),mm=m%60;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(mm).padStart(2,"0")+" "+ap}
+// Supabase stores the customer's display text, e.g. preferred_date "Sat, Dec 19, 2026" and preferred_time "10:00 AM".
+// Normalize to "YYYY-MM-DD" and "h:mm AM/PM" so cards, sorting, blocks and the .ics all get real dates/times.
+const MON_IDX={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const pad2=n=>String(n).padStart(2,"0");
+function normDate(v){
+  const s=String(v??"").trim(); if(!s)return "";
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m)return m[1]+"-"+pad2(m[2])+"-"+pad2(m[3]);
+  m=s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);
+  if(m){const mo=MON_IDX[m[1].slice(0,3).toLowerCase()]; if(mo)return m[3]+"-"+pad2(mo)+"-"+pad2(m[2])}
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m)return m[3]+"-"+pad2(m[1])+"-"+pad2(m[2]);
+  const d=new Date(s); if(!isNaN(d))return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+  return s;
+}
+function normTime(v){
+  const s=String(v??"").trim(); if(!s)return "";
+  let m=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp])\.?[Mm]\.?$/); if(m)return (+m[1])+":"+m[2]+" "+m[3].toUpperCase()+"M";
+  m=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/); if(m&&+m[1]<24)return m2t(+m[1]*60+ +m[2]);
+  m=s.match(/^(\d{1,2})\s*([AaPp])\.?[Mm]\.?$/); if(m)return (+m[1])+":00 "+m[2].toUpperCase()+"M";
+  return s;
+}
 function h24(t){const m=Math.round(t2m(t));return String(Math.floor(m/60)).padStart(2,"0")+String(m%60).padStart(2,"0")+"00"}
 const TIMES=[];for(let m=7*60;m<=20*60;m+=30)TIMES.push(m2t(m));
 
@@ -335,11 +395,11 @@ const DemoStore = {
   reset(){this.data=seed();this.save()},
   async listBookings(){return this.data.bookings.slice()},
   async listBlocks(){return this.data.blocks.slice()},
-  async updateBooking(id,patch){const b=this.data.bookings.find(x=>x.id===id);if(b)Object.assign(b,patch);this.save();return b},
+  async updateBooking(id,patch){const b=this.data.bookings.find(x=>sameId(x.id,id));if(b)Object.assign(b,patch);this.save();return b},
   async insertBooking(b){b.id=this.data.nextId++;this.data.bookings.unshift(b);this.save();return b},
   async addBlock(bl){bl.id=this.data.nextBlockId++;this.data.blocks.push(bl);this.save();return bl},
-  async removeBlock(id){this.data.blocks=this.data.blocks.filter(x=>x.id!==id);this.save()},
-  async removeBlocksForBooking(bid){this.data.blocks=this.data.blocks.filter(x=>x.booking_id!==bid);this.save()},
+  async removeBlock(id){this.data.blocks=this.data.blocks.filter(x=>!sameId(x.id,id));this.save()},
+  async removeBlocksForBooking(bid){this.data.blocks=this.data.blocks.filter(x=>!sameId(x.booking_id,bid));this.save()},
   subscribe(){ /* demo: no realtime; "+ Test Booking" simulates an incoming request */ }
 };
 /* Supabase layout (planned, mirrors the restaurant's orders/restaurant_owners + RLS):
@@ -375,8 +435,8 @@ const SupabaseStore = {
         customer_phone: r.customer_phone || r.phone || "",
         package_name: r.package_name || String(r.package||"").split("|")[0].trim() || "Detail",
         package_price: pkgCents,
-        date: r.date || r.preferred_date || TODAY(),
-        time: r.time || r.preferred_time || "9:00 AM",
+        date: normDate(r.date || r.preferred_date) || TODAY(),
+        time: normTime(r.time || r.preferred_time) || "9:00 AM",
         total_cents: totCents || (pkgCents + addonsCents),
         addons
       };
@@ -395,7 +455,8 @@ const DB = DATA_MODE === "supabase" ? SupabaseStore : DemoStore;
 let bookings=[], blocks=[];
 const isNew = b => (b.status==="new" || b.status==="Pending" || b.status==="pending") && !b.confirmed_at;
 async function reload(){ bookings=await DB.listBookings(); blocks=await DB.listBlocks(); bookings.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)); render(); if(schedOpen)renderSched(); if(pastOpen)renderPast(); }
-const find = id => bookings.find(b=>b.id===id);
+const sameId = (a,b) => a!=null && b!=null && String(a)===String(b); // UUID-safe (Supabase ids) and works for numeric demo ids
+const find = id => bookings.find(b=>sameId(b.id,id));
 
 // ---------- Add to Calendar (.ics, RFC 5545) ----------
 function icsEsc(s){return String(s??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
@@ -405,15 +466,16 @@ function icsFold(line){ // fold at 75 octets
   return out+cur;
 }
 function buildICS(b){
-  const hours=PKG_HOURS[b.package_name]||3, s=t2m(b.time), e=s+hours*60;
-  const d=b.date.replace(/-/g,"");
-  const endDay = e>=1440 ? addDays(b.date,1).replace(/-/g,"") : d;
+  const hours=PKG_HOURS[b.package_name]||3, s=t2m(normTime(b.time)), e=s+hours*60;
+  const dateKey=/^\d{4}-\d{2}-\d{2}$/.test(String(b.date))?String(b.date):(normDate(b.date)||TODAY());
+  const d=dateKey.replace(/-/g,"");
+  const endDay = e>=1440 ? addDays(dateKey,1).replace(/-/g,"") : d;
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")
   const addonTxt=(b.addons||[]).length ? b.addons.map(a=>a.name+" +"+money(a.price)).join(", ") : "None";
   const desc=["Customer: "+b.customer_name,"Phone: "+b.customer_phone,"Vehicle: "+b.vehicle,"Package: "+b.package_name+" Detail — "+money(b.package_price),"Add-ons: "+addonTxt,"Estimated total: "+money(b.total_cents),b.notes?"Notes: "+b.notes:"",  "Booking #"+shortId(b.id)+" · AGT Detail"].filter(Boolean).join("\n");
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AGT Sites//AGT Detail Bookings//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AGT Sites//AGT Detail Bookings//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VTIMEZONE","TZID:"+TZ,"BEGIN:DAYLIGHT","TZOFFSETFROM:-0800","TZOFFSETTO:-0700","TZNAME:PDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:-0700","TZOFFSETTO:-0800","TZNAME:PST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD","END:VTIMEZONE","BEGIN:VEVENT",
     "UID:agt-detail-booking-"+b.id+"@agtdetail.com","DTSTAMP:"+stamp,
-    "DTSTART:"+d+"T"+h24(b.time),"DTEND:"+endDay+"T"+h24(m2t(e%1440)),
+    "DTSTART;TZID="+TZ+":"+d+"T"+h24(normTime(b.time)),"DTEND;TZID="+TZ+":"+endDay+"T"+h24(m2t(e%1440)),
     "SUMMARY:"+icsEsc(b.package_name+" Detail — "+b.customer_name+" ("+b.vehicle+")"),
     "LOCATION:"+icsEsc(b.address||""),"DESCRIPTION:"+icsEsc(desc),
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Upcoming detail: "+b.customer_name),"TRIGGER:-PT1H","END:VALARM",
@@ -422,7 +484,7 @@ function buildICS(b){
 }
 function addToCalendar(b){
   const ics=buildICS(b);
-  const name="AGT-Detail-"+b.date+"-"+b.customer_name.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".ics";
+  const name="agt-detail-"+( /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))?b.date:(normDate(b.date)||TODAY()) )+".ics";
   const ua=navigator.userAgent||""; const iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   window.__lastICS={name,ics}; // for testing
   if(iOS){ // Safari opens the native "Add to Calendar" sheet from a text/calendar data URI
@@ -456,11 +518,11 @@ function card(b){
   const hours=PKG_HOURS[b.package_name]||3;
   let h='<div class="ord'+(unconf?' pending':'')+(unconf&&!isSeen(b.id)?' unconfirmed':'')+'" data-id="'+b.id+'">';
   h+='<div class="hd"><div><div class="who">'+esc(b.customer_name)+'</div><div class="pills"><a class="ph" href="'+telHref(b.customer_phone)+'">'+esc(b.customer_phone)+'</a>'+'<a class="mini" href="'+telHref(b.customer_phone)+'">'+I.phone+'Call</a><a class="mini" href="'+smsHref(b.customer_phone)+'">'+I.msg+'Text</a></div></div>'+
-     '<div class="tm">'+(b.status==="confirmed"?'<span class="bst">Confirmed</span><br>':'')+'#'+shortId(b.id)+'<br><span style="font-size:12.5px">'+esc(new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",timeZone:TZ}))+'</span>'+(unconf?'<div class="tap">Tap to confirm</div>':'')+'</div></div>';
+     '<div class="tm">'+(b.status==="confirmed"?'<span class="bst">Confirmed</span><br>':'')+'#'+shortId(b.id)+'<br><span style="font-size:12.5px">'+esc(new Date(b.created_at).toLocaleString("en-US",{month:"short",day:"numeric",timeZone:TZ}))+'</span>'+'</div></div>';
   h+='<a class="when" href="#" data-cal="'+b.id+'" aria-label="Add '+esc(slotLabel(b))+' to calendar"><div><div class="wt">'+esc(slotLabel(b))+'</div><div class="wd"><span>'+fmtDayLong(b.date)+'</span><span class="calbtn">'+I.cal+'Add to Calendar</span></div></div></a>';
   h+='<ul><li><span>'+esc(b.package_name)+' Detail</span><span class="pr">'+money(b.package_price)+'</span></li>'+
      '<li><span>'+esc(b.vehicle)+(b.vehicle_extra?' <span class="veh">vehicle size</span>':'')+'</span>'+(b.vehicle_extra?'<span class="pr">+'+money(b.vehicle_extra)+'</span>':'')+'</li>'+
-     (b.addons||[]).map(a=>'<li><span>'+esc(a.name)+' <span class="veh">add-on</span></span><span class="pr">+'+money(a.price)+'</span></li>').join("")+'</ul>';
+     (b.addons||[]).map(a=>'<li><span>'+esc(a.name)+' <span class="veh">add-on</span></span><span class="pr">+'+money(a.price)+'</span></li>').join("")+'<li class="totrow"><span>Total</span><span class="pr">'+money(b.total_cents)+'</span></li></ul>';
   if(b.address)h+='<a class="addr" href="'+mapHref(b.address)+'" target="_blank" rel="noopener">'+I.pin+'<span>'+esc(b.address)+'<small>Tap for directions</small></span></a>';
   if(b.notes)h+='<div class="note"><b>Notes:</b> '+esc(b.notes)+'</div>';
   h+='<div class="act"><div class="big">'+money(b.total_cents)+'</div><div class="acts2">';
@@ -503,7 +565,7 @@ function ask(kind,id,btn){
     body.innerHTML='<div style="color:var(--ice);font-weight:800;font-size:20px;margin-bottom:8px">'+esc(slotLabel(b))+'</div><div>'+(b.status==="confirmed"?'This removes the block on <b style="color:#fff">'+esc(slotLabel(b))+'</b> so the time opens back up on your booking calendar.':'The request will be moved to Past bookings.')+'</div>';
     $("#cdlgYes").textContent=wasNew?"Yes, decline":"Yes, cancel";
   }else if(kind==="unblock"){
-    const bl=blocks.find(x=>x.id===id);
+    const bl=blocks.find(x=>sameId(x.id,id));
     t.textContent="Remove this block?"; t.style.marginBottom="10px";
     body.style.cssText="margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.45";
     body.innerHTML='<div style="color:var(--ice);font-weight:800;font-size:20px">'+esc(blockLabel(bl))+'</div>';
@@ -527,7 +589,7 @@ async function confirmBooking(id){
   const b=find(id); if(!b||!isNew(b))return;
   const now=new Date().toISOString();
   await DB.updateBooking(id,{status:"confirmed",confirmed_at:now});
-  if(!blocks.some(x=>x.booking_id===id)) await DB.addBlock(bookingBlock(b,0));
+  if(!blocks.some(x=>sameId(x.booking_id,id))) await DB.addBlock(bookingBlock(b,0));
   await reload();
   toast("Confirmed — "+slotLabel(b)+" blocked",null,3200);
 }
@@ -553,12 +615,12 @@ async function markDone(id,btn){
 // button clicks
 document.addEventListener("click",e=>{
   const cal=e.target.closest("[data-cal]");
-  if(cal){e.preventDefault();e.stopPropagation();const b=find(+cal.dataset.cal);if(b)addToCalendar(b);return}
+  if(cal){e.preventDefault();e.stopPropagation();const b=find(cal.dataset.cal);if(b)addToCalendar(b);return}
   const cf=e.target.closest("[data-confirm]"), dn=e.target.closest("[data-done]"), un=e.target.closest("[data-undo]"), cn=e.target.closest("[data-cancel]");
-  if(cf){ask("confirm",+cf.dataset.confirm,cf);return}
-  if(dn){ask("done",+dn.dataset.done,dn);return}
-  if(cn){ask("cancel",+cn.dataset.cancel,cn);return}
-  if(un){const id=+un.dataset.undo;DB.updateBooking(id,{status:"confirmed",done_at:null}).then(reload);return}
+  if(cf){ask("confirm",cf.dataset.confirm,cf);return}
+  if(dn){ask("done",dn.dataset.done,dn);return}
+  if(cn){ask("cancel",cn.dataset.cancel,cn);return}
+  if(un){const id=un.dataset.undo;DB.updateBooking(id,{status:"confirmed",done_at:null}).then(reload);return}
 });
 // links (Call / Text / phone / address) must never trigger the card's confirm popup
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("a"))e.stopPropagation()},true);
@@ -578,7 +640,6 @@ document.addEventListener("click",e=>{
  if(st.moved||Math.abs(e.clientX-st.x)>10||Math.abs(e.clientY-st.y)>10)return;
  if(Date.now()-st.t>500)return;
  if(Math.abs(window.scrollY-st.sy)>2||lastScrollAt>st.t)return;
- ask("confirm",+c.dataset.id,null); // detailer: open the confirmation popup instead of confirming instantly
 });
 
 // ---------- sound + wake lock (from /orders) ----------
@@ -618,7 +679,7 @@ function openSched(){schedOpen=true;$("#sched").classList.add("open");document.b
 function closeSched(){closeBlkCal();schedOpen=false;$("#sched").classList.remove("open");document.body.style.overflow=""}
 $("#schedBtn").onclick=openSched;$("#schedBack").onclick=closeSched;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&schedOpen&&!pending)closeSched()});
-$("#blkList").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r)ask("unblock",+r.dataset.rm,r)});
+$("#blkList").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r)ask("unblock",r.dataset.rm,r)});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{blkMode=b.dataset.mode;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));$("#winRow").hidden=blkMode!=="window"});
 $("#blkStart").innerHTML=TIMES.map(t=>'<option>'+t+'</option>').join("");
 $("#blkEnd").innerHTML=TIMES.map(t=>'<option>'+t+'</option>').join("");
@@ -650,14 +711,14 @@ function renderPast(){
   const t=TODAY();
   list.innerHTML=groups.map(g=>{const lbl=g.k===t?"Today":g.k===addDays(t,-1)?"Yesterday":fmtDay(g.k);
     return '<div class="day"><span>'+esc(lbl)+'</span><small>'+g.rows.length+' booking'+(g.rows.length===1?'':'s')+' · '+money(g.rows.filter(b=>b.status!=="cancelled").reduce((a,b)=>a+b.total_cents,0))+'</small></div>'+
-    g.rows.map(b=>{const [sc,sl]=pStatus(b);return '<div class="po'+(expanded.has(b.id)?' open':'')+'" data-po="'+b.id+'"><div class="po-h" role="button" tabindex="0" aria-expanded="'+expanded.has(b.id)+'"><span class="n">#'+shortId(b.id)+'</span><span class="t">'+esc(b.time)+' · '+esc(b.package_name)+'</span><span class="nm">'+esc(b.customer_name)+'</span><span class="tot">'+money(b.total_cents)+'</span><span class="st '+sc+'">'+sl+'</span></div><div class="po-d">'+(expanded.has(b.id)?pDetail(b):'')+'</div></div>'}).join("")}).join("");
+    g.rows.map(b=>{const [sc,sl]=pStatus(b);return '<div class="po'+(expanded.has(String(b.id))?' open':'')+'" data-po="'+b.id+'"><div class="po-h" role="button" tabindex="0" aria-expanded="'+expanded.has(String(b.id))+'"><span class="n">#'+shortId(b.id)+'</span><span class="t">'+esc(b.time)+' · '+esc(b.package_name)+'</span><span class="nm">'+esc(b.customer_name)+'</span><span class="tot">'+money(b.total_cents)+'</span><span class="st '+sc+'">'+sl+'</span></div><div class="po-d">'+(expanded.has(String(b.id))?pDetail(b):'')+'</div></div>'}).join("")}).join("");
 }
 function openPast(){pastOpen=true;pastQ="";$("#pastQ").value="";expanded.clear();$("#past").classList.add("open");document.body.style.overflow="hidden";renderPast()}
 function closePast(){pastOpen=false;$("#past").classList.remove("open");document.body.style.overflow=""}
 $("#pastBtn").onclick=openPast;$("#pastBack").onclick=closePast;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pastOpen)closePast()});
 let pastTimer=null;$("#pastQ").addEventListener("input",e=>{pastQ=e.target.value;clearTimeout(pastTimer);pastTimer=setTimeout(renderPast,200)});
-$("#pastList").addEventListener("click",e=>{if(e.target.closest("a"))return;const p=e.target.closest("[data-po]");if(!p)return;const id=+p.dataset.po;if(expanded.has(id))expanded.delete(id);else expanded.add(id);renderPast()});
+$("#pastList").addEventListener("click",e=>{if(e.target.closest("a"))return;const p=e.target.closest("[data-po]");if(!p)return;const id=String(p.dataset.po);if(expanded.has(id))expanded.delete(id);else expanded.add(id);renderPast()});
 
 // ---------- Demo: + Test Booking ----------
 const TEST_POOL=[
