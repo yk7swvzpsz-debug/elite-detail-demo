@@ -470,12 +470,13 @@ function buildICS(b){
   const d=dateKey.replace(/-/g,"");
   const endDay = e>=1440 ? addDays(dateKey,1).replace(/-/g,"") : d;
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")
+  const veh=(b.vehicle && String(b.vehicle).trim()) ? String(b.vehicle).trim() : "";
   const addonTxt=(b.addons||[]).length ? b.addons.map(a=>a.name+" +"+money(a.price)).join(", ") : "None";
-  const desc=["Customer: "+b.customer_name,"Phone: "+b.customer_phone,"Vehicle: "+b.vehicle,"Package: "+b.package_name+" Detail — "+money(b.package_price),"Add-ons: "+addonTxt,"Estimated total: "+money(b.total_cents),b.notes?"Notes: "+b.notes:"",  "Booking #"+shortId(b.id)+" · AGT Detail"].filter(Boolean).join("\n");
+  const desc=["Customer: "+b.customer_name,"Phone: "+b.customer_phone,veh?"Vehicle: "+veh:"","Package: "+b.package_name+" Detail — "+money(b.package_price),"Add-ons: "+addonTxt,"Estimated total: "+money(b.total_cents),b.notes?"Notes: "+b.notes:"",  "Booking #"+shortId(b.id)+" · AGT Detail"].filter(Boolean).join("\n");
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AGT Sites//AGT Detail Bookings//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VTIMEZONE","TZID:"+TZ,"BEGIN:DAYLIGHT","TZOFFSETFROM:-0800","TZOFFSETTO:-0700","TZNAME:PDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:-0700","TZOFFSETTO:-0800","TZNAME:PST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD","END:VTIMEZONE","BEGIN:VEVENT",
     "UID:agt-detail-booking-"+b.id+"@agtdetail.com","DTSTAMP:"+stamp,
     "DTSTART;TZID="+TZ+":"+d+"T"+h24(normTime(b.time)),"DTEND;TZID="+TZ+":"+endDay+"T"+h24(m2t(e%1440)),
-    "SUMMARY:"+icsEsc(b.package_name+" Detail — "+b.customer_name+" ("+b.vehicle+")"),
+    "SUMMARY:"+icsEsc(b.package_name+" Detail — "+b.customer_name+(veh?" ("+veh+")":"")),
     "LOCATION:"+icsEsc(b.address||""),"DESCRIPTION:"+icsEsc(desc),
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Upcoming detail: "+b.customer_name),"TRIGGER:-PT1H","END:VALARM",
     "END:VEVENT","END:VCALENDAR"];
@@ -496,8 +497,6 @@ function addToCalendar(b){
   a.click();
   // Keep the link and blob URL alive for a while: iOS Safari's download sheet can read the blob after the tap.
   setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); },60000);
-  const ua=navigator.userAgent||"";
-  if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)) toast("Calendar file ready — tap it to add to Calendar",null,4000);
 }
 
 // ---------- cards ----------
