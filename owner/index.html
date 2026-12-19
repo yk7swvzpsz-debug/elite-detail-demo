@@ -482,16 +482,22 @@ function buildICS(b){
   return lines.map(icsFold).join("\r\n")+"\r\n";
 }
 function addToCalendar(b){
-  const ics=buildICS(b);
+  let ics;
+  try{ ics=buildICS(b); }catch(err){ console.error("Add to Calendar: could not build .ics",err); toast("Couldn't create the calendar file",null,3200); return; }
   const name="agt-detail-"+( /^\d{4}-\d{2}-\d{2}$/.test(String(b.date))?b.date:(normDate(b.date)||TODAY()) )+".ics";
-  const ua=navigator.userAgent||""; const iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   window.__lastICS={name,ics}; // for testing
-  if(iOS){ // Safari opens the native "Add to Calendar" sheet from a text/calendar data URI
-    location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics); return;
-  }
-  const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"}); const url=URL.createObjectURL(blob);
-  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  // Blob + <a download> works on iPhone/iPad Safari, iOS Chrome, Mac Safari and desktop Chrome/Edge.
+  // (The old iOS-only branch navigated to an inline data: URI, which modern iOS blocks, so nothing happened.)
+  const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=name; a.rel="noopener"; a.style.display="none";
+  document.body.appendChild(a);
+  a.click();
+  // Keep the link and blob URL alive for a while: iOS Safari's download sheet can read the blob after the tap.
+  setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); },60000);
+  const ua=navigator.userAgent||"";
+  if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)) toast("Calendar file ready — tap it to add to Calendar",null,4000);
 }
 
 // ---------- cards ----------
