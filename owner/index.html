@@ -161,6 +161,41 @@ summary{font-size:18px;font-weight:700;color:var(--muted);padding:10px 0;cursor:
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mform .btn{width:100%;margin-top:16px;font-size:17px}
 .wrap h1{font-size:34px;margin:14px 0 4px}.wrap .sub{margin-bottom:12px}.sec-h{margin:12px 2px 8px}.ord{padding:14px}.when{padding:10px 12px;margin:10px 0 2px}.when>div{min-width:0}.when .wd{font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.when .calbtn{padding:6px 10px}.ord .note{margin-bottom:10px;padding:8px 10px}.addr{margin-bottom:10px}
+
+/* ===== BEGIN icy-blue custom calendar (ported from agtdetail.com .date-picker) ===== */
+.date-picker{position:relative}
+.blk-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;background:#0d0d10;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:16px;font-family:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease}
+.blk-date-trigger:focus,.blk-date-trigger:focus-visible,.date-picker.is-open .blk-date-trigger{outline:none;border-color:var(--ice)}
+.date-picker-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.date-picker-value.is-placeholder{color:var(--muted)}
+.date-picker-icon{flex-shrink:0;color:var(--ice);display:block}
+#datePickerLayer{position:fixed;inset:0;z-index:80;pointer-events:none}
+#datePickerLayer:not(.is-open){display:none}
+#datePickerLayer .date-picker-backdrop,#datePickerLayer .date-picker-pop{pointer-events:auto}
+.date-picker-backdrop{display:none;position:fixed;inset:0;z-index:0;background:transparent}
+.date-picker-backdrop.is-visible{display:block}
+.date-picker-pop{position:fixed;z-index:1;width:368px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px 18px;background:var(--card);border:1px solid rgba(143,211,255,.45);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);color:var(--text)}
+.date-picker-pop[hidden]{display:none!important}
+.date-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.date-picker-title{flex:1;text-align:center;font-size:1rem;font-weight:600;letter-spacing:.02em;color:var(--text)}
+.date-picker-nav{width:44px;height:44px;padding:0;border:1px solid rgba(143,211,255,.4);border-radius:8px;background:transparent;color:var(--ice);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;outline:none}
+.date-picker-nav:focus-visible,.date-picker-nav:hover{border-color:var(--ice);background:rgba(143,211,255,.08)}
+.date-picker-nav:disabled{opacity:.35;cursor:default;background:transparent}
+.date-picker-week{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px}
+.date-picker-week span{height:32px;display:flex;align-items:center;justify-content:center;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ice);font-weight:600}
+.date-picker-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.date-picker-day{width:100%;height:44px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font-family:inherit;font-size:.95rem;font-weight:400;cursor:pointer;outline:none}
+.date-picker-day:hover:not(:disabled):not(.is-selected){border-color:rgba(143,211,255,.5);background:rgba(143,211,255,.06)}
+.date-picker-day:focus-visible{border-color:var(--ice)}
+.date-picker-day.is-today:not(.is-selected){border-color:var(--ice);color:var(--ice)}
+.date-picker-day.is-selected{background:var(--ice);border-color:var(--ice);color:#06131c;font-weight:600}
+.date-picker-day:disabled,.date-picker-day.is-muted{color:#4a4f57;cursor:default;background:transparent}
+.date-picker-day.is-blank{visibility:hidden;pointer-events:none}
+@media (max-width:640px){
+  .date-picker-backdrop.is-visible{background:rgba(0,0,0,.55)}
+  .date-picker-pop.is-sheet{top:50%;left:50%;right:auto;width:min(360px,calc(100vw - 32px));transform:translate(-50%,-50%)}
+}
+/* ===== END icy-blue custom calendar ===== */
 </style>
 </head><body>
 <div id="confirmDlg" role="dialog" aria-modal="true" aria-labelledby="cdlgText"><div class="cdlg" id="cdlgBox"><h3 id="cdlgText"></h3><div id="cdlgBody"></div><div class="acts"><button class="btn ghost" id="cdlgCancel">Cancel</button><button class="btn" id="cdlgYes"></button></div></div></div>
@@ -212,7 +247,17 @@ summary{font-size:18px;font-weight:700;color:var(--muted);padding:10px 0;cursor:
     <div class="mm-cat">Block off time</div>
     <div class="mform">
       <div class="seg" role="tablist"><button type="button" class="on" data-mode="day" id="segDay">Full day</button><button type="button" data-mode="window" id="segWin">Time window</button></div>
-      <label for="blkDate">Date</label><input id="blkDate" type="date">
+      <label for="blkDateBtn">Date</label>
+      <!-- BEGIN icy-blue custom calendar (replaces native input type=date; #blkDate keeps the YYYY-MM-DD value) -->
+      <div class="date-picker" id="blkDatePicker">
+        <input id="blkDate" type="hidden" value="">
+        <button type="button" class="blk-date-trigger" id="blkDateBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Date">
+          <span class="date-picker-value is-placeholder">Pick a date</span>
+          <svg class="date-picker-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 9h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg>
+        </button>
+        <div class="date-picker-pop" hidden role="dialog" aria-label="Choose a date" aria-modal="true"></div>
+      </div>
+      <!-- END icy-blue custom calendar -->
       <div class="two" id="winRow" hidden><div><label for="blkStart">From</label><select id="blkStart"></select></div><div><label for="blkEnd">To</label><select id="blkEnd"></select></div></div>
       <label for="blkNote">Reason</label><input id="blkNote" type="text" placeholder="e.g. Day off, dentist" maxlength="60">
       <div class="err" id="blkErr"></div>
@@ -569,8 +614,8 @@ function renderSched(){
     const bk=bl.kind==="booking";
     return '<div class="blk" data-blk="'+bl.id+'"><div class="blk-top"><div class="bt">'+esc(blockLabel(bl))+'</div>'+(bk?'':'<button class="rm" type="button" data-rm="'+bl.id+'">Remove</button>')+'</div><div class="blk-sub"><div class="bs">'+(bk?esc(bl.customer_name||"Confirmed booking"):(esc(bl.note||"Blocked by you")))+'</div><span class="tag '+(bk?'bk':'mn')+'">'+(bk?'Confirmed booking':'Manual block')+'</span></div></div>'}).join(""):'<p class="ph-empty">No blocked times coming up</p>';
 }
-function openSched(){schedOpen=true;$("#sched").classList.add("open");document.body.style.overflow="hidden";$("#blkDate").value=$("#blkDate").value||TODAY();$("#blkDate").min=TODAY();renderSched()}
-function closeSched(){schedOpen=false;$("#sched").classList.remove("open");document.body.style.overflow=""}
+function openSched(){schedOpen=true;$("#sched").classList.add("open");document.body.style.overflow="hidden";$("#blkDate").value=TODAY();syncBlkDateUI();renderSched()}
+function closeSched(){closeBlkCal();schedOpen=false;$("#sched").classList.remove("open");document.body.style.overflow=""}
 $("#schedBtn").onclick=openSched;$("#schedBack").onclick=closeSched;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&schedOpen&&!pending)closeSched()});
 $("#blkList").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r)ask("unblock",+r.dataset.rm,r)});
@@ -649,5 +694,175 @@ async function boot(){
 $("#lbtn").onclick=async()=>{ $("#lerr").textContent=""; try{const {error}=await SupabaseStore.signIn($("#em").value.trim(),$("#pw").value); if(error){$("#lerr").textContent="Wrong email or password";return} location.reload()}catch(e){$("#lerr").textContent="Supabase isn't connected yet."} };
 $("#outBtn").onclick=async()=>{ if(DATA_MODE==="supabase"){await SupabaseStore.signOut();location.reload()} };
 boot();
+
+// ===== BEGIN icy-blue custom calendar (ported from agtdetail.com date picker) =====
+let blkCalOpen=false, blkCalView=null, blkCalIgnoreUntil=0;
+let blkCalPadAdded=0;
+function blkPad2(n){return (n<10?"0":"")+n}
+function blkISO(y,m,d){return y+"-"+blkPad2(m+1)+"-"+blkPad2(d)}
+function blkParts(iso){const p=String(iso||"").split("-").map(Number);return p.length===3&&p[0]?{y:p[0],m:p[1]-1,d:p[2]}:null}
+function blkLocalDate(iso){const p=blkParts(iso);return p?new Date(p.y,p.m,p.d):null}
+function blkReadable(iso){const d=blkLocalDate(iso);return d?d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}):""}
+function syncBlkDateUI(){
+  const picker=$("#blkDatePicker"); if(!picker)return;
+  const iso=$("#blkDate").value, el=picker.querySelector(".date-picker-value"), r=blkReadable(iso);
+  el.textContent=r||"Pick a date"; el.classList.toggle("is-placeholder",!r);
+}
+function blkCalLayer(){
+  let layer=$("#datePickerLayer");
+  if(!layer){
+    layer=document.createElement("div"); layer.id="datePickerLayer"; document.body.appendChild(layer);
+    const bd=document.createElement("div"); bd.id="datePickerBackdrop"; bd.className="date-picker-backdrop"; layer.appendChild(bd);
+    const onBd=e=>{ if(Date.now()<blkCalIgnoreUntil){e.preventDefault();e.stopPropagation();return} if(!blkCalOpen)return; e.preventDefault(); e.stopPropagation(); closeBlkCal(); };
+    bd.addEventListener("pointerdown",onBd); bd.addEventListener("click",onBd);
+  }
+  return layer;
+}
+function blkCalPop(){const p=$("#blkDatePicker");return p._pop||p.querySelector(".date-picker-pop")}
+function placeBlkCal(){
+  const pop=blkCalPop(), tr=$("#blkDateBtn");
+  const rect=tr.getBoundingClientRect();
+  pop.style.position="fixed";
+  if(window.matchMedia("(max-width: 640px)").matches){
+    pop.classList.add("is-sheet");
+    pop.style.top="50%";pop.style.left="50%";pop.style.right="auto";pop.style.bottom="auto";
+    pop.style.width="min(360px, calc(100vw - 32px))";pop.style.maxWidth="calc(100vw - 32px)";pop.style.transform="translate(-50%, -50%)";
+  }else{
+    pop.classList.remove("is-sheet");
+    const width=Math.min(368,window.innerWidth-32);
+    let left=rect.left;
+    if(left+width>window.innerWidth-16)left=window.innerWidth-width-16;
+    if(left<16)left=16;
+    let top=rect.bottom+8;
+    const h=pop.offsetHeight||360;
+    if(top+h>window.innerHeight-16&&rect.top-8-h>16)top=rect.top-8-h;
+    if(top<16)top=16;
+    pop.style.top=Math.round(top)+"px";pop.style.left=Math.round(left)+"px";pop.style.right="auto";pop.style.bottom="auto";
+    pop.style.width=width+"px";pop.style.transform="none";
+  }
+}
+function renderBlkCal(view, focusISO){
+  const pop=blkCalPop(); if(!pop)return;
+  const todayISO=TODAY(), t=blkParts(todayISO), selectedISO=$("#blkDate").value;
+  const v=view?{y:view.y,m:view.m}:{y:t.y,m:t.m};
+  blkCalView=v;
+  const canPrev=(v.y>t.y)||(v.y===t.y&&v.m>t.m);
+  const title=new Date(v.y,v.m,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  let html='<div class="date-picker-head">';
+  html+='<button type="button" class="date-picker-nav is-prev" aria-label="Previous month"'+(canPrev?"":" disabled")+'><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>';
+  html+='<div class="date-picker-title" aria-live="polite">'+title+'</div>';
+  html+='<button type="button" class="date-picker-nav is-next" aria-label="Next month"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
+  html+='<div class="date-picker-week" aria-hidden="true">'+["Su","Mo","Tu","We","Th","Fr","Sa"].map(w=>"<span>"+w+"</span>").join("")+'</div>';
+  html+='<div class="date-picker-grid" role="grid" aria-label="'+title+'">';
+  const firstDow=new Date(v.y,v.m,1).getDay(), dim=new Date(v.y,v.m+1,0).getDate();
+  for(let i=0;i<firstDow;i++) html+='<button type="button" class="date-picker-day is-blank" tabindex="-1" disabled aria-hidden="true"></button>';
+  const focusTarget=focusISO||selectedISO||todayISO;
+  for(let i=1;i<=dim;i++){
+    const iso=blkISO(v.y,v.m,i), past=iso<todayISO;
+    let cls="date-picker-day";
+    if(past)cls+=" is-muted";
+    if(iso===todayISO)cls+=" is-today";
+    if(selectedISO&&iso===selectedISO)cls+=" is-selected";
+    const label=new Date(v.y,v.m,i).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+    html+='<button type="button" class="'+cls+'" data-date="'+iso+'"'+(past?" disabled":"")+' tabindex="'+(iso===focusTarget&&!past?"0":"-1")+'" aria-label="'+label+(past?" (unavailable)":"")+'" aria-selected="'+(selectedISO&&iso===selectedISO?"true":"false")+'">'+i+'</button>';
+  }
+  html+='</div>';
+  pop.innerHTML=html;
+  const prev=pop.querySelector(".is-prev"), next=pop.querySelector(".is-next");
+  prev.onclick=e=>{e.preventDefault();e.stopPropagation();if(prev.disabled)return;renderBlkCal({y:v.m===0?v.y-1:v.y,m:(v.m+11)%12});placeBlkCal()};
+  next.onclick=e=>{e.preventDefault();e.stopPropagation();renderBlkCal({y:v.m===11?v.y+1:v.y,m:(v.m+1)%12});placeBlkCal()};
+  pop.querySelectorAll(".date-picker-day[data-date]:not(:disabled)").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();pickBlkDate(b.dataset.date)});
+  placeBlkCal();
+  if(!window.matchMedia("(pointer: coarse)").matches){
+    const f=pop.querySelector('.date-picker-day[tabindex="0"]:not(:disabled)')||pop.querySelector(".date-picker-day:not(:disabled):not(.is-blank)");
+    if(f)f.focus({preventScroll:true});
+  }
+}
+function pickBlkDate(iso){
+  $("#blkDate").value=iso; syncBlkDateUI(); $("#blkErr").textContent="";
+  closeBlkCal(); $("#blkDateBtn").focus({preventScroll:true});
+}
+function openBlkCal(){
+  if(blkCalOpen)return;
+  const picker=$("#blkDatePicker"), pop=picker.querySelector(".date-picker-pop");
+  if(!$("#blkDate").value || $("#blkDate").value<TODAY()) $("#blkDate").value=TODAY();
+  syncBlkDateUI();
+  const layer=blkCalLayer();
+  // If there isn't room below the Date field, scroll the drawer so the calendar can open under it
+  if(!window.matchMedia("(max-width: 640px)").matches){
+    const body=$("#sched").querySelector(".ph-body"), rect=$("#blkDateBtn").getBoundingClientRect();
+    const need=rect.bottom+8+372+16-window.innerHeight;
+    if(need>0){
+      const want=Math.min(need, Math.max(0, rect.top-72));
+      const room=body.scrollHeight-body.clientHeight-body.scrollTop;
+      if(room<want){
+        // note: extra padding is first absorbed by empty space under the form, so keep adding until it really scrolls
+        const base=parseFloat(getComputedStyle(body).paddingBottom)||0; let extra=Math.ceil(want-room);
+        for(let k=0;k<4;k++){
+          body.style.paddingBottom=(base+extra)+"px";
+          const r2=body.scrollHeight-body.clientHeight-body.scrollTop;
+          if(r2>=want)break;
+          extra+=Math.ceil(want-r2);
+        }
+        blkCalPadAdded=extra;
+      }
+      body._blkCalScroll=body.scrollTop;
+      body.scrollTop+=want;
+    }
+  }
+  picker._pop=pop; layer.appendChild(pop); layer.classList.add("is-open");
+  blkCalOpen=true; blkCalIgnoreUntil=Date.now()+500;
+  const sel=blkParts($("#blkDate").value)||blkParts(TODAY());
+  renderBlkCal({y:sel.y,m:sel.m});
+  picker.classList.add("is-open"); pop.hidden=false;
+  $("#blkDateBtn").setAttribute("aria-expanded","true");
+  const bd=$("#datePickerBackdrop"); bd.classList.add("is-visible");
+  placeBlkCal();
+}
+function closeBlkCal(){
+  if(!blkCalOpen)return;
+  const picker=$("#blkDatePicker"), pop=blkCalPop();
+  blkCalOpen=false;
+  picker.classList.remove("is-open");
+  if(pop){pop.hidden=true;pop.classList.remove("is-sheet");["top","left","right","bottom","width","transform"].forEach(k=>pop.style[k]="");if(pop.parentNode!==picker)picker.appendChild(pop)}
+  picker._pop=null;
+  $("#blkDateBtn").setAttribute("aria-expanded","false");
+  const bd=$("#datePickerBackdrop"); if(bd)bd.classList.remove("is-visible");
+  const layer=$("#datePickerLayer"); if(layer)layer.classList.remove("is-open");
+  const body=$("#sched").querySelector(".ph-body");
+  if(blkCalPadAdded){body.style.paddingBottom="";blkCalPadAdded=0}
+  if(body._blkCalScroll!=null){body.scrollTop=body._blkCalScroll;body._blkCalScroll=null}
+}
+function shiftBlkFocus(delta){
+  const pop=blkCalPop();
+  const cur=pop.querySelector(".date-picker-day[data-date]:focus")||pop.querySelector('.date-picker-day[tabindex="0"]');
+  if(!cur)return;
+  const d=blkLocalDate(cur.dataset.date); d.setDate(d.getDate()+delta);
+  const iso=blkISO(d.getFullYear(),d.getMonth(),d.getDate());
+  if(iso<TODAY())return;
+  if(!blkCalView||d.getMonth()!==blkCalView.m||d.getFullYear()!==blkCalView.y) renderBlkCal({y:d.getFullYear(),m:d.getMonth()}, iso);
+  const n=blkCalPop().querySelector('.date-picker-day[data-date="'+iso+'"]');
+  if(n&&!n.disabled){blkCalPop().querySelectorAll(".date-picker-day[data-date]").forEach(b=>b.tabIndex=-1);n.tabIndex=0;n.focus({preventScroll:true})}
+}
+(function initBlkCal(){
+  blkCalLayer();
+  const picker=$("#blkDatePicker"), tr=$("#blkDateBtn");
+  tr.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(blkCalOpen)closeBlkCal();else openBlkCal()});
+  document.addEventListener("keydown",e=>{
+    if(!blkCalOpen)return;
+    if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();closeBlkCal();tr.focus({preventScroll:true});return}
+    const pop=blkCalPop();
+    if(!pop.contains(document.activeElement))return;
+    if(e.key==="ArrowLeft"){e.preventDefault();shiftBlkFocus(-1)}
+    else if(e.key==="ArrowRight"){e.preventDefault();shiftBlkFocus(1)}
+    else if(e.key==="ArrowUp"){e.preventDefault();shiftBlkFocus(-7)}
+    else if(e.key==="ArrowDown"){e.preventDefault();shiftBlkFocus(7)}
+    else if(e.key==="Enter"||e.key===" "){const f=pop.querySelector(".date-picker-day[data-date]:focus");if(f&&!f.disabled){e.preventDefault();pickBlkDate(f.dataset.date)}}
+  },true);
+  window.addEventListener("resize",()=>{if(blkCalOpen)placeBlkCal()});
+  $("#sched").querySelector(".ph-body").addEventListener("scroll",()=>{if(blkCalOpen)placeBlkCal()},{passive:true});
+  syncBlkDateUI();
+})();
+// ===== END icy-blue custom calendar =====
 </script>
 </body></html>
