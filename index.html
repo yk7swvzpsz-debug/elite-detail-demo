@@ -8654,6 +8654,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     var addons = collectAddons(form);
     var honey = formValue(form, 'input[name="_honey"]');
     var estimate = computeEstimate(form);
+    /* AGT: record optional SMS opt-in checkbox state (A2P 10DLC) in raw_payload */
+    var smsOptInEl = form ? form.querySelector('input[name="sms_opt_in"]') : null;
+    var smsOptIn = !!(smsOptInEl && smsOptInEl.checked);
     var payload = {
       Name: name,
       Phone: phone,
@@ -8676,6 +8679,8 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
     payload._template = 'table';
     payload._captcha = 'false';
     payload._honey = honey;
+    payload.sms_opt_in = smsOptIn ? 'yes' : 'no';
+    payload.sms_opt_in_at = smsOptIn ? new Date().toISOString() : '';
     return payload;
   }
 
