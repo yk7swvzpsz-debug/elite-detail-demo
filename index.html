@@ -3,51 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    /* ===== Analytics config (PostHog). Client copies: swap only these values. ===== */
-    window.SITE_ANALYTICS = {
-      posthogKey: 'phc_xpWxDm9gX7Pq6JJpAENqeyB2v3tLcrqJRk9xGeV3nsS2', /* public project key */
-      apiHost: 'https://us.i.posthog.com',
-      uiHost: 'https://us.posthog.com',
-      site: 'agtdetail.com'
-    };
-  </script>
-  <script>
-    /* Official posthog-js snippet. Wrapped so a blocked or broken load can never stop the page. */
-    try {
-      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-      var A = window.SITE_ANALYTICS || {};
-      if (A.posthogKey) {
-        posthog.init(A.posthogKey, {
-          api_host: A.apiHost,
-          ui_host: A.uiHost,
-          defaults: '2026-08-30',
-          person_profiles: 'identified_only',
-          autocapture: true,
-          capture_pageview: true,
-          capture_pageleave: true,
-          enable_heatmaps: true,
-          capture_performance: { web_vitals: true },
-          mask_personal_data_properties: true,
-          disable_session_recording: false,
-          session_recording: {
-            maskAllInputs: true,
-            /* Booking fields, the thank-you order details and status cards never show in replays. */
-            maskTextSelector: '.booking-form input, .booking-form textarea, .booking-form select, .form-request-summary, .form-status, .date-picker-value'
-          }
-        });
-        posthog.register({ site: A.site });
-      }
-    } catch (err) {}
-    /* Safe tracker: every custom event goes through this. Never throws. */
-    window.agtTrack = function (name, props) {
-      try {
-        var p = props || {};
-        (window.__agtAnalyticsLog = window.__agtAnalyticsLog || []).push({ event: name, props: p, t: Date.now() });
-        if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(name, p);
-      } catch (err) {}
-    };
-  </script>
-  <script>
     /* Refresh always lands on the hero: no scroll restoration, no leftover #hash. */
     (function () {
       try {
@@ -542,13 +497,6 @@
       color: rgba(201, 162, 39, 0.75);
     }
     .reviews-footer[hidden] { display: none !important; }
-    footer .analytics-note {
-      margin-top: 14px;
-      font-size: 0.72rem;
-      letter-spacing: 0.02em;
-      color: var(--text-muted);
-      opacity: 0.7;
-    }
     .reviews-footer {
       text-align: center;
       margin-top: 28px;
@@ -1964,7 +1912,7 @@
       body > footer {
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       }
-      /* Extra bottom space on phones so the floating back-to-top button never covers the analytics note. */
+      /* Extra bottom space on phones so the floating back-to-top button never covers the footer text. */
       body > footer { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
     }
     @media (max-width: 420px) {
@@ -4248,6 +4196,25 @@
     </div>
   </section>
 
+  <!-- MAIN-PAGE-BA-SLIDER START -->
+  <section id="before-after-preview" class="ba-preview reveal" aria-labelledby="ba-preview-title" style="scroll-margin-top: 5px;">
+    <div class="container">
+      <p class="ba-preview-eyebrow">Real Results</p>
+      <div class="ba-preview-head">
+        <h2 id="ba-preview-title">See the Difference</h2>
+        <span class="ba-pro-pill">Pro &amp; Premium only</span>
+      </div>
+      <div class="ba-pair ba-main-pair">
+        <div class="ba-label">Before</div>
+        <img src="ba-diablo-before.webp" alt="Before: dirty Lamborghini Diablo" loading="lazy" decoding="async">
+        <div class="ba-label">After</div>
+        <img src="ba-diablo-after.webp" alt="After: clean Lamborghini Diablo" loading="lazy" decoding="async">
+      </div>
+      <p class="ba-preview-caption">Drag the slider to compare</p>
+      <p class="ba-preview-more-wrap"><a href="#view-gallery" class="ba-preview-more" id="baPreviewMore" role="button">See more before &amp; afters <span aria-hidden="true">&rarr;</span></a></p>
+    </div>
+  </section>
+  <!-- MAIN-PAGE-BA-SLIDER END -->
   <section id="packages" class="reveal" style="scroll-margin-top: 5px;">
     <div class="container">
       <h2>Our Detailing Packages</h2>
@@ -4809,7 +4776,6 @@
       <p>AGT Co. • Mobile Detailing • Insured & Certified</p>
       <p style="margin-top:8px;">[Phone] • [Email] • [Service Area]</p>
       <p class="footer-demo-site"><span class="footer-demo-label">Want this site?</span> <a class="demo-site-bar-btn" href="https://agtsites.com"><span>Get this site</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a></p>
-      <p class="analytics-note">We use anonymous analytics to improve your experience.</p>
       <!-- A2P VISIBLE POLICY LINKS START -->
       <style>
         footer .a2p-policy-links { margin-top: 12px; font-size: 0.72rem; line-height: 1.6; letter-spacing: 0.02em; color: var(--text-muted); opacity: 0.8; text-align: left; max-width: 100%; }
@@ -9665,176 +9631,6 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   })();
 </script>
 <script>
-/* ===== Analytics events (PostHog). Read-only listeners: they never block or change site behavior. ===== */
-(function () {
-  'use strict';
-  function track(name, props) { try { if (window.agtTrack) window.agtTrack(name, props || {}); } catch (e) {} }
-  function closest(el, sel) { try { return el && el.closest ? el.closest(sel) : null; } catch (e) { return null; } }
-  function locationOf(el) {
-    if (closest(el, '#sideDrawer')) return 'drawer';
-    if (closest(el, '#mobileBookDock')) return 'sticky pill';
-    if (closest(el, 'header')) return 'header';
-    if (closest(el, '.hero')) return 'hero';
-    if (closest(el, '.compare-item')) return 'quick compare';
-    if (closest(el, '.pkg-quickview')) return 'package quick view';
-    if (closest(el, '#packages')) return 'package card';
-    if (closest(el, '.form-status')) return 'booking status card';
-    if (closest(el, '#owner')) return 'owner section';
-    if (closest(el, 'footer')) return 'footer';
-    return 'page';
-  }
-  function pkgFromHref(href) {
-    var m = /^#book-([a-z0-9-]+)/i.exec(href || '');
-    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : '';
-  }
-  function splitPrice(label) {
-    var s = String(label || '');
-    var parts = s.split('|');
-    var name = parts[0].trim();
-    var m = /\$\s?[\d,]+(\.\d+)?\+?/.exec(s);
-    var price = m ? m[0].replace(/\s/g, '') : '';
-    if (!price && parts.length > 1) {
-      var n = /^\s*([\d,]+(\.\d+)?\+?)\s*$/.exec(parts.slice(1).join('|'));
-      if (n) price = '$' + n[1];
-    }
-    return { name: name, price: price };
-  }
-  function formId(form) {
-    var sec = closest(form, '.package-book-section');
-    return sec ? 'package:' + (sec.id || '').replace(/^book-/, '') : 'main';
-  }
-
-  var lastCallTextLocation = '';
-
-  document.addEventListener('click', function (ev) {
-    try {
-      var t = ev.target;
-      var a = closest(t, 'a[href]');
-      var href = a ? a.getAttribute('href') || '' : '';
-      // Book CTAs
-      if (a && (href === '#book' || /^#book-/.test(href))) {
-        var props = { location: locationOf(a) };
-        var pk = pkgFromHref(href);
-        if (pk) props.package = pk;
-        track('book_cta_clicked', props);
-      }
-      // Call / Text openers (popup)
-      var opener = closest(t, '#callTextBtn, #heroCallTextBtn, #drawerCallTextBtn');
-      if (opener) {
-        lastCallTextLocation = locationOf(opener);
-        track('call_text_opened', { location: lastCallTextLocation });
-      }
-      // Actual call / text taps
-      if (a && /^tel:/i.test(href)) {
-        track('call_clicked', { location: closest(a, '#callTextPopup') ? (lastCallTextLocation || 'popup') : locationOf(a) });
-      } else if (a && /^sms:/i.test(href)) {
-        track('text_clicked', { location: closest(a, '#callTextPopup') ? (lastCallTextLocation || 'popup') : locationOf(a) });
-      }
-      // Drawer
-      if (closest(t, '#openDrawer')) track('drawer_opened', {});
-      // Date picked (only the day of the week is sent)
-      var day = closest(t, '.date-picker-day[data-date]');
-      if (day && !day.disabled) {
-        var iso = day.getAttribute('data-date') || '';
-        var d = iso ? new Date(iso + 'T12:00:00') : null;
-        var dow = d && !isNaN(d) ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()] : '';
-        var f = closest(day, 'form.booking-form');
-        if (!f) {
-          // The calendar popup is moved out to <body>; map it back to its picker via _portedPop.
-          var popEl = closest(day, '.date-picker-pop');
-          var pickers = document.querySelectorAll('.date-picker');
-          for (var i = 0; popEl && !f && i < pickers.length; i++) {
-            if (pickers[i]._portedPop === popEl) f = closest(pickers[i], 'form.booking-form');
-          }
-        }
-        track('date_selected', { day_of_week: dow, form: f ? formId(f) : 'unknown' });
-      }
-    } catch (e) {}
-  }, true);
-
-  // Form selections (change events only: never on keystrokes, never with typed values)
-  document.addEventListener('change', function (ev) {
-    try {
-      var el = ev.target;
-      var form = closest(el, 'form.booking-form');
-      if (!form) return;
-      var name = el.getAttribute && el.getAttribute('name');
-      if (name === 'package' && el.tagName === 'SELECT') {
-        var opt = el.options[el.selectedIndex];
-        var info = splitPrice(opt ? (opt.textContent || opt.value) : el.value);
-        if (el.value) track('package_selected', { package: info.name, price: info.price, form: formId(form), source: 'dropdown' });
-      } else if (name === 'addon') {
-        var ai = splitPrice(el.value);
-        track('addon_toggled', { addon: ai.name, price: ai.price, checked: !!el.checked, form: formId(form) });
-      } else if (name === 'vehicle') {
-        if (el.value) track('vehicle_selected', { vehicle: el.value, form: formId(form) });
-      } else if (name === 'time') {
-        if (el.value) track('time_selected', { form: formId(form) });
-      }
-    } catch (e) {}
-  }, true);
-
-  // First interaction with each form
-  var started = {};
-  function markStarted(ev) {
-    try {
-      var form = closest(ev.target, 'form.booking-form');
-      if (!form) return;
-      var id = formId(form);
-      if (started[id]) return;
-      started[id] = true;
-      track('booking_form_started', { form: id, first_field: (ev.target.getAttribute && ev.target.getAttribute('name')) || '' });
-    } catch (e) {}
-  }
-  document.addEventListener('focusin', markStarted, true);
-  document.addEventListener('change', markStarted, true);
-
-  // Form viewed: main form scrolls into view (once), package booking screens open (once each)
-  function wireViews() {
-    try {
-      var book = document.getElementById('book');
-      if (book && 'IntersectionObserver' in window) {
-        var seen = false;
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) {
-            if (seen || !en.isIntersecting) return;
-            seen = true;
-            track('booking_form_viewed', { form: 'main' });
-            io.disconnect();
-          });
-        }, { threshold: 0.25 });
-        io.observe(book);
-      }
-      if ('MutationObserver' in window) {
-        document.querySelectorAll('.package-book-section').forEach(function (sec) {
-          var shown = false;
-          var wasOpen = sec.classList.contains('show');
-          new MutationObserver(function () {
-            try {
-              var isOpen = sec.classList.contains('show');
-              var justOpened = isOpen && !wasOpen;
-              wasOpen = isOpen;
-              if (!justOpened) return;
-              var pk = (sec.id || '').replace(/^book-/, '');
-              var hidden = sec.querySelector('input[name="package"]');
-              var info = splitPrice(hidden ? hidden.value : pk);
-              if (!shown) {
-                shown = true;
-                track('booking_form_viewed', { form: 'package:' + pk });
-              }
-              track('package_selected', { package: info.name || pk, price: info.price, form: 'package:' + pk, source: 'package card' });
-            } catch (e) {}
-          }).observe(sec, { attributes: true, attributeFilter: ['class'] });
-        });
-      }
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireViews);
-  else wireViews();
-})();
-</script>
-
-<script>
 /* ===== How it works: swipe steps on phones + one light beam travelling across the cards' top lines ===== */
 (function () {
   var track = document.getElementById('hiwSteps');
@@ -11062,6 +10858,9 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
       var view = document.getElementById('view-gallery');
       if (!view) return;
       view.querySelectorAll('.ba-pair:not(.ba-classic)').forEach(buildSlider); /* DUAL BEFORE/AFTER: never turn side-by-side pairs into sliders */
+      /* MAIN-PAGE-BA-SLIDER START */
+      document.querySelectorAll('#before-after-preview .ba-pair:not(.ba-classic)').forEach(buildSlider);
+      /* MAIN-PAGE-BA-SLIDER END */
     }
     window.initBaSliders = initBaSliders;
 
@@ -11147,5 +10946,118 @@ document.getElementById('callTextPopup').addEventListener('click', e => {
   }
 </style>
 <!-- ===== DUAL BEFORE/AFTER (end) ===== -->
+<!-- MAIN-PAGE-BA-SLIDER START -->
+<style id="main-ba-slider-style">
+  /* Main-page Before & After preview (agtdetail.com only). Reuses the existing .ba-slider component.
+     No new glows: plain borders only. TO UNDO: delete everything between MAIN-PAGE-BA-SLIDER START / END. */
+  #before-after-preview {
+    background: #111111;
+    padding: 56px 0 60px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  /* Tighten the seams: How It Works already ends with 80px of padding, Packages starts with 80px. */
+  #how-it-works { padding-bottom: 44px; }
+  #packages { padding-top: 60px; }
+  #before-after-preview .ba-preview-eyebrow {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+  #before-after-preview .ba-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 0 0 26px;
+  }
+  #before-after-preview h2 {
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    color: var(--accent);
+  }
+  #before-after-preview .ba-pro-pill {
+    display: inline-block;
+    padding: 4px 11px 3px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--accent);
+    border: 1px solid rgba(201, 162, 39, 0.65);
+    background: rgba(201, 162, 39, 0.10);
+  }
+  #before-after-preview .ba-pair.ba-slider {
+    display: block;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  #before-after-preview .ba-pair.ba-slider > .ba-label { display: none; }
+  #before-after-preview .ba-pair.ba-slider .ba-caption { display: none; }
+  #before-after-preview .ba-preview-caption {
+    margin: 12px 0 0;
+    text-align: center;
+    color: #bdbdbd;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  #before-after-preview .ba-preview-more-wrap { margin: 10px 0 0; text-align: center; }
+  #before-after-preview .ba-preview-more {
+    display: inline-block;
+    padding: 6px 4px;
+    color: var(--accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 162, 39, 0.45);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  #before-after-preview .ba-preview-more:hover,
+  #before-after-preview .ba-preview-more:focus-visible { color: var(--accent-light, #e2c15a); border-bottom-color: currentColor; }
+  #before-after-preview .ba-preview-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  @media (max-width: 600px) {
+    #before-after-preview { padding: 40px 0 44px; }
+    #how-it-works { padding-bottom: 32px; }
+    #packages { padding-top: 48px; }
+    #before-after-preview h2 { font-size: 1.9rem; }
+    #before-after-preview .ba-preview-head { margin-bottom: 20px; }
+  }
+</style>
+<!-- MAIN-PAGE-BA-SLIDER END -->
+<!-- MAIN-PAGE-BA-SLIDER START -->
+<script id="main-ba-slider-script">
+  (function () {
+    function init() {
+      if (window.initBaSliders) window.initBaSliders();
+      var link = document.getElementById('baPreviewMore');
+      if (!link || link.__baMoreWired) return;
+      link.__baMoreWired = true;
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var openBtn = document.getElementById('openDrawer');
+        var item = document.querySelector('.drawer-item[data-view="gallery"]');
+        if (!openBtn || !item) return;
+        openBtn.click();   // open the side menu (locks page scroll, same as tapping Menu)
+        item.click();      // open the full Before & After view, same as the Menu item
+        var view = document.getElementById('view-gallery');
+        if (view) view.scrollTop = 0;
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+</script>
+<!-- MAIN-PAGE-BA-SLIDER END -->
 </body>
 </html>
